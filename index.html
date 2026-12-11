@@ -86,7 +86,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 .card img{display:block;width:100%;height:150px;object-fit:cover}
 .nav a.n1{background:#fff3c4;border-color:#ffe08a;color:#5c4300}.nav a.n2{background:#ffe1dc;border-color:#ffc2ba;color:#7a1f15}.nav a.n3{background:#d9f4ef;border-color:#a8e6dd;color:#0b5249}.nav a.n4{background:#ebe6f7;border-color:#cbc2e6;color:#3d2f6b}
 </style>
-<nav class="nav" aria-label="Sections"><a href="#science" class="n1">Science Lab</a><a href="#wonder" class="n5">Wonder of the Day</a><a href="#tryit" class="n6">Try it at home</a><a href="#brain" class="n7">Brain games</a><a href="#epics" class="n9">Epic stories</a><a href="#learn" class="n10">Learn and explore</a><a href="#maps" class="n11">Map videos</a><a href="#games" class="n2">Games</a><a href="#stories" class="n3">Stories</a><a href="#stickers" class="n8">My stickers <b id="stCount" class="stc">0</b></a><a href="#older" class="n4">Grown-ups' corner</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#science" class="n1">Science Lab</a><a href="#wonder" class="n5">Wonder of the Day</a><a href="#tryit" class="n6">Try it at home</a><a href="#brain" class="n7">Brain games</a><a href="#epics" class="n9">Epic stories</a><a href="#learn" class="n10">Learn and explore</a><a href="#maps" class="n11">Map videos</a><a href="#zines" class="n12">Zines</a><a href="#games" class="n2">Games</a><a href="#stories" class="n3">Stories</a><a href="#stickers" class="n8">My stickers <b id="stCount" class="stc">0</b></a><a href="#older" class="n4">Grown-ups' corner</a></nav>
 
 <main class="wrap">
 <section class="shelf" id="science">
@@ -139,9 +139,15 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
  <div class="grid" id="shortsGrid"></div>
 </section>
 
+<section class="shelf" id="zines">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#e63946"/><path d="M11 11 h18 v18 h-18z" fill="#fff"/><path d="M20 11 v18 M11 20 h18" stroke="#e63946" stroke-width="1.6" stroke-dasharray="2 2"/></svg></span>Make a zine</h2>
+ <p class="lead">Fold one sheet of paper into a tiny 8-page book. Watch the video, then print a zine and try it.</p>
+ <div class="grid" id="zineGrid"></div>
+</section>
+
 <section class="shelf" id="games">
  <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ff6b5b"/><rect x="9" y="14" width="22" height="13" rx="6" fill="#fff"/><path d="M14 18 v5 M11.5 20.5 h5" stroke="#2a2238" stroke-width="2.2"/><circle cx="25" cy="19" r="1.8" fill="#18a999"/><circle cx="28" cy="22" r="1.8" fill="#ff6b5b"/></svg></span>Games</h2>
- <p class="lead">Defend the castle from slimes, catch a jewel thief on a night train, or test what you know with Myth or Fact.</p>
+ <p class="lead">Fly a rocket, build a tower, defend a castle, solve a train mystery, or test what you know in two quizzes.</p>
  <div class="grid" id="gamesGrid"></div>
 </section>
 
@@ -176,6 +182,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 .miss code{background:#f1ecff;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
 </style>
 <style>
+.nav a.n12{background:#ffe3e3;border-color:#ffc9c9;color:#a61e1e}#zines .card{border-color:#ffc9c9}
 .nav a.n9{background:#ffe8cc;border-color:#ffc078;color:#8a3b12}.nav a.n10{background:#d0ebff;border-color:#a5d8ff;color:#1864ab}.nav a.n11{background:#d3f9d8;border-color:#b2f2bb;color:#2b8a3e}
 #epics .card{border-color:#ffc078}#learn .card{border-color:#a5d8ff}#maps .card{border-color:#b2f2bb}#maps .card img{object-position:50% 30%}
 .nav a.n5{background:#efe8ff;border-color:#d6c7ff;color:#43268f}.nav a.n6{background:#d9f4ef;border-color:#a8e6dd;color:#0b5249}.nav a.n7{background:#ffe9d4;border-color:#ffcf9f;color:#7a3a00}.nav a.n8{background:#ffe0ee;border-color:#ffb3d3;color:#8a1c4f;gap:6px}
@@ -276,6 +283,9 @@ const VIDEOS=[
 const GAMES=[
  {title:'Slime Siege',href:'slime-siege.html',text:'Build towers, grab coins and stop the slimes before they reach your castle. 3 maps, 20 waves.',tags:['Strategy','Age 8+'],art:'slime'},
  {title:'Midnight on the Western Star',href:'western-star.html',text:'A ruby is stolen on a night train. A short, gentle mystery.',tags:['Mystery','Age 9+'],art:'train'},
+ {title:'Orbit Hop',href:'orbit-hop.html',text:'Tap to hop your rocket between two orbits. Dodge rocks and falling comets, and grab the gold stars.',tags:['Arcade','All ages'],art:'orbit'},
+ {title:'Skyline Stack',href:'skyline-stack.html',text:'Drop the blocks from the crane and build the tallest tower you can, from day into night.',tags:['Arcade','All ages'],art:'stack'},
+ {title:'Epic Quiz',href:'epic-quiz.html',text:'Ramayana and Mahabharata questions for kids, with an Easy level for ages 6 to 8 and a Champion level for 9 and up.',tags:['Quiz','Age 6+'],art:'quiz'},
  {title:'Myth or Fact?',href:'myth-or-fact.html',text:'172 surprising sayings about animals, the body, space, history and more. Is each one true, or a myth?',tags:['Quiz','All ages'],art:'myth'},
 ];
 const EPICS=[
@@ -324,6 +334,8 @@ const ART={
  europa:'<rect width="300" height="150" fill="#08131a"/><circle cx="230" cy="44" r="38" fill="#d8b48a"/><path d="M194 36 q36 -8 72 0M196 54 q34 -6 68 0" stroke="#b07a52" stroke-width="6" fill="none"/><path d="M0 110 Q150 96 300 108 V150 H0Z" fill="#dfe8ea"/><path d="M20 130 l60 -10 l40 8 l60 -14" stroke="#a8502a" stroke-width="2" fill="none"/><ellipse cx="120" cy="146" rx="60" ry="6" fill="#3fb6c9"/>',
  ship:'<rect width="300" height="150" fill="#0d1620"/><g fill="#f3eee4"><circle cx="30" cy="20" r="1.5"/><circle cx="120" cy="30" r="1.2"/><circle cx="260" cy="16" r="1.5"/></g><rect y="112" width="300" height="38" fill="#0a1119"/><path d="M40 112 L56 88 L68 94 L78 84 L92 112Z" fill="#c9d4dc" opacity=".85"/><g transform="translate(120 70)"><rect x="18" y="0" width="8" height="24" fill="#c8963e"/><rect x="40" y="0" width="8" height="24" fill="#c8963e"/><rect x="62" y="0" width="8" height="24" fill="#c8963e"/><rect x="84" y="0" width="8" height="24" fill="#c8963e"/><rect x="4" y="22" width="120" height="8" fill="#e9e5da"/><path d="M-10 30 H140 L132 44 H-2Z" fill="#111"/></g>',
  light:'<rect width="300" height="150" fill="#0b1012"/><polygon points="196,46 300,20 300,72" fill="#f1f3de" opacity=".18"/><path d="M150 140 L170 110 L230 108 L250 140Z" fill="#0f1617"/><rect x="186" y="44" width="20" height="66" fill="#e6e4da"/><rect x="186" y="62" width="20" height="6" fill="#8e2f2b"/><rect x="186" y="84" width="20" height="6" fill="#8e2f2b"/><rect x="188" y="34" width="16" height="12" fill="#f6f1c8"/><g fill="#cfd8d4" opacity=".55"><ellipse cx="110" cy="134" rx="4" ry="10"/><ellipse cx="96" cy="136" rx="4" ry="9"/></g>',
+ stack:'<rect width="300" height="150" fill="#8fd3ff"/><circle cx="250" cy="34" r="18" fill="#ffd43b"/><rect y="130" width="300" height="20" fill="#51cf66"/><g stroke="#5c3a1e" stroke-width="2"><rect x="110" y="110" width="80" height="20" fill="#ff6b6b"/><rect x="114" y="90" width="74" height="20" fill="#ffa94d"/><rect x="118" y="70" width="70" height="20" fill="#ffd43b"/><rect x="120" y="50" width="64" height="20" fill="#69db7c"/></g><path d="M60 10 H220 M200 10 V30" stroke="#495057" stroke-width="5"/><rect x="176" y="30" width="50" height="16" fill="#4dabf7" stroke="#1864ab" stroke-width="2"/>',
+ quiz:'<rect width="300" height="150" fill="#ffe8cc"/><circle cx="95" cy="75" r="46" fill="#e8590c"/><path d="M80 50 Q120 75 80 100" stroke="#fff" stroke-width="5" fill="none"/><path d="M76 75 H118" stroke="#fff" stroke-width="3"/><circle cx="205" cy="75" r="46" fill="#1971c2"/><path d="M185 90 Q205 40 225 90 Q205 100 185 90Z" fill="#fff"/><text x="150" y="140" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="22" fill="#5c3a1e">? ? ?</text>',
  epic:'<rect width="300" height="150" fill="#ff922b"/><circle cx="220" cy="60" r="34" fill="#ffe066"/><path d="M0 120 Q150 96 300 120 V150 H0Z" fill="#8a3b12"/><path d="M80 30 Q150 75 80 120" stroke="#5c3a1e" stroke-width="7" fill="none"/><path d="M80 30 V120" stroke="#fff" stroke-width="2"/><path d="M70 75 H170" stroke="#5c3a1e" stroke-width="4"/><path d="M178 75 l-12 -6 v12z" fill="#ced4da"/><path d="M240 120 V70" stroke="#7a3e12" stroke-width="3"/><path d="M240 70 l22 7 -22 8z" fill="#ffd43b"/>',
  myth:'<rect width="300" height="150" fill="#e7f5ff"/><rect x="40" y="40" width="100" height="70" rx="16" fill="#2f9e44"/><text x="90" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">FACT</text><rect x="160" y="40" width="100" height="70" rx="16" fill="#e03131"/><text x="210" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">MYTH</text>',
  tales:'<rect width="300" height="150" fill="#fff4e6"/><rect x="138" y="60" width="24" height="80" fill="#8d5a2b"/><circle cx="150" cy="50" r="46" fill="#2f9e44"/><circle cx="110" cy="70" r="30" fill="#37b24d"/><circle cx="192" cy="70" r="30" fill="#37b24d"/><path d="M90 140 q-6 -30 6 -40 M210 140 q6 -30 -6 -40" stroke="#8d5a2b" stroke-width="4" fill="none"/><circle cx="70" cy="128" r="10" fill="#f3c89a"/><circle cx="230" cy="128" r="10" fill="#f3c89a"/>',
@@ -340,6 +352,7 @@ const vcard=(v,i)=>`<button class="card${v.soon?' soon':''}" data-v="${i}">${v.p
 document.getElementById('vids').innerHTML=VIDEOS.map((v,i)=>v.short?'':vcard(v,i)).join('');
 document.getElementById('shortsGrid').innerHTML=VIDEOS.map((v,i)=>v.short?vcard(v,i):'').join('');
 document.getElementById('epicGrid').innerHTML=EPICS.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+document.getElementById('zineGrid').innerHTML=[{t:'How to make a zine',h:'zines.html',x:'A short video showing every fold, step by step, plus three zines to flip through and print.',img:'how_to_make_a_zine.jpg',tags:['Video','Craft','Age 6+']},{t:'How to Train Your Pet Rock',h:'zines.html',x:'A very serious guide to the easiest pet in the world.',img:'zine_pet-rock_1.jpg',tags:['Print','Age 6+']},{t:'Monsters Who Are Scared of Kids',h:'zines.html',x:'The monster under the bed shares its fears.',img:'zine_monsters_1.jpg',tags:['Print','Age 6+']},{t:'The Spice Box Gang',h:'zines.html',x:'Haldi, Jeera, Mirchi and friends are kitchen superheroes.',img:'zine_spice-box_1.jpg',tags:['Print','Age 6+']}].map(g=>`<a class="card" href="${g.h}"><img src="${g.img}" alt="" loading="lazy" style="object-fit:${g.img.startsWith('zine_')?'contain;background:#fffdf5':'cover'}"><div class="b"><b>${esc(g.t)}</b><span>${esc(g.x)}</span>${tagHTML(g.tags)}</div></a>`).join('');
 document.getElementById('learnGrid').innerHTML=LEARN.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
 document.getElementById('gamesGrid').innerHTML=GAMES.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
 document.getElementById('olderGrid').innerHTML=OLDER.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
@@ -381,7 +394,7 @@ const STICKERS=[
  {id:'wonder1',name:'First wonder',art:'wonder'},{id:'wonder5',name:'5 wonders',art:'star'},
  ...TRY.map(t=>({id:'t_'+t.id,name:t.title,art:t.art})),
  {id:'mem',name:'Memory master',art:'cards'},{id:'jig',name:'Puzzle pro',art:'puzzle'},
- {id:'g_slime',name:'Castle defender',art:'slime'},{id:'g_train',name:'Train detective',art:'train'},{id:'g_europa',name:'Space explorer',art:'europa'},{id:'g_titanic',name:'History hero',art:'ship'},{id:'g_story',name:'Story writer',art:'pen'},{id:'g_epics',name:'Epic reader',art:'epic'},{id:'g_tales',name:'Tale listener',art:'tales'},{id:'g_myth',name:'Myth buster',art:'myth'},{id:'g_sky',name:'Sky explorer',art:'sky2'},{id:'g_body',name:'Body scientist',art:'body'},{id:'g_clock',name:'Calendar wizard',art:'clock'},{id:'g_magic',name:'Number magician',art:'magic'},{id:'g_lab',name:'Phone scientist',art:'lab'}];
+ {id:'g_slime',name:'Castle defender',art:'slime'},{id:'g_train',name:'Train detective',art:'train'},{id:'g_europa',name:'Space explorer',art:'europa'},{id:'g_titanic',name:'History hero',art:'ship'},{id:'g_story',name:'Story writer',art:'pen'},{id:'g_epics',name:'Epic reader',art:'epic'},{id:'g_tales',name:'Tale listener',art:'tales'},{id:'g_myth',name:'Myth buster',art:'myth'},{id:'g_sky',name:'Sky explorer',art:'sky2'},{id:'g_body',name:'Body scientist',art:'body'},{id:'g_clock',name:'Calendar wizard',art:'clock'},{id:'g_magic',name:'Number magician',art:'magic'},{id:'g_lab',name:'Phone scientist',art:'lab'},{id:'g_orbit',name:'Space pilot',art:'orbit'},{id:'g_stack',name:'Tower builder',art:'stack'},{id:'g_quiz',name:'Epic quizzer',art:'quiz'},{id:'g_zine',name:'Zine maker',art:'pen'}];
 let got=store.get('stickers',[]),fresh=null;
 function renderStickers(){const n=got.filter(id=>STICKERS.some(s=>s.id===id)).length;$('stCount').textContent=n;
  $('stLead').textContent=n===STICKERS.length?`Wow! You collected all ${n} stickers!`:`You have ${n} of ${STICKERS.length} stickers. Watch videos, play games, try experiments and read wonders to collect them all.`;
@@ -392,7 +405,7 @@ renderStickers();
 /* sticker for watching (after 20 seconds of play) */
 new MutationObserver(()=>{const v=PB.querySelector('video');if(v&&!v._w){v._w=1;const vi=VIDEOS.find(x=>v.getAttribute('src')===`${encodeURIComponent(x.file)}`);v.addEventListener('timeupdate',()=>{if(vi&&!vi.short&&v.currentTime>20)earn('v_'+vi.file)})}}).observe(PB,{childList:true});
 /* stickers for opening games and stories */
-const GMAP={'slime-siege.html':'g_slime','western-star.html':'g_train','europa.html':'g_europa','titanic.html':'g_titanic','story-kit.html':'g_story','great-epics.html':'g_epics','indian-tales.html':'g_tales','myth-or-fact.html':'g_myth','sun-earth-moon.html':'g_sky','body-made-of.html':'g_body','clock-calendar-tricks.html':'g_clock','maths-magic.html':'g_magic','phone-science-lab.html':'g_lab'};
+const GMAP={'slime-siege.html':'g_slime','western-star.html':'g_train','europa.html':'g_europa','titanic.html':'g_titanic','story-kit.html':'g_story','great-epics.html':'g_epics','indian-tales.html':'g_tales','myth-or-fact.html':'g_myth','sun-earth-moon.html':'g_sky','body-made-of.html':'g_body','clock-calendar-tricks.html':'g_clock','maths-magic.html':'g_magic','phone-science-lab.html':'g_lab','orbit-hop.html':'g_orbit','skyline-stack.html':'g_stack','epic-quiz.html':'g_quiz','zines.html':'g_zine'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&GMAP[a.getAttribute('href')]){if(!got.includes(GMAP[a.getAttribute('href')])){got.push(GMAP[a.getAttribute('href')]);store.set('stickers',got)}}});
 
 /* ---------- wonder of the day ---------- */

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Skyline Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sunny, cheerful picture-book city; calm but snappy
+   IDEA: a construction crane building one tall tower into the sky
+   PICTURE: the live side-view of the tower, sky changing day → sunset → night as it rises
+   COLOUR and TYPE: sky blue, coral sunset, deep indigo night, warm pastel floors; Baloo 2
+   LAYOUT: game fills screen, floor count on top, message card at bottom */
+:root{color-scheme:light;--ink:#22304a;--accent:#ff7a59}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#9fd8ff;color:var(--ink);font:16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;cursor:pointer}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none;color:#fff;text-shadow:0 2px 0 #22304a88,0 0 10px #22304a66}
+#score{font-weight:800;font-size:54px;line-height:1}
+#sub{font-size:15px;opacity:.95}
+#snd{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;width:44px;height:44px;border-radius:50%;border:2px solid #ffffff99;background:#ffffff33;color:#fff;font-size:16px;cursor:pointer}
+#snd:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#msg{position:absolute;left:50%;bottom:max(4vh,16px);transform:translateX(-50%);width:min(92vw,400px);text-align:center;background:#fffdf7;border-radius:22px;padding:16px 18px 18px;box-shadow:0 10px 0 #0000001f,0 2px 30px #0002;pointer-events:none;transition:opacity .25s,transform .25s}
+#msg h1{margin:0;font-size:clamp(34px,8vw,46px);line-height:1.05;color:var(--accent)}
+#msg p{margin:6px 0;font-size:16px;line-height:1.35}
+#msg .go{margin-top:8px;display:inline-block;padding:8px 22px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;box-shadow:0 4px 0 #c4512f;animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.hide{opacity:0;transform:translate(-50%,20px)!important}
+</style>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud"><div id="score">0</div><div id="sub">floors · best 0</div></div>
+  <button id="snd" aria-label="Toggle sound">🔊</button>
+  <div id="msg">
+    <h1>Skyline Stack</h1>
+    <p>Tap to drop each floor onto the tower.</p>
+    <p>Whatever hangs over the edge gets cut off. Three perfect drops in a row make the floor grow back.</p>
+    <span class="go">Tap to build</span>
+  </div>
+</div>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const $score=document.getElementById('score'),$sub=document.getElementById('sub'),$msg=document.getElementById('msg'),$snd=document.getElementById('snd');
+let W=0,H=0,FH=34;
+function resize(){
+  const d=Math.min(window.devicePixelRatio||1,2);
+  W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+}
+const ro=new ResizeObserver(resize);ro.observe(cv);resize();
+
+let best=0,soundOn=true;
+try{best=+localStorage.getItem('skyStackBest')||0;soundOn=localStorage.getItem('skyStackSnd')!=='0'}catch(e){}
+$snd.textContent=soundOn?'🔊':'🔇';
+
+/* ---------- sound ---------- */
+let ac=null;
+function A(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function tone(f,dur,type,vol,slide){
+  if(!soundOn)return;
+  try{const a=A(),n=a.currentTime,o=a.createOscillator(),g=a.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,n+dur);
+    g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.01);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);
+    o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+dur+0.02)}catch(e){}
+}
+const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760];
+function thunk(){tone(140,0.18,'triangle',0.25,0.5);tone(70,0.25,'sine',0.3,0.6)}
+function snip(){tone(900,0.07,'square',0.04,0.5)}
+function chime(c){const f=SCALE[Math.min(c-1,SCALE.length-1)];tone(f,0.35,'sine',0.12);tone(f*2,0.25,'sine',0.04)}
+function crumble(){tone(220,0.6,'sawtooth',0.08,0.3);tone(60,0.8,'sine',0.35,0.5)}
+
+/* ---------- scenery (made once) ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clouds=Array.from({length:46},()=>({x:Math.random(),y:-rnd(60,3600),s:rnd(0.6,1.4),v:rnd(4,12)}));
+const city=Array.from({length:22},(_,i)=>({x:i/22,w:rnd(0.04,0.07),h:rnd(40,150)}));
+const stars=Array.from({length:110},()=>({x:Math.random(),y:Math.random(),s:rnd(0.6,1.8),p:rnd(0,6)}));
+const birds=Array.from({length:4},()=>({x:Math.random(),y:rnd(0.15,0.45),v:rnd(0.03,0.06),p:rnd(0,6)}));
+const balloons=[{at:14,x:0.15,c:'#ff6f91'},{at:27,x:0.8,c:'#ffc145'},{at:41,x:0.25,c:'#7bdff2'},{at:58,x:0.75,c:'#b388eb'}];
+const cars=Array.from({length:5},(_,i)=>({x:Math.random(),v:rnd(0.05,0.12)*(i%2?1:-1),c:['#ff595e','#ffca3a','#1982c4','#8ac926','#ffffff'][i]}));
+
+/* ---------- state ---------- */
+let overAt=0,state='ready',floors=[],mover=null,debris=[],dust=[],pops=[],camY=0,combo=0,score=0,shake=0,baseW=0,time=0;
+const hueFor=i=>(18+i*9)%360;
+function top(){return floors[floors.length-1]}
+function reset(){
+  FH=Math.max(26,Math.min(42,H*0.055));
+  baseW=Math.min(W*0.58,270);
+  floors=[{x:(W-baseW)/2,w:baseW,y:-FH,hue:hueFor(0),base:true}];
+  debris=[];dust=[];pops=[];combo=0;score=0;camY=-H*0.86;newMover();
+}
+function newMover(){
+  const t=top(),fromLeft=floors.length%2===0;
+  mover={w:t.w,y:t.y-FH*3.4,dir:fromLeft?1:-1,vy:0,falling:false,hue:hueFor(floors.length)};
+  mover.x=fromLeft?-mover.w*0.2:W-mover.w*0.8;
+}
+function drop(){if(mover&&!mover.falling){mover.falling=true;mover.vy=FH*6}}
+function resolve(){
+  const t=top(),m=mover,tol=Math.max(3,W*0.01);
+  m.y=t.y-FH;
+  if(Math.abs(m.x-t.x)<=tol){
+    m.x=t.x;combo++;chime(combo);
+    if(combo>=3&&m.w<baseW){const nw=Math.min(baseW,m.w+baseW*0.08);m.x-=(nw-m.w)/2;m.w=nw}
+    pops.push({x:m.x+m.w/2,y:m.y,txt:combo>1?'Perfect ×'+combo:'Perfect',life:1});
+    for(let i=0;i<14;i++)dust.push({x:m.x+Math.random()*m.w,y:m.y+FH,vx:rnd(-40,40),vy:rnd(-90,-30),life:1,c:'#fff7b0'});
+  }else{
+    combo=0;
+    const L=Math.max(m.x,t.x),R=Math.min(m.x+m.w,t.x+t.w);
+    if(R-L<=0){debris.push({x:m.x,y:m.y,w:m.w,h:FH,hue:m.hue,vx:m.dir*60,vy:0,r:0,vr:m.x<t.x?-1.5:1.5});mover=null;gameOver();return}
+    if(m.x<t.x)debris.push({x:m.x,y:m.y,w:t.x-m.x,h:FH,hue:m.hue,vx:-50,vy:-20,r:0,vr:-2});
+    else debris.push({x:R,y:m.y,w:m.x+m.w-R,h:FH,hue:m.hue,vx:50,vy:-20,r:0,vr:2});
+    m.x=L;m.w=R-L;thunk();snip();
+  }
+  for(let i=0;i<8;i++)dust.push({x:m.x+Math.random()*m.w,y:m.y+FH,vx:rnd(-30,30),vy:rnd(-40,-10),life:0.7,c:'#ffffffcc'});
+  floors.push({x:m.x,w:m.w,y:m.y,hue:m.hue});score=floors.length-1;shake=3;newMover();
+}
+function gameOver(){
+  state='over';overAt=performance.now();crumble();shake=10;
+  if(score>best){best=score;try{localStorage.setItem('skyStackBest',best)}catch(e){}}
+  $msg.innerHTML='<h1>'+score+' floor'+(score===1?'':'s')+'</h1><p>Your tower is about '+score*3+' metres tall'+(score>=best&&score>0?' — a new best':'')+'.</p><span class="go">Tap to build again</span>';
+  $msg.classList.remove('hide');
+}
+
+function update(dt){
+  time+=dt;
+  if(state==='play'&&mover){
+    if(mover.falling){
+      mover.vy+=FH*60*dt;mover.y+=mover.vy*dt;
+      if(mover.y>=top().y-FH)resolve();
+    }else{
+      const sp=W*Math.min(1.25,0.48+score*0.022);
+      mover.x+=mover.dir*sp*dt;
+      const lo=W*0.1-mover.w/2,hi=W*0.9-mover.w/2;
+      if(mover.x<lo){mover.x=lo;mover.dir=1}if(mover.x>hi){mover.x=hi;mover.dir=-1}
+    }
+  }
+  const target=Math.min(-H*0.86,top()?top().y-H*0.6:0);
+  camY+=(target-camY)*Math.min(1,dt*4);
+  for(const d of debris){d.vy+=FH*30*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=d.vr*dt}
+  debris=debris.filter(d=>d.y-camY<H+200);
+  for(const p of dust){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.life-=dt*1.6}
+  dust=dust.filter(p=>p.life>0);
+  for(const p of pops){p.y-=40*dt;p.life-=dt*0.9}
+  pops=pops.filter(p=>p.life>0);
+  for(const c of clouds){c.x+=c.v*dt/W;if(c.x>1.2)c.x=-0.2}
+  for(const b of birds){b.x+=b.v*dt;if(b.x>1.1)b.x=-0.1}
+  for(const c of cars){c.x+=c.v*dt;if(c.x>1.1)c.x=-0.1;if(c.x<-0.1)c.x=1.1}
+  shake*=0.85;
+  $score.textContent=score;$sub.textContent='floors · best '+best;
+}
+
+/* ---------- drawing ---------- */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function mix(a,b,t){const A1=hex(a),B1=hex(b);return 'rgb('+A1.map((v,i)=>Math.round(v+(B1[i]-v)*t)).join(',')+')'}
+const SKY=[[0,'#5fb8ff','#d4f0ff'],[0.4,'#ff8a65','#ffd59e'],[0.65,'#6d3c8e','#f07f86'],[1,'#0d1240','#33296b']];
+function skyAt(p){
+  for(let i=1;i<SKY.length;i++)if(p<=SKY[i][0]){const a=SKY[i-1],b=SKY[i],t=(p-a[0])/(b[0]-a[0]);return [mix(a[1],b[1],t),mix(a[2],b[2],t)]}
+  return [SKY[3][1],SKY[3][2]];
+}
+function drawFloor(f,sy,night){
+  const x=f.x,w=f.w,h=FH;
+  ctx.fillStyle=`hsl(${f.hue},62%,${66-night*22}%)`;ctx.fillRect(x,sy,w,h);
+  ctx.fillStyle=`hsl(${f.hue},55%,${50-night*20}%)`;ctx.fillRect(x,sy+h-5,w,5);
+  ctx.fillStyle='#ffffff55';ctx.fillRect(x,sy,w,2);
+  const n=Math.max(1,Math.floor(w/(h*0.75))),gap=w/n,ww=Math.min(gap*0.5,h*0.45),wh=h*0.42;
+  for(let j=0;j<n;j++){
+    const lit=((f.y*7+j*13)|0)%5<3;
+    ctx.fillStyle=night>0.4&&lit?`rgba(255,221,120,${0.6+night*0.4})`:mix('#d8f1ff','#2a2e57',night);
+    ctx.fillRect(x+gap*j+(gap-ww)/2,sy+h*0.2,ww,wh);
+  }
+  if(f.base){ /* entrance with awning */
+    ctx.fillStyle='#5b3a29';ctx.fillRect(x+w/2-h*0.35,sy+h*0.3,h*0.7,h*0.7);
+    ctx.fillStyle='#ff7a59';ctx.fillRect(x+w/2-h*0.55,sy+h*0.18,h*1.1,h*0.16);
+  }
+}
+function cloud(x,y,s,col){
+  ctx.fillStyle=col;ctx.beginPath();
+  for(const [dx,dy,r] of [[0,0,22],[24,-10,26],[50,0,20],[26,8,22]])ctx.arc(x+dx*s,y+dy*s,r*s,0,6.283);
+  ctx.fill();
+}
+function draw(){
+  const p=Math.min(1,score/50),night=Math.max(0,(p-0.55)/0.45);
+  const [skyTop,skyBot]=skyAt(p);
+  ctx.save();
+  if(shake>0.3)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,skyTop);g.addColorStop(1,skyBot);
+  ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+  /* stars, sun, moon */
+  if(night>0)for(const s of stars){ctx.globalAlpha=night*(0.5+0.5*Math.sin(time*2+s.p));ctx.fillStyle='#fff';ctx.fillRect(s.x*W,s.y*H*0.8,s.s,s.s)}
+  ctx.globalAlpha=Math.max(0,1-p*1.8);
+  ctx.fillStyle='#fff3a8';ctx.beginPath();ctx.arc(W*0.8,H*(0.14+p*0.6),Math.min(W,H)*0.07,0,6.283);ctx.fill();
+  ctx.globalAlpha=night;ctx.fillStyle='#fdf6d8';ctx.beginPath();ctx.arc(W*0.2,H*0.16,Math.min(W,H)*0.05,0,6.283);ctx.fill();
+  ctx.fillStyle=skyTop;ctx.beginPath();ctx.arc(W*0.2+Math.min(W,H)*0.02,H*0.15,Math.min(W,H)*0.045,0,6.283);ctx.fill();
+  ctx.globalAlpha=1;
+  /* clouds (slow parallax) */
+  const cc=mix('#ffffff','#5a5a8f',night);
+  for(const c of clouds){const sy=(c.y-camY)*0.55-H*0.2;if(sy<-60||sy>H+60)continue;ctx.globalAlpha=0.85;cloud(c.x*W,sy,c.s,cc)}
+  ctx.globalAlpha=1;
+  /* birds by day */
+  if(p<0.6){ctx.strokeStyle='#22304a';ctx.lineWidth=2;ctx.globalAlpha=1-p/0.6;
+    for(const b of birds){const x=b.x*W,y=b.y*H,f=Math.sin(time*10+b.p)*5;ctx.beginPath();ctx.moveTo(x-8,y-f);ctx.quadraticCurveTo(x-3,y-2,x,y);ctx.quadraticCurveTo(x+3,y-2,x+8,y-f);ctx.stroke()}
+    ctx.globalAlpha=1}
+  /* hot-air balloons at certain heights */
+  for(const b of balloons){
+    const sy=(-b.at*FH-camY)*0.8+H*0.1;if(sy<-80||sy>H+80)continue;
+    const x=b.x*W+Math.sin(time*0.6+b.at)*12,r=Math.min(W,H)*0.045;
+    ctx.fillStyle=b.c;ctx.beginPath();ctx.ellipse(x,sy,r,r*1.15,0,0,6.283);ctx.fill();
+    ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(x-r*0.35,sy-r*0.3,r*0.25,r*0.5,0,0,6.283);ctx.fill();
+    ctx.strokeStyle='#5b3a29';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-r*0.6,sy+r*0.9);ctx.lineTo(x-r*0.25,sy+r*1.6);ctx.moveTo(x+r*0.6,sy+r*0.9);ctx.lineTo(x+r*0.25,sy+r*1.6);ctx.stroke();
+    ctx.fillStyle='#8a5a3c';ctx.fillRect(x-r*0.28,sy+r*1.55,r*0.56,r*0.4);
+  }
+  /* distant city */
+  const cityBase=(0-camY)*0.4+H*0.5;
+  if(cityBase>0){ctx.fillStyle=mix('#9ec6e8','#2a2556',Math.max(night,p*0.6));
+    for(const b of city)ctx.fillRect(b.x*W,cityBase-b.h,b.w*W+2,b.h+H)}
+  /* ground, road, trees, cars */
+  const gy=0-camY;
+  if(gy<H+40){
+    ctx.fillStyle=mix('#7ccf6a','#24493a',night);ctx.fillRect(-20,gy,W+40,H);
+    ctx.fillStyle=mix('#4a4f5c','#1c1e26',night);ctx.fillRect(-20,gy+14,W+40,26);
+    ctx.fillStyle='#ffffffaa';for(let x=0;x<W;x+=40)ctx.fillRect(x,gy+26,18,2);
+    for(const c of cars){const x=c.x*W;ctx.fillStyle=c.c;ctx.fillRect(x-14,gy+17,28,10);ctx.fillRect(x-8,gy+12,16,6);ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x-8,gy+28,3,0,6.283);ctx.arc(x+8,gy+28,3,0,6.283);ctx.fill()}
+    for(const tx of [0.08,0.2,0.82,0.93]){const x=tx*W;ctx.fillStyle='#6b4a32';ctx.fillRect(x-2,gy-16,4,16);ctx.fillStyle=mix('#3fa34d','#1d4a2b',night);ctx.beginPath();ctx.arc(x,gy-20,11,0,6.283);ctx.fill()}
+  }
+  /* tower */
+  for(const f of floors){const sy=f.y-camY;if(sy>H+10||sy<-FH-10)continue;drawFloor(f,sy,night)}
+  /* falling cut-off pieces */
+  for(const d of debris){ctx.save();ctx.translate(d.x+d.w/2,d.y-camY+d.h/2);ctx.rotate(d.r);ctx.fillStyle=`hsl(${d.hue},62%,${62-night*20}%)`;ctx.fillRect(-d.w/2,-d.h/2,d.w,d.h);ctx.restore()}
+  /* crane cable and moving floor */
+  if(mover){
+    const sy=mover.y-camY,mx=mover.x+mover.w/2;
+    if(!mover.falling){
+      ctx.strokeStyle=mix('#3a3f4f','#c9c9e8',night);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mx,-10);ctx.lineTo(mx,sy-8);ctx.stroke();
+      ctx.fillStyle='#ffb703';ctx.fillRect(mx-10,sy-10,20,8);
+      ctx.strokeStyle='#ffb703';ctx.beginPath();ctx.moveTo(mx-8,sy-2);ctx.lineTo(mover.x+6,sy);ctx.moveTo(mx+8,sy-2);ctx.lineTo(mover.x+mover.w-6,sy);ctx.stroke();
+    }
+    drawFloor({x:mover.x,w:mover.w,y:mover.y,hue:mover.hue},sy,night);
+  }
+  for(const d of dust){ctx.globalAlpha=Math.max(0,d.life);ctx.fillStyle=d.c;ctx.beginPath();ctx.arc(d.x,d.y-camY,2.5,0,6.283);ctx.fill()}
+  ctx.globalAlpha=1;
+  for(const q of pops){ctx.globalAlpha=Math.max(0,q.life);ctx.font='800 22px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='#ff7a59';ctx.lineWidth=4;ctx.strokeText(q.txt,q.x,q.y-camY-12);ctx.fillText(q.txt,q.x,q.y-camY-12)}
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);draw();requestAnimationFrame(loop)}
+reset();requestAnimationFrame(loop);
+
+function start(){reset();state='play';$msg.classList.add('hide');tone(660,0.12,'triangle',0.08)}
+function tap(){
+  if(state==='ready'){start();return}
+  if(state==='play'){drop();return}
+  if(state==='over'&&performance.now()-overAt>700)start();
+}
+document.getElementById('stage').addEventListener('pointerdown',e=>{if(e.target===$snd)return;e.preventDefault();tap()});
+window.addEventListener('keydown',e=>{if(['Space','Enter','ArrowDown'].includes(e.code)){e.preventDefault();tap()}});
+$snd.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;$snd.textContent=soundOn?'🔊':'🔇';try{localStorage.setItem('skyStackSnd',soundOn?'1':'0')}catch(err){}});
+}
+</script>
+<a href="index.html" id="plHome" style="position:fixed;left:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 13px system-ui,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)" onpointerdown="event.stopPropagation()">&#8962; Home</a>
+</body>
+</html>
