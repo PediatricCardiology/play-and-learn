@@ -271,14 +271,15 @@ const VIDEOS=[
  {title:'Border challenge',file:'short_border_challenge.mp4',poster:'short_border_challenge.jpg',short:true},
  {title:'Capitals that fool you',file:'short_capitals_that_fool_you.mp4',poster:'short_capitals_that_fool_you.jpg',short:true},
  {title:'A thali of the world',file:'short_thali_world_map.mp4',poster:'short_thali_world_map.jpg',short:true},
- /* coming soon: add the file to the videos folder, then delete  soon:true  */
- {title:'Why is the sky blue?',file:'aadi_why_sky_is_blue.mp4',art:'sky',soon:true},
- {title:'How do fish breathe?',file:'aadi_how_do_fish_breathe.mp4',art:'fish',soon:true},
- {title:'Why do we have day and night?',file:'aadi_why_day_and_night.mp4',art:'day',soon:true},
- {title:'Why does the Moon change shape?',file:'aadi_why_moon_changes_shape.mp4',art:'moon',soon:true},
- {title:'Why is the sea salty?',file:'aadi_why_is_the_sea_salty.mp4',art:'sea',soon:true},
- {title:'Halves and quarters with laddoos',file:'aadi_fractions.mp4',art:'laddoo',soon:true},
- {title:'Decimals: cm to m, g to kg',file:'aadi_decimals.mp4',art:'ruler',soon:true}
+ {title:'Why is the sky blue?',file:'aadi_why_sky_is_blue.mp4',poster:'aadi_why_sky_is_blue.jpg'},
+ {title:'Why do we have day and night?',file:'aadi_why_day_and_night.mp4',poster:'aadi_why_day_and_night.jpg'},
+ {title:'Why does the Moon change shape?',file:'aadi_why_moon_changes_shape.mp4',poster:'aadi_why_moon_changes_shape.jpg'},
+ {title:'Why is the sea salty?',file:'aadi_why_is_the_sea_salty.mp4',poster:'aadi_why_is_the_sea_salty.jpg'},
+ {title:'String telephone with Nishav',file:'aadi_nishav_cup_phone.mp4',poster:'aadi_nishav_cup_phone.jpg'},
+ {title:'Halves and quarters: sharing fairly',file:'aadi_fractions.mp4',poster:'aadi_fractions.jpg'},
+ {title:'Decimals: cm to m, g to kg',file:'aadi_decimals.mp4',poster:'aadi_decimals.jpg'},
+ /* coming soon: upload the file next to index.html, then delete  soon:true  */
+ {title:'How do fish breathe?',file:'aadi_how_do_fish_breathe.mp4',art:'fish',soon:true}
 ];
 const GAMES=[
  {title:'Slime Siege',href:'slime-siege.html',text:'Build towers, grab coins and stop the slimes before they reach your castle. 3 maps, 20 waves.',tags:['Strategy','Age 8+'],art:'slime'},
@@ -386,9 +387,9 @@ const TRY=[
  {id:'boat',title:'Make a paper boat',grown:false,need:'One sheet of paper (A4 works well).',steps:['Fold the paper in half, top to bottom.','Fold the two top corners down to the middle to make a triangle.','Fold the bottom strips up, one on each side. Now it looks like a hat!','Open the hat from the bottom and press it flat into a diamond. Fold the bottom points up on both sides.','Open it and press it flat into a diamond again. Gently pull the two top points apart. Your boat pops open!'],why:'A boat floats because it pushes water aside. The water pushes back up on it. Watch the paper boat video to see every step.',art:'pboat',video:'aadi_how_to_make_a_paper_boat.mp4'},
  {id:'egg',title:'The floating egg',grown:true,need:'A raw egg, a tall glass of water, salt, a spoon.',steps:['Gently put the egg in plain water. It sinks!','Take the egg out.','Stir in salt, a spoonful at a time. You need a lot: about 6 to 8 tablespoons.','Put the egg back in. It floats!'],why:'Salty water is heavier, so it pushes up harder. That is why people float more easily in the sea.',art:'egg',video:'aadi_why_we_float_in_the_sea.mp4'},
  {id:'waves',title:'Make your own waves',grown:false,need:'A baking tray or big shallow dish, water, a straw.',steps:['Pour a little water into the tray.','Blow gently across the water through the straw.','Watch ripples form and travel across.','Now blow harder. The waves get bigger!'],why:'Wind pushes and rubs the top of the sea, just like your breath. Stronger wind makes bigger waves.',art:'sea',video:'aadi_what_makes_ocean_waves.mp4'},
- {id:'moon',title:'Moon phases with a torch',grown:false,need:'A torch, a ball, a dark room.',steps:['Ask someone to hold the torch still. It is the Sun.','Hold the ball a little above your head. It is the Moon. You are the Earth.','Turn slowly in a circle, keeping your eyes on the ball.','Watch the lit part change: thin, half, full, then back again!'],why:'The Moon is always a round ball. As it travels around the Earth, we see different amounts of its sunny side.',art:'moon'},
+ {id:'moon',title:'Moon phases with a torch',grown:false,need:'A torch, a ball, a dark room.',steps:['Ask someone to hold the torch still. It is the Sun.','Hold the ball a little above your head. It is the Moon. You are the Earth.','Turn slowly in a circle, keeping your eyes on the ball.','Watch the lit part change: thin, half, full, then back again!'],why:'The Moon is always a round ball. As it travels around the Earth, we see different amounts of its sunny side.',art:'moon',video:'aadi_why_moon_changes_shape.mp4'},
  {id:'rainbow',title:'Make a rainbow',grown:false,need:'A clear glass of water, a sunny window, a white sheet of paper.',steps:['Put the glass of water on a sunny windowsill.','Put the white paper on the floor where the light lands.','Move the paper until you see the colours.','Can you spot red, orange, yellow, green, blue and violet?'],why:'Sunlight is made of many colours mixed together. The water bends each colour a little differently, so they spread out.',art:'rainbow'},
- {id:'phone',title:'String telephone',grown:true,need:'Two paper cups, a long piece of string, a pencil.',steps:['Ask a grown-up to poke a small hole in the bottom of each cup with the pencil.','Push the string ends through the holes and tie big knots inside.','Walk apart until the string is tight.','Talk into one cup while your friend listens with the other!'],why:'Your voice makes the string shake (vibrate). The shaking travels along the string to the other cup.',art:'phone'}];
+ {id:'phone',title:'String telephone',grown:true,need:'Two paper cups, a long piece of string, a pencil.',steps:['Ask a grown-up to poke a small hole in the bottom of each cup with the pencil.','Push the string ends through the holes and tie big knots inside.','Walk apart until the string is tight.','Talk into one cup while your friend listens with the other!'],why:'Your voice makes the string shake (vibrate). The shaking travels along the string to the other cup. Watch the string telephone video with Nishav!',art:'phone',video:'aadi_nishav_cup_phone.mp4'}];
 const STICKERS=[
  ...READY.map(v=>({id:'v_'+v.file,name:v.title.replace(/\?$/,''),img:v.poster})),
  {id:'wonder1',name:'First wonder',art:'wonder'},{id:'wonder5',name:'5 wonders',art:'star'},
