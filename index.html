@@ -274,29 +274,29 @@ const VIDEOS=[
  {title:'Decimals: cm to m, g to kg',file:'aadi_decimals.mp4',art:'ruler',soon:true}
 ];
 const GAMES=[
- {title:'Slime Siege',href:'games/slime-siege.html',text:'Build towers, grab coins and stop the slimes before they reach your castle. 3 maps, 20 waves.',tags:['Strategy','Age 8+'],art:'slime'},
- {title:'Midnight on the Western Star',href:'games/western-star.html',text:'A ruby is stolen on a night train. A short, gentle mystery.',tags:['Mystery','Age 9+'],art:'train'},
- {title:'Myth or Fact?',href:'games/myth-or-fact.html',text:'172 surprising sayings about animals, the body, space, history and more. Is each one true, or a myth?',tags:['Quiz','All ages'],art:'myth'},
+ {title:'Slime Siege',href:'slime-siege.html',text:'Build towers, grab coins and stop the slimes before they reach your castle. 3 maps, 20 waves.',tags:['Strategy','Age 8+'],art:'slime'},
+ {title:'Midnight on the Western Star',href:'western-star.html',text:'A ruby is stolen on a night train. A short, gentle mystery.',tags:['Mystery','Age 9+'],art:'train'},
+ {title:'Myth or Fact?',href:'myth-or-fact.html',text:'172 surprising sayings about animals, the body, space, history and more. Is each one true, or a myth?',tags:['Quiz','All ages'],art:'myth'},
 ];
 const EPICS=[
- {title:'Great Epics: animated storybooks',href:'epics/great-epics.html',text:'14 chapters and 164 scenes: the Ramayana, the Mahabharata, Greek myths and Norse myths, with drawn characters and voices.',tags:['Reads aloud','Age 6+'],art:'epic'},
- {title:'Story Time: Indian tales',href:'learn/indian-tales.html',text:'Birbal, Tenali Raman, the monkey and the crocodile, Hanuman and more, with little puzzles to solve along the way.',tags:['Stories','Age 6+'],art:'tales'},
+ {title:'Great Epics: animated storybooks',href:'great-epics.html',text:'14 chapters and 164 scenes: the Ramayana, the Mahabharata, Greek myths and Norse myths, with drawn characters and voices.',tags:['Reads aloud','Age 6+'],art:'epic'},
+ {title:'Story Time: Indian tales',href:'indian-tales.html',text:'Birbal, Tenali Raman, the monkey and the crocodile, Hanuman and more, with little puzzles to solve along the way.',tags:['Stories','Age 6+'],art:'tales'},
 ];
 const LEARN=[
- {title:'Sun, Earth and Moon explorer',href:'learn/sun-earth-moon.html',text:'Why do we have seasons, day and night, and Moon shapes? Spin the Earth and see for yourself.',tags:['Space','Age 7+'],art:'sky2'},
- {title:'What is your body made of?',href:'learn/body-made-of.html',text:'Oxygen, carbon, iron, gold... and how much all of it would cost in rupees.',tags:['Body','Age 7+'],art:'body'},
- {title:'Clock and calendar tricks',href:'learn/clock-calendar-tricks.html',text:'Find the day of the week for any date, and other number tricks to amaze your friends.',tags:['Tricks','Age 9+'],art:'clock'},
- {title:'Maths magic tricks',href:'learn/maths-magic.html',text:'Six mind-reading number tricks, with simple explanations of why they work.',tags:['Maths','Age 8+'],art:'magic'},
- {title:'Phone science lab',href:'learn/phone-science-lab.html',text:'Use the sensors inside a phone to measure gravity, sound, light and your own jump.',tags:['Experiments','Age 9+'],art:'lab'},
+ {title:'Sun, Earth and Moon explorer',href:'sun-earth-moon.html',text:'Why do we have seasons, day and night, and Moon shapes? Spin the Earth and see for yourself.',tags:['Space','Age 7+'],art:'sky2'},
+ {title:'What is your body made of?',href:'body-made-of.html',text:'Oxygen, carbon, iron, gold... and how much all of it would cost in rupees.',tags:['Body','Age 7+'],art:'body'},
+ {title:'Clock and calendar tricks',href:'clock-calendar-tricks.html',text:'Find the day of the week for any date, and other number tricks to amaze your friends.',tags:['Tricks','Age 9+'],art:'clock'},
+ {title:'Maths magic tricks',href:'maths-magic.html',text:'Six mind-reading number tricks, with simple explanations of why they work.',tags:['Maths','Age 8+'],art:'magic'},
+ {title:'Phone science lab',href:'phone-science-lab.html',text:'Use the sensors inside a phone to measure gravity, sound, light and your own jump.',tags:['Experiments','Age 9+'],art:'lab'},
 ];
 const OLDER=[
- {title:'Death at Neelkanth Haveli',href:'games/neelkanth-haveli.html',text:'A locked study, a storm and seven suspects. Catch the liars before dawn.',tags:['Hard mystery','Age 12+'],art:'haveli'},
- {title:'The Keeper of Gull Rock',href:'stories/gull-rock.html',text:'Keep the lighthouse burning until dawn. Never open the sea door.',tags:['Horror','Age 13+','Very scary'],art:'light'}
+ {title:'Death at Neelkanth Haveli',href:'neelkanth-haveli.html',text:'A locked study, a storm and seven suspects. Catch the liars before dawn.',tags:['Hard mystery','Age 12+'],art:'haveli'},
+ {title:'The Keeper of Gull Rock',href:'gull-rock.html',text:'Keep the lighthouse burning until dawn. Never open the sea door.',tags:['Horror','Age 13+','Very scary'],art:'light'}
 ];
 const STORIES=[
- {title:'Last Shift on Europa',href:'stories/europa.html',text:'Wake alone under the ice of Jupiter\'s moon. Crack the codes. The computer is lying.',tags:['Sci-fi puzzles','Age 10+'],art:'europa'},
- {title:'Titanic: The Last Night',href:'stories/titanic.html',text:'14 April 1912. The real timeline, with real history notes. Can you and your sister survive?',tags:['History','Age 10+'],art:'ship'},
- {title:'Make your own story',href:'stories/story-kit.html',text:'Write your own choose-your-path adventure and share it as a file.',tags:['Create','All ages'],art:'pen'}
+ {title:'Last Shift on Europa',href:'europa.html',text:'Wake alone under the ice of Jupiter\'s moon. Crack the codes. The computer is lying.',tags:['Sci-fi puzzles','Age 10+'],art:'europa'},
+ {title:'Titanic: The Last Night',href:'titanic.html',text:'14 April 1912. The real timeline, with real history notes. Can you and your sister survive?',tags:['History','Age 10+'],art:'ship'},
+ {title:'Make your own story',href:'story-kit.html',text:'Write your own choose-your-path adventure and share it as a file.',tags:['Create','All ages'],art:'pen'}
 ];
 
 const ART={
@@ -336,7 +336,7 @@ const ART={
 const art=k=>`<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]||''}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tagHTML=t=>`<div class="tags">${t.map(x=>`<span class="tag${/Age|All ages/.test(x)?' age':/scary/i.test(x)?' warn':''}">${esc(x)}</span>`).join('')}</div>`;
-const vcard=(v,i)=>`<button class="card${v.soon?' soon':''}" data-v="${i}">${v.poster?`<img src="videos/${encodeURIComponent(v.poster)}" alt="" loading="lazy">`:art(v.art)}<div class="b"><b>${esc(v.title)}</b><span>${v.soon?'Not added yet':v.short?'Map quiz · all ages':'Starring Aadi · ages 6 to 10'}</span></div></button>`;
+const vcard=(v,i)=>`<button class="card${v.soon?' soon':''}" data-v="${i}">${v.poster?`<img src="${encodeURIComponent(v.poster)}" alt="" loading="lazy">`:art(v.art)}<div class="b"><b>${esc(v.title)}</b><span>${v.soon?'Not added yet':v.short?'Map quiz · all ages':'Starring Aadi · ages 6 to 10'}</span></div></button>`;
 document.getElementById('vids').innerHTML=VIDEOS.map((v,i)=>v.short?'':vcard(v,i)).join('');
 document.getElementById('shortsGrid').innerHTML=VIDEOS.map((v,i)=>v.short?vcard(v,i):'').join('');
 document.getElementById('epicGrid').innerHTML=EPICS.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
@@ -350,8 +350,8 @@ function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/
 function openVid(i,btn){const v=VIDEOS[i];lastBtn=btn;document.getElementById('ptitle').textContent=v.title;
  const id=ytId(v.youtube);
  if(id)PB.innerHTML=`<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px"></iframe></div>`;
- else{PB.innerHTML=`<video controls autoplay playsinline ${v.poster?`poster="videos/${encodeURIComponent(v.poster)}"`:''} src="videos/${encodeURIComponent(v.file)}"></video>`;
-  PB.querySelector('video').addEventListener('error',()=>{PB.innerHTML=`<div class="miss"><b>This video has not been added yet.</b><br>Put the video file in the <code>videos</code> folder with the name <code>${esc(v.file)}</code>, or add its YouTube link in the list at the top of the page code.</div>`})}
+ else{PB.innerHTML=`<video controls autoplay playsinline ${v.poster?`poster="${encodeURIComponent(v.poster)}"`:''} src="${encodeURIComponent(v.file)}"></video>`;
+  PB.querySelector('video').addEventListener('error',()=>{PB.innerHTML=`<div class="miss"><b>This video has not been added yet.</b><br>Upload the video file next to index.html with the name <code>${esc(v.file)}</code>, or add its YouTube link in the list at the top of the page code.</div>`})}
  P.hidden=false;document.getElementById('pclose').focus()}
 function closeVid(){PB.innerHTML='';P.hidden=true;if(lastBtn)lastBtn.focus()}
 ['vids','shortsGrid'].forEach(g=>document.getElementById(g).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)openVid(+b.dataset.v,b)}));
@@ -385,14 +385,14 @@ const STICKERS=[
 let got=store.get('stickers',[]),fresh=null;
 function renderStickers(){const n=got.filter(id=>STICKERS.some(s=>s.id===id)).length;$('stCount').textContent=n;
  $('stLead').textContent=n===STICKERS.length?`Wow! You collected all ${n} stickers!`:`You have ${n} of ${STICKERS.length} stickers. Watch videos, play games, try experiments and read wonders to collect them all.`;
- $('sBook').innerHTML=STICKERS.map(s=>`<div class="stk${got.includes(s.id)?'':' no'}${s.id===fresh?' new':''}"><div class="disc">${s.img?`<img src="videos/${encodeURIComponent(s.img)}" alt="" loading="lazy">`:art(s.art)}</div><span>${got.includes(s.id)?esc(s.name):'?'}</span></div>`).join('')}
+ $('sBook').innerHTML=STICKERS.map(s=>`<div class="stk${got.includes(s.id)?'':' no'}${s.id===fresh?' new':''}"><div class="disc">${s.img?`<img src="${encodeURIComponent(s.img)}" alt="" loading="lazy">`:art(s.art)}</div><span>${got.includes(s.id)?esc(s.name):'?'}</span></div>`).join('')}
 function earn(id){if(got.includes(id))return false;got.push(id);store.set('stickers',got);fresh=id;renderStickers();confetti();const s=STICKERS.find(x=>x.id===id);say(`Yay! New sticker: ${s?s.name:''}! Look in your sticker book.`,true);return true}
 $('stReset').addEventListener('click',()=>{if(window.confirm('Start a new, empty sticker book?')){got=[];store.set('stickers',got);fresh=null;renderStickers()}});
 renderStickers();
 /* sticker for watching (after 20 seconds of play) */
-new MutationObserver(()=>{const v=PB.querySelector('video');if(v&&!v._w){v._w=1;const vi=VIDEOS.find(x=>v.getAttribute('src')===`videos/${encodeURIComponent(x.file)}`);v.addEventListener('timeupdate',()=>{if(vi&&!vi.short&&v.currentTime>20)earn('v_'+vi.file)})}}).observe(PB,{childList:true});
+new MutationObserver(()=>{const v=PB.querySelector('video');if(v&&!v._w){v._w=1;const vi=VIDEOS.find(x=>v.getAttribute('src')===`${encodeURIComponent(x.file)}`);v.addEventListener('timeupdate',()=>{if(vi&&!vi.short&&v.currentTime>20)earn('v_'+vi.file)})}}).observe(PB,{childList:true});
 /* stickers for opening games and stories */
-const GMAP={'games/slime-siege.html':'g_slime','games/western-star.html':'g_train','stories/europa.html':'g_europa','stories/titanic.html':'g_titanic','stories/story-kit.html':'g_story','epics/great-epics.html':'g_epics','learn/indian-tales.html':'g_tales','games/myth-or-fact.html':'g_myth','learn/sun-earth-moon.html':'g_sky','learn/body-made-of.html':'g_body','learn/clock-calendar-tricks.html':'g_clock','learn/maths-magic.html':'g_magic','learn/phone-science-lab.html':'g_lab'};
+const GMAP={'slime-siege.html':'g_slime','western-star.html':'g_train','europa.html':'g_europa','titanic.html':'g_titanic','story-kit.html':'g_story','great-epics.html':'g_epics','indian-tales.html':'g_tales','myth-or-fact.html':'g_myth','sun-earth-moon.html':'g_sky','body-made-of.html':'g_body','clock-calendar-tricks.html':'g_clock','maths-magic.html':'g_magic','phone-science-lab.html':'g_lab'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&GMAP[a.getAttribute('href')]){if(!got.includes(GMAP[a.getAttribute('href')])){got.push(GMAP[a.getAttribute('href')]);store.set('stickers',got)}}});
 
 /* ---------- wonder of the day ---------- */
@@ -443,13 +443,13 @@ $('tryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 const PICS=READY.map(v=>v.poster);let mode='mem',M=null,J=null;
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function newMem(){const pick=shuffle(PICS.slice()).slice(0,6);M={cards:shuffle([...pick,...pick]).map(p=>({p,got:false})),open:[],tries:0,lock:false};drawMem();$('bMsg').textContent='Find the matching pairs!'}
-function drawMem(){$('bArea').innerHTML=`<div class="mgrid">${M.cards.map((c,i)=>`<button class="mc${c.got?' got':''}${M.open.includes(i)?' up':''}" data-m="${i}" aria-label="Card ${i+1}"><span class="back">?</span><img src="videos/${encodeURIComponent(c.p)}" alt=""></button>`).join('')}</div>`}
+function drawMem(){$('bArea').innerHTML=`<div class="mgrid">${M.cards.map((c,i)=>`<button class="mc${c.got?' got':''}${M.open.includes(i)?' up':''}" data-m="${i}" aria-label="Card ${i+1}"><span class="back">?</span><img src="${encodeURIComponent(c.p)}" alt=""></button>`).join('')}</div>`}
 function flip(i){if(M.lock||M.cards[i].got||M.open.includes(i))return;M.open.push(i);drawMem();
  if(M.open.length===2){M.tries++;const [a,b]=M.open;if(M.cards[a].p===M.cards[b].p){M.cards[a].got=M.cards[b].got=true;M.open=[];drawMem();
    if(M.cards.every(c=>c.got)){$('bMsg').textContent=`You did it in ${M.tries} tries!`;earn('mem')}else{$('bMsg').textContent=`A match! Tries: ${M.tries}`}}
   else{M.lock=true;$('bMsg').textContent=`Not a match. Tries: ${M.tries}`;setTimeout(()=>{M.open=[];M.lock=false;drawMem()},900)}}}
 function newJig(){const p=PICS[Math.floor(Math.random()*PICS.length)];let order;do{order=shuffle([0,1,2,3,4,5,6,7,8])}while(order.every((v,i)=>v===i));J={p,order,sel:-1,moves:0};drawJig();$('bMsg').textContent='Tap two pieces to swap them. Fix the picture!'}
-function drawJig(){$('bArea').innerHTML=`<div class="jgrid">${J.order.map((piece,i)=>`<button class="tile${J.sel===i?' sel':''}" data-j="${i}" aria-label="Piece ${i+1}" style="background-image:url('videos/${encodeURIComponent(J.p)}');background-position:${(piece%3)*50}% ${Math.floor(piece/3)*50}%"></button>`).join('')}</div><p class="jprev"><img src="videos/${encodeURIComponent(J.p)}" alt="">This is how it should look.</p>`}
+function drawJig(){$('bArea').innerHTML=`<div class="jgrid">${J.order.map((piece,i)=>`<button class="tile${J.sel===i?' sel':''}" data-j="${i}" aria-label="Piece ${i+1}" style="background-image:url('${encodeURIComponent(J.p)}');background-position:${(piece%3)*50}% ${Math.floor(piece/3)*50}%"></button>`).join('')}</div><p class="jprev"><img src="${encodeURIComponent(J.p)}" alt="">This is how it should look.</p>`}
 function tapJig(i){if(J.sel<0){J.sel=i;drawJig();return}if(J.sel===i){J.sel=-1;drawJig();return}
  [J.order[J.sel],J.order[i]]=[J.order[i],J.order[J.sel]];J.sel=-1;J.moves++;drawJig();
  if(J.order.every((v,k)=>v===k)){$('bMsg').textContent=`Picture fixed in ${J.moves} swaps!`;earn('jig')}else $('bMsg').textContent=`Swaps: ${J.moves}`}

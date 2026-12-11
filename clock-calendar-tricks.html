@@ -247,6 +247,6 @@ $('grid').onclick = e => { const t = e.target.closest('.tile'); if (t) open(t.da
 function open(id){ const o = T.find(x => x.id === id); $('home').hidden = true; $('page').hidden = false; $('body').innerHTML = o.render(); window.scrollTo(0, 0); o.init(); }
 $('back').onclick = () => { $('page').hidden = true; $('home').hidden = false; };
 </script>
-<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+<a href="index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
 </body>
 </html>
