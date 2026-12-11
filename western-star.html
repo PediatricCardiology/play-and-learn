@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight on the Western Star</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+/* VOICE: old-fashioned railway mystery, calm and suspenseful
+   IDEA: a detective's case file opened on an overnight train
+   PICTURE: maroon carriages crossing a moonlit plain, windows lit
+   COLOUR/TYPE: carriage maroon, cream paper, signal green; Abril Fatface + Libre Baskerville + Special Elite notes
+   LAYOUT: illustrated title band, story page left, notebook right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#efe5cf,#1b1112);--ink:light-dark(#2a1c17,#efe3cc);--mute:light-dark(#6d5a4b,#bfae96);--paper:light-dark(#fbf5e6,#2a1d1c);--line:light-dark(#dccbaa,#4a3532);--maroon:#6e1f24;--green:light-dark(#2f6f62,#7cc4b1);--soft:light-dark(#f3e8cf,#33231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Libre Baskerville",Georgia,serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;background:#1d1a3a;color:#f6ecd6;overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(200px,34vw,340px)}
+.hero .t{position:absolute;left:max(5vw,16px);top:clamp(16px,3vw,36px);right:16px}
+.hero h1{font:400 clamp(30px,5.4vw,52px)/1.05 "Abril Fatface",Georgia,serif;margin:0;text-wrap:balance;max-width:14ch}
+.hero p{margin:8px 0 0;font-style:italic;color:#e9dcc0;max-width:40ch;font-size:16px}
+.poles{animation:slide 2.4s linear infinite}
+@keyframes slide{to{transform:translateX(-200px)}}
+.smoke{animation:puff 3s ease-in-out infinite}
+@keyframes puff{50%{opacity:.35;transform:translate(-6px,-6px)}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 1200 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <rect width="1200" height="340" fill="#1d1a3a"/>
+  <rect y="180" width="1200" height="160" fill="#25224a"/>
+  <circle cx="1010" cy="80" r="44" fill="#f4ead2"/><circle cx="992" cy="68" r="44" fill="#1d1a3a" opacity=".18"/>
+  <g fill="#f4ead2" opacity=".8"><circle cx="760" cy="40" r="1.6"/><circle cx="860" cy="110" r="1.2"/><circle cx="640" cy="90" r="1.4"/><circle cx="1130" cy="150" r="1.3"/><circle cx="900" cy="30" r="1"/><circle cx="700" cy="150" r="1"/></g>
+  <path d="M0 230 L120 190 L230 215 L360 175 L480 210 L620 182 L760 214 L900 180 L1040 208 L1200 186 L1200 340 L0 340Z" fill="#2c2955"/>
+  <path d="M0 262 L180 238 L340 256 L520 232 L700 258 L880 236 L1060 254 L1200 240 L1200 340 L0 340Z" fill="#1a1836"/>
+  <g class="smoke" fill="#cfc6d6" opacity=".55"><circle cx="470" cy="200" r="16"/><circle cx="496" cy="188" r="20"/><circle cx="530" cy="182" r="24"/></g>
+  <g>
+    <rect x="410" y="224" width="110" height="52" rx="8" fill="#2b2b33"/><rect x="452" y="206" width="16" height="22" fill="#2b2b33"/><rect x="500" y="232" width="22" height="18" fill="#f2cf73"/>
+    <g fill="#6e1f24"><rect x="528" y="222" width="190" height="56" rx="7"/><rect x="726" y="222" width="190" height="56" rx="7"/><rect x="924" y="222" width="190" height="56" rx="7"/><rect x="1122" y="222" width="190" height="56" rx="7"/></g>
+    <g fill="#8a2c32"><rect x="528" y="222" width="190" height="8" rx="4"/><rect x="726" y="222" width="190" height="8" rx="4"/><rect x="924" y="222" width="190" height="8" rx="4"/><rect x="1122" y="222" width="190" height="8" rx="4"/></g>
+    <g fill="#f2cf73"><rect x="544" y="238" width="26" height="18" rx="2"/><rect x="582" y="238" width="26" height="18" rx="2"/><rect x="620" y="238" width="26" height="18" rx="2"/><rect x="658" y="238" width="26" height="18" rx="2" opacity=".35"/>
+    <rect x="742" y="238" width="26" height="18" rx="2"/><rect x="780" y="238" width="26" height="18" rx="2" opacity=".35"/><rect x="818" y="238" width="26" height="18" rx="2"/><rect x="856" y="238" width="26" height="18" rx="2"/>
+    <rect x="940" y="238" width="26" height="18" rx="2" opacity=".35"/><rect x="978" y="238" width="26" height="18" rx="2"/><rect x="1016" y="238" width="26" height="18" rx="2"/><rect x="1054" y="238" width="26" height="18" rx="2"/>
+    <rect x="1138" y="238" width="26" height="18" rx="2"/><rect x="1176" y="238" width="26" height="18" rx="2"/></g>
+    <g fill="#111"><circle cx="440" cy="282" r="10"/><circle cx="492" cy="282" r="10"/><circle cx="560" cy="282" r="8"/><circle cx="686" cy="282" r="8"/><circle cx="758" cy="282" r="8"/><circle cx="884" cy="282" r="8"/><circle cx="956" cy="282" r="8"/><circle cx="1082" cy="282" r="8"/><circle cx="1154" cy="282" r="8"/></g>
+  </g>
+  <rect y="288" width="1200" height="6" fill="#3a3456"/>
+  <g class="poles" fill="#120f26"><rect x="80" y="196" width="5" height="96"/><rect x="280" y="196" width="5" height="96"/><rect x="480" y="196" width="5" height="96"/><rect x="680" y="196" width="5" height="96"/><rect x="880" y="196" width="5" height="96"/><rect x="1080" y="196" width="5" height="96"/><rect x="1280" y="196" width="5" height="96"/></g>
+</svg>
+<div class="t"><h1>Midnight on the Western Star</h1><p>A locked compartment, a missing ruby, and four passengers. Solve it before the train reaches Delhi.</p></div>
+</header>
+
+<style>
+.main{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,3.4vw,40px);box-shadow:0 2px 0 var(--line),0 14px 30px rgba(40,20,10,.12)}
+.where{font:14px "Special Elite",monospace;color:var(--maroon);margin:0 0 6px}
+:root[data-theme=dark] .where{color:#e08a8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .where{color:#e08a8f}}
+.page h2{font:400 clamp(26px,4vw,34px)/1.1 "Abril Fatface",Georgia,serif;margin:0 0 16px;text-wrap:balance}
+.txt p{margin:0 0 14px;max-width:62ch}
+.txt q{font-style:italic}
+.fade{animation:fade .45s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.newclue{margin:18px 0 4px;padding:12px 14px;border-left:4px solid var(--green);border-radius:0;background:var(--soft);font:15px/1.5 "Special Elite",monospace}
+.newclue b{display:block;color:var(--green);font-weight:400;margin-bottom:2px}
+.choices{display:grid;gap:10px;margin-top:22px}
+.ch{text-align:left;min-height:48px;padding:12px 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);display:flex;gap:10px;align-items:center;transition:background .15s,border-color .15s}
+.ch:hover{border-color:var(--maroon);background:var(--soft)}
+.ch::before{content:"→";color:var(--maroon);font-weight:700}
+.ch:disabled{opacity:.5;cursor:default}
+.ch:disabled:hover{background:transparent;border-color:var(--line)}
+.ch.acc{border-color:var(--maroon);background:var(--maroon);color:#fbf1df}
+.ch.acc::before{color:#fbf1df}
+.ch:focus-visible,.btn:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.end{margin:6px 0 18px;padding:14px 16px;border:2px solid var(--maroon);border-radius:8px;text-align:center}
+.end strong{display:block;font:400 24px/1.2 "Abril Fatface",serif;color:var(--maroon)}
+:root[data-theme=dark] .end strong{color:#e08a8f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .end strong{color:#e08a8f}}
+.end span{color:var(--mute);font-size:15px}
+</style>
+<main class="main">
+<section class="page" aria-live="polite">
+  <p class="where" id="where"></p>
+  <h2 id="title"></h2>
+  <div id="body"></div>
+</section>
+
+<style>
+.side{display:grid;gap:18px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 18px 14px;background-image:repeating-linear-gradient(to bottom,transparent 0 27px,var(--line) 27px 28px);background-position:0 46px}
+.note h3,.sus h3{font:400 20px/1.2 "Abril Fatface",serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.note h3 small{font:13px "Special Elite",monospace;color:var(--mute);white-space:nowrap}
+.note ul{list-style:none;margin:0;padding:0;font:14px/28px "Special Elite",monospace}
+.note li{padding-left:18px;position:relative}
+.note li::before{content:"✓";position:absolute;left:0;color:var(--green)}
+.note .empty{color:var(--mute);font:italic 14px/28px "Libre Baskerville",serif}
+.sus{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
+.sl{display:grid;gap:10px}
+.s{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.s svg{width:44px;height:44px}
+.s b{display:block;font-size:15px}
+.s span{color:var(--mute)}
+.s.met b::after{content:" · questioned";font:12px "Special Elite",monospace;color:var(--green)}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:15px}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+</style>
+<aside class="side">
+  <div class="note" id="notebook"><h3>Notebook <small id="count">0 of 10 clues</small></h3><ul id="clues"></ul></div>
+  <div class="sus"><h3>Passengers</h3><div class="sl" id="sus"></div></div>
+  <button class="btn" id="restart">Start the case again</button>
+</aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CL={
+  tea:"Teacup smells bitter. The Maharani slept until 3, though she always wakes at 1 to pray.",
+  door:"The side door to the doctor's room bolts only from the doctor's side.",
+  keys:"Main door not forced. Only two keys: the Maharani's own and Bhola's master key.",
+  debt:"Kunal owes a moneylender ₹4 lakh.",
+  alibiK:"The guard says Kunal played cards in the guard's van from 11 to 2.",
+  stool:"Bhola says he sat at the end of the corridor all night.",
+  photo:"Sara's photos (11:50, 12:20, 12:50): nobody went near the Maharani's main door.",
+  light:"At 12:20, a light shows under the doctor's door. She said she slept from 11.",
+  nervous:"The doctor hesitated when asked about the strength of the drops.",
+  ruby:"The ruby was hidden in a cough syrup bottle in the doctor's bag."};
+const ORDER=Object.keys(CL);
+const PEOPLE=[
+  {k:'kunal',n:'Kunal Mehra',r:"The Maharani's nephew",c:'#c98a3d'},
+  {k:'doctor',n:'Dr Irene Fernandes',r:"The Maharani's doctor",c:'#2f6f62'},
+  {k:'bhola',n:'Bhola',r:'Train attendant, 30 years',c:'#7d6a58'},
+  {k:'sara',n:'Sara Qureshi',r:'Newspaper journalist',c:'#8a3d6e'}];
+const face=c=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="${c}"/><circle cx="22" cy="18" r="8" fill="#f3e6cf"/><path d="M8 40c3-9 9-13 14-13s11 4 14 13" fill="#f3e6cf"/></svg>`;
+const has=(S,...k)=>k.every(x=>S.clues.includes(x));
+const DOC_EVID=['tea','door','light','nervous'];
+
+const SC={
+start:{w:'Coach A · 3:00 a.m.',t:'A knock in the night',p:[
+  "It is three o'clock in the morning. The Western Star Express rocks through the dark towards Delhi.",
+  "You are a detective, travelling for a quiet holiday. Then someone knocks hard on your door. It is the conductor, out of breath.",
+  "<q>Please come quickly. The Maharani of Ambargarh says her ruby, the Heart of Ambar, has been stolen from her locked compartment.</q>",
+  "The train reaches Delhi at seven. When it stops, the thief will simply walk away. You have until dawn."],
+  c:[{l:"Go to the Maharani's compartment",to:'room'}]},
+room:{w:"The Maharani's compartment",t:'An empty velvet box',p:[
+  "The Maharani sits on her berth in a silk shawl, angry and pale. On the table, a red velvet box lies open. It is empty.",
+  "<q>I locked my door at eleven,</q> she says. <q>My doctor gave me my sleeping drops. When I woke at three, the ruby was gone.</q>",
+  "The compartment is small. You look around carefully."],
+  c:[{l:'Examine the teacup by the bed',to:'tea',if:S=>!has(S,'tea')},{l:'Look at the narrow side door',to:'door',if:S=>!has(S,'door')},{l:'Check the main door and its lock',to:'lock',if:S=>!has(S,'keys')},{l:'Step out into the corridor',to:'hub'}]},
+tea:{w:"The Maharani's compartment",t:'The teacup',give:['tea'],p:[
+  "A cup sits beside the bed. A little cold tea is left at the bottom. It smells sharp and bitter.",
+  "<q>Doctor Fernandes puts my drops in my tea every night,</q> says the Maharani. <q>I always wake at one o'clock to pray. Tonight I slept until three. I have never slept so deeply.</q>"],
+  c:[{l:'Look at something else in the room',to:'room'},{l:'Step out into the corridor',to:'hub'}]},
+door:{w:"The Maharani's compartment",t:'The side door',give:['door'],p:[
+  "In the wall there is a narrow side door. It connects to the next compartment, where Doctor Irene Fernandes sleeps.",
+  "You try the handle. It will not move. The conductor explains: <q>In these old carriages the bolt is only on the doctor's side, sir. From this side you cannot lock it or unlock it.</q>",
+  "You write that down."],
+  c:[{l:'Look at something else in the room',to:'room'},{l:'Step out into the corridor',to:'hub'}]},
+lock:{w:"The Maharani's compartment",t:'The main door',give:['keys'],p:[
+  "The main door is not damaged. There are no scratches on the lock.",
+  "<q>Only two keys open it,</q> says the conductor. <q>The Maharani's own key, and the master key carried by our attendant, Bhola.</q>",
+  "The Maharani's key is still on her bedside table, exactly where she left it."],
+  c:[{l:'Look at something else in the room',to:'room'},{l:'Step out into the corridor',to:'hub'}]},
+hub:{w:'Coach A · corridor',t:'The corridor',p:[
+  "A long, narrow corridor with a worn green carpet. The lamps flicker as the train rushes on.",
+  "Four other people slept in this coach tonight. One of them may be a thief."],
+  c:[{l:"Go back to the Maharani's compartment",to:'room'},{l:"Talk to Kunal Mehra, the Maharani's nephew",to:'kunal'},{l:'Talk to Doctor Irene Fernandes',to:'doctor'},{l:'Talk to Bhola, the attendant',to:'bhola'},{l:'Talk to Sara Qureshi, the journalist',to:'sara'},{l:"Walk back to the guard's van",to:'guard',if:S=>S.met.includes('kunal')},
+     {l:'Make your accusation',to:'accuse',acc:true,lock:S=>S.clues.length<3,hint:'Make your accusation (find at least 3 clues first)'}]},
+kunal:{w:'Coach A · berth 3',t:'The nephew',who:'kunal',give:['debt'],p:[
+  "Kunal is young and wears an expensive jacket. He keeps checking his phone.",
+  "<q>I didn't take anything! Why would I steal from my own aunt?</q>",
+  "As he waves his hands, a folded letter falls from his pocket. It is from a moneylender in Mumbai: <q>Pay the ₹4 lakh by Friday, or else.</q>",
+  "<q>Fine, I owe some money,</q> he mutters. <q>But I was in the guard's van all night, playing cards. Ask the guard.</q>"],
+  c:[{l:"Walk back to the guard's van",to:'guard'},{l:'Return to the corridor',to:'hub'}]},
+guard:{w:"The guard's van",t:'A game of cards',give:['alibiK'],p:[
+  "The guard's van is at the back of the train, warm and smoky.",
+  "The guard laughs. <q>Kunal-babu? He sat here from eleven until two, losing money at cards. He never left. The door to the coaches squeaks loudly. I would have heard it.</q>"],
+  c:[{l:'Return to the corridor',to:'hub'}]},
+bhola:{w:'Coach A · end of corridor',t:'The old attendant',who:'bhola',give:['stool'],p:[
+  "Bhola is an old man with a grey moustache. His hands shake as he shows you the master key on his belt.",
+  "<q>Sahib, I have worked on this train for thirty years. I sat on my stool at the end of the corridor all night. Nobody went into the Maharani's room. I would have seen.</q>",
+  "Then he lowers his voice. <q>Only the newspaper lady was walking about, taking photographs. Strange woman.</q>"],
+  c:[{l:'Talk to Sara Qureshi',to:'sara'},{l:'Return to the corridor',to:'hub'}]},
+sara:{w:'Coach A · berth 6',t:'The journalist',who:'sara',p:[
+  "Sara Qureshi has a camera around her neck and ink on her fingers.",
+  "<q>Yes, I'm a journalist. I'm writing a story about royal families who still live like kings. That doesn't make me a thief.</q>"],
+  c:[{l:'Ask to see the photos she took tonight',to:'photos',if:S=>!has(S,'photo')},{l:'Return to the corridor',to:'hub'}]},
+photos:{w:'Coach A · berth 6',t:'Three photographs',who:'sara',give:['photo','light'],p:[
+  "She sighs and scrolls through her camera. <q>I couldn't sleep, so I photographed the corridor. The light was beautiful.</q>",
+  "There are three photos, taken at 11:50, 12:20 and 12:50. In every one, the Maharani's door is shut. Bhola sits on his stool at the far end. Nobody is near the door.",
+  "You zoom into the 12:20 photo. Under the doctor's door there is a thin line of yellow light. Someone in that room was awake."],
+  c:[{l:'Talk to Doctor Fernandes',to:'doctor'},{l:'Return to the corridor',to:'hub'}]},
+doctor:{w:'Coach A · berth 2',t:'The doctor',who:'doctor',p:[
+  "Doctor Irene Fernandes is calm and neat. Her black medical bag rests on her knee.",
+  "<q>I gave Her Highness her usual drops at eleven. A very mild dose. Then I went to sleep. I heard nothing.</q>"],
+  c:[{l:'Ask why the Maharani slept so deeply',to:'dTea',if:S=>has(S,'tea')&&!has(S,'nervous')},{l:'Ask about the side door',to:'dDoor',if:S=>has(S,'door')},{l:'Ask why her light was on at 12:20',to:'dLight',if:S=>has(S,'light')},{l:'Ask to search her medical bag',to:'bag',if:S=>!has(S,'ruby')},{l:'Return to the corridor',to:'hub'}]},
+dTea:{w:'Coach A · berth 2',t:'The sleeping drops',who:'doctor',give:['nervous'],p:[
+  "<q>It was the usual dose,</q> she says. But her fingers tighten around the bag.",
+  "<q>Perhaps the rocking of the train made her sleep more.</q> She does not look at you."],
+  c:[{l:'Keep questioning the doctor',to:'doctor'},{l:'Return to the corridor',to:'hub'}]},
+dDoor:{w:'Coach A · berth 2',t:'The side door',who:'doctor',p:[
+  "<q>That door? I keep it bolted. I always do.</q>",
+  "She says it a little too quickly."],
+  c:[{l:'Keep questioning the doctor',to:'doctor'},{l:'Return to the corridor',to:'hub'}]},
+dLight:{w:'Coach A · berth 2',t:'The light under the door',who:'doctor',p:[
+  "For a moment she says nothing. Then: <q>I was reading. Is reading a crime now?</q>",
+  "But a few minutes ago she told you she went to sleep at eleven."],
+  c:[{l:'Keep questioning the doctor',to:'doctor'},{l:'Return to the corridor',to:'hub'}]},
+bag:{w:'Coach A · berth 2',t:'The medical bag',who:'doctor',
+  give:S=>has(S,'door')&&(has(S,'light')||has(S,'nervous'))?['ruby']:[],
+  p:S=>has(S,'door')&&(has(S,'light')||has(S,'nervous'))?[
+    "You calmly lay out what you know: the side door that only she can open, and the way her story does not fit the facts.",
+    "She looks at you for a long moment. Then she pushes the bag across the seat.",
+    "Inside are bandages, a stethoscope, and a bottle of cough syrup. The bottle feels too heavy. When you shake it, something knocks against the glass.",
+    "You pour the syrup into the basin. At the bottom, shining deep red, lies the Heart of Ambar."]:[
+    "She pulls the bag closer. <q>This bag holds my patients' medicines. You may not search it without good reason, detective.</q>",
+    "You need more evidence before you ask again."],
+  c:[{l:'Keep questioning the doctor',to:'doctor',if:S=>!has(S,'ruby')},{l:'Return to the corridor',to:'hub'}]},
+accuse:{w:'Coach A · 6:30 a.m.',t:'Dawn',p:[
+  "The sky outside is turning grey. Everyone has gathered in the corridor. Bhola, Kunal, Sara and the doctor stand in a line.",
+  "The Maharani turns to you. <q>Well, detective? Who took my ruby?</q>"],
+  c:[{l:'Accuse Kunal Mehra',to:'endK'},{l:'Accuse Doctor Irene Fernandes',to:'endD'},{l:'Accuse Bhola, the attendant',to:'endB'},{l:'Accuse Sara Qureshi',to:'endS'},{l:'Wait, I need to investigate more',to:'hub'}]},
+endK:{w:'Delhi station · 7:00 a.m.',t:'The wrong man',end:()=>['Case unsolved','You accused an innocent man.'],p:[
+  "<q>Kunal! You needed money, so you stole your aunt's ruby.</q>",
+  "The guard steps forward. <q>Impossible. He was with me, losing at cards, from eleven until two.</q>",
+  "Kunal is let go. At Delhi, the real thief steps off the train with the ruby hidden away, and is never seen again."]},
+endB:{w:'Delhi station · 7:00 a.m.',t:'The wrong man',end:()=>['Case unsolved','You accused an innocent man.'],p:[
+  "<q>It was Bhola. He has the master key!</q>",
+  "The old man begins to cry. Then Sara holds up her camera. Her photos show the main door shut all night, with nobody near it.",
+  "You have blamed an honest man. At Delhi, the real thief walks away with the ruby."]},
+endS:{w:'Delhi station · 7:00 a.m.',t:'A very good story',end:()=>['Case unsolved','You accused an innocent woman.'],p:[
+  "<q>The journalist was creeping around the corridor all night!</q>",
+  "Sara laughs and shows everyone her photos. They prove she never went near the door.",
+  "<q>Thank you, detective,</q> she says. <q>This will make a very good story, about you.</q> The ruby is never found."]},
+endD:{w:'Delhi station · 7:00 a.m.',t:'The doctor',
+  end:S=>has(S,'ruby')?['Case solved, perfectly','You proved it and found the ruby yourself.']:DOC_EVID.filter(k=>has(S,k)).length>=3?['Case solved','Right person, but the police found the ruby, not you.']:['Case unsolved','Right suspect, but not enough evidence.'],
+  p:S=>has(S,'ruby')?[
+    "<q>Doctor Fernandes. You made the Maharani's drops stronger so she would not wake at one. You opened the side door, which bolts only from your side. And the ruby was hidden in your cough syrup.</q>",
+    "The doctor closes her eyes. <q>She was going to dismiss me, after twenty years. I thought the ruby would be my pension.</q>",
+    "The railway police take her away at Delhi. The Maharani puts on the Heart of Ambar and, for the first time all night, she smiles. <q>Thank you, detective.</q>"]
+  :DOC_EVID.filter(k=>has(S,k)).length>=3?[
+    "You explain everything: the bitter tea, the side door that bolts only from her side, the light in her room when she claimed to be asleep.",
+    "The doctor goes pale but says nothing.",
+    "At Delhi the railway police search her bag. Inside a bottle of cough syrup, they find the Heart of Ambar. The case is solved, though you never looked in the bag yourself."]:[
+    "<q>It was you, Doctor.</q>",
+    "<q>And your proof?</q> she asks coldly. You do not have enough.",
+    "At Delhi she steps off the train with her black bag. The ruby is never found. Perhaps you were right, but a detective needs evidence."]}
+};
+
+let S;
+function fresh(){return{at:'start',clues:[],met:[]}}
+try{S=JSON.parse(localStorage.getItem('westernStar'))}catch(e){}
+if(!S||!SC[S.at]||!Array.isArray(S.clues))S=fresh();
+function save(){try{localStorage.setItem('westernStar',JSON.stringify(S))}catch(e){}}
+
+function side(){
+  $('count').textContent=`${S.clues.length} of ${ORDER.length} clues`;
+  const list=ORDER.filter(k=>S.clues.includes(k));
+  $('clues').innerHTML=list.length?list.map(k=>`<li>${CL[k]}</li>`).join(''):'<li class="empty" style="padding:0">No clues yet. Look around and ask questions.</li>';
+  $('sus').innerHTML=PEOPLE.map(p=>`<div class="s${S.met.includes(p.k)?' met':''}">${face(p.c)}<div><b>${p.n}</b><span>${p.r}</span></div></div>`).join('');
+}
+function render(newOnes){
+  const sc=SC[S.at];
+  $('where').textContent=sc.w;$('title').textContent=sc.t;
+  const ps=typeof sc.p==='function'?sc.p(S):sc.p;
+  let h=ps.map(x=>`<p>${x}</p>`).join('');
+  if(newOnes&&newOnes.length)h+=newOnes.map(k=>`<div class="newclue"><b>New clue in your notebook</b>${CL[k]}</div>`).join('');
+  if(sc.end){const [a,b]=sc.end(S);h+=`<div class="end"><strong>${a}</strong><span>${b} You found ${S.clues.length} of ${ORDER.length} clues.</span></div>`;
+    h+=`<div class="choices"><button class="ch" data-act="again">Play again from the start</button><button class="ch" data-to="hub">Go back and investigate more</button></div>`}
+  else{h+='<div class="choices">'+sc.c.filter(c=>!c.if||c.if(S)).map(c=>{const locked=c.lock&&c.lock(S);
+    return `<button class="ch${c.acc?' acc':''}" data-to="${c.to}"${locked?' disabled':''}>${locked?c.hint:c.l}</button>`}).join('')+'</div>'}
+  const b=$('body');b.innerHTML=`<div class="txt fade">${h}</div>`;
+  side();
+}
+function go(id){
+  S.at=id;const sc=SC[id];
+  const g=typeof sc.give==='function'?sc.give(S):(sc.give||[]);
+  const nw=g.filter(k=>!S.clues.includes(k));S.clues.push(...nw);
+  if(sc.who&&!S.met.includes(sc.who))S.met.push(sc.who);
+  save();render(nw);
+  const top=document.querySelector('.page').getBoundingClientRect().top;
+  if(top<0)document.querySelector('.page').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.act==='again'){S=fresh();go('start');return}
+  go(b.dataset.to)});
+$('restart').addEventListener('click',()=>{S=fresh();go('start')});
+render([]);
+}
+</script>
+<a href="../index.html" id="homeBtn" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,20,30,.82);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">&#8962; Home</a>
+</body>
+</html>

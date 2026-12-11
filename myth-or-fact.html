@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Myth or Fact?</title>
+<style>
+:root{--bg:#1d1546;--bg2:#2b1f6b;--card:#fff;--ink:#1f1a3a;--mute:#6b6590;--myth:#ff4f6d;--fact:#1fbf7a;--gold:#ffd23f;--pink:#ff5fa2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:linear-gradient(180deg,var(--bg),var(--bg2));color:#fff;min-height:100%;overflow-x:hidden}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column}
+h1{font-size:clamp(40px,11vw,64px);line-height:1;margin:18px 0 6px;text-align:center;letter-spacing:-1px}
+h1 .m{color:var(--myth)}h1 .f{color:var(--fact)}h1 .or{font-size:.5em;color:#cfc8ff;display:block;margin:6px 0}
+.sub{text-align:center;color:#cfc8ff;margin:0 0 20px;font-size:17px}
+.lbl{font-weight:800;margin:18px 0 8px;font-size:15px;color:#cfc8ff;text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #5b4fb0;background:transparent;color:#fff;border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:18px;padding:16px 20px;font-family:inherit;font-weight:800;font-size:19px;cursor:pointer;color:#fff;background:var(--pink);box-shadow:0 5px 0 #b8326f}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8326f}
+.btn.big{width:100%;font-size:22px;padding:18px;margin-top:22px}
+.btn.ghost{background:transparent;border:2px solid #5b4fb0;box-shadow:none;font-size:16px;padding:12px 16px}
+.small{font-size:13px;color:#a9a2d9;text-align:center;margin-top:14px}
+/* play */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.pillx{background:rgba(255,255,255,.12);border-radius:999px;padding:7px 13px;font-size:15px}
+.bar{height:8px;background:rgba(255,255,255,.15);border-radius:8px;margin:12px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.stage{position:relative;flex:1;display:flex;flex-direction:column}
+.card{background:var(--card);color:var(--ink);border-radius:28px;padding:26px 22px;min-height:300px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 14px 0 rgba(0,0,0,.25);touch-action:pan-y;user-select:none;transition:transform .25s,background .25s;position:relative}
+.card .cat{position:absolute;top:16px;left:18px;font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.card .q{font-size:clamp(23px,6.2vw,31px);font-weight:800;line-height:1.25;text-align:center;margin:18px 0 6px}
+.card .hint{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+.card.myth{background:#ffe3e8}.card.fact{background:#dcfbe9}
+.stamp{position:absolute;top:14px;right:16px;font-weight:900;font-size:22px;padding:4px 12px;border-radius:10px;border:3px solid;transform:rotate(8deg)}
+.stamp.m{color:var(--myth);border-color:var(--myth)}.stamp.f{color:var(--fact);border-color:var(--fact)}
+.verdict{margin-top:16px;border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.08)}
+.verdict b{font-size:22px;display:block;margin-bottom:6px}
+.verdict p{margin:0;font-size:17px;line-height:1.45;color:#eeeaff}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.choices .btn{font-size:24px;padding:20px 10px}
+.bm{background:var(--myth);box-shadow:0 5px 0 #b02a43}.bf{background:var(--fact);box-shadow:0 5px 0 #11804f}
+.next{width:100%;margin-top:16px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #c79a00}
+.toast{position:fixed;left:50%;top:13%;transform:translate(-50%,-50%) scale(.6);font-size:40px;white-space:nowrap;background:#fff;padding:8px 20px;border-radius:999px;font-weight:900;opacity:0;pointer-events:none;transition:all .35s;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* host mode makes text bigger for a TV */
+body.host .card .q{font-size:clamp(28px,7vw,44px)}
+body.host .verdict p{font-size:21px}
+/* results */
+.score{font-size:76px;font-weight:900;text-align:center;margin:10px 0 0;color:var(--gold)}
+.msg{text-align:center;font-size:20px;margin:4px 0 16px}
+.cats{display:grid;gap:8px}
+.cr{display:flex;align-items:center;gap:10px;font-size:15px}
+.cr span{width:90px;font-weight:700}
+.cr .b{flex:1;height:14px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden}
+.cr .b i{display:block;height:100%;background:var(--fact)}
+.review{margin-top:16px}
+.rv{background:rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:15px;line-height:1.4}
+.rv b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="home">
+  <h1><span class="m">MYTH</span><span class="or">or</span><span class="f">FACT?</span></h1>
+  <p class="sub">Things everyone "knows"... but are they true?</p>
+  <div class="lbl">Topics</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">How many questions?</div>
+  <div class="row" id="counts"></div>
+  <div class="lbl">Mode</div>
+  <div class="row" id="modes"></div>
+  <button class="btn big" id="start">Start!</button>
+  <p class="small" id="best"></p>
+  <p class="small">Works offline. Tip: swipe the card left for MYTH, right for FACT. Keyboard: ← / →, Enter for next.</p>
+</section>
+
+<section id="play" hidden>
+  <div class="top"><span class="pillx" id="pos">1 / 10</span><span class="pillx" id="streak">Streak 0</span><span class="pillx" id="sc">Score 0</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="stage">
+    <div class="card" id="card"><div class="cat" id="cat"></div><div class="q" id="q"></div><div class="hint" id="hint">Swipe or tap below</div></div>
+    <div class="choices" id="choices"><button class="btn bm" id="bMyth">MYTH</button><button class="btn bf" id="bFact">FACT</button></div>
+    <div id="after" hidden>
+      <div class="verdict"><b id="vt"></b><p id="ve"></p></div>
+      <button class="btn next" id="next">Next →</button>
+    </div>
+  </div>
+  <button class="btn ghost" id="quit" style="margin-top:18px;align-self:center">End game</button>
+</section>
+
+<section id="end" hidden>
+  <h1 style="font-size:40px">Your score</h1>
+  <div class="score" id="final">0/0</div>
+  <p class="msg" id="fmsg"></p>
+  <div class="cats" id="byCat"></div>
+  <div class="row" style="margin-top:20px;justify-content:center"><button class="btn" id="again">Play again</button><button class="btn ghost" id="home2">Change topics</button></div>
+  <div class="review" id="review"></div>
+</section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// t: true = FACT, false = MYTH
+const Q = [
+// ---------- Body & health ----------
+['Body','We only use 10% of our brain.',false,'Brain scans show that nearly every part of the brain is active over a day. There is no silent 90%.'],
+['Body','Cracking your knuckles causes arthritis.',false,'Studies have found no link. The pop is just gas bubbles bursting in the fluid of the joint.'],
+['Body','Reading in dim light permanently damages your eyes.',false,'It can make your eyes tired for a while, but it causes no lasting damage.'],
+['Body','Sugar makes children hyperactive.',false,'Careful studies where neither parents nor kids knew who got sugar found no change in behaviour.'],
+['Body','You lose most of your body heat through your head.',false,'The head loses heat roughly in proportion to its size, about a tenth of the body surface.'],
+['Body','Newborn babies have more bones than adults.',true,'Babies have about 270 to 300 bones. Many of them fuse together as we grow, leaving 206 in adults.'],
+['Body','Hair and nails keep growing after death.',false,'The skin dries and pulls back after death, which only makes hair and nails look longer.'],
+['Body','Shaving makes hair grow back thicker.',false,'A shaved hair has a blunt tip, so it feels rougher. Its thickness and speed of growth do not change.'],
+['Body','Your heart beats about 1 lakh times a day.',true,'At about 70 beats a minute, that is around 1,00,000 beats in 24 hours.'],
+['Body','Different parts of the tongue taste different flavours.',false,'The famous "tongue map" is wrong. Taste buds all over the tongue can sense sweet, salty, sour, bitter and umami.'],
+['Body','You are slightly taller in the morning than at night.',true,'The soft discs in your spine get squashed a little during the day and recover while you sleep.'],
+['Body','Blood is blue inside your veins.',false,'Blood is always red. Veins only look blue because of the way light passes through skin.'],
+['Body','Swallowed chewing gum stays in your stomach for 7 years.',false,'Gum cannot be digested, but it still passes through your gut in a few days like other food.'],
+['Body','Antibiotics can cure a cold.',false,'Colds are caused by viruses. Antibiotics only work against bacteria.'],
+['Body','Going out with wet hair gives you a cold.',false,'Colds are caused by viruses that you catch from other people, not by wet hair.'],
+['Body','The smallest bone in your body is inside your ear.',true,'It is the stapes, a stirrup-shaped bone about 3 mm long that helps you hear.'],
+['Body','Eating lots of carrots lets you see in the dark.',false,'Vitamin A helps only if you lack it. The idea was spread by British wartime posters during World War II.'],
+['Body','You cannot hum while holding your nose shut.',true,'Humming needs air to flow out through your nose. Try it!'],
+// ---------- Animals ----------
+['Animals','Goldfish have a 3-second memory.',false,'Goldfish can be trained and remember things for months.'],
+['Animals','Bulls get angry when they see the colour red.',false,'Bulls cannot tell red from green. It is the moving cape that makes them charge.'],
+['Animals','Ostriches bury their heads in the sand when scared.',false,'They lower their heads to the ground to turn their eggs in the nest, which from far away looks like burying.'],
+['Animals','An octopus has three hearts.',true,'Two hearts pump blood through the gills and one pumps it to the rest of the body.'],
+['Animals','Bats are blind.',false,'All bats can see. Many also use echolocation to find their way in the dark.'],
+['Animals','Sharks existed before trees.',true,'Sharks appeared about 450 million years ago, tens of millions of years before the first trees.'],
+['Animals','Camels store water in their humps.',false,'The hump stores fat, which gives the camel energy when food is scarce.'],
+['Animals','Koalas can sleep up to 18 to 22 hours a day.',true,'Their gum-leaf diet gives very little energy, so they rest most of the day.'],
+['Animals','A group of flamingos is called a "flamboyance".',true,'Yes, that is the real name for a group of flamingos.'],
+['Animals','If you touch a baby bird, its mother will abandon it.',false,'Most birds have a weak sense of smell and will not reject a chick because a human touched it.'],
+['Animals','Some turtles can breathe through their bottoms.',true,'A few kinds, like Australia’s Fitzroy River turtle, take oxygen from water through their rear opening.'],
+['Animals','Dogs see only in black and white.',false,'Dogs see colours, mostly blues and yellows. They mix up red and green.'],
+['Animals','Crows can recognise individual human faces.',true,'Experiments showed crows remember the faces of people who scared them, and warn other crows.'],
+['Animals','Lemmings jump off cliffs together in mass suicide.',false,'This idea was spread by a 1958 nature film that staged the scene.'],
+['Animals','Hummingbirds can fly backwards.',true,'They are the only birds that can truly fly backwards for a while.'],
+['Animals','A shrimp’s heart is in its head region.',true,'A shrimp’s heart sits in the front part of its body, the same section that holds its head.'],
+// ---------- Space ----------
+['Space','The Great Wall of China can be seen from the Moon with bare eyes.',false,'It is far too thin. Even from low orbit astronauts struggle to spot it.'],
+['Space','Astronauts float because there is no gravity in space.',false,'At the space station gravity is still about 90% as strong. Astronauts float because they are falling around Earth all the time.'],
+['Space','A day on Venus is longer than its year.',true,'Venus takes 243 Earth days to spin once, but only 225 days to go around the Sun.'],
+['Space','We have summer because Earth is closer to the Sun then.',false,'Seasons come from Earth’s tilt. Earth is actually closest to the Sun in early January.'],
+['Space','The far side of the Moon is always dark.',false,'It gets as much sunlight as the near side. We just never see it from Earth.'],
+['Space','Saturn is less dense than water.',true,'Saturn is mostly hydrogen and helium gas. On average it is lighter than the same volume of water.'],
+['Space','Shooting stars are stars falling from the sky.',false,'They are tiny bits of space rock burning up as they rush into our air.'],
+['Space','Sunlight takes about 8 minutes to reach Earth.',true,'Light from the Sun takes about 8 minutes 20 seconds to travel 15 crore km.'],
+['Space','Sound cannot travel through empty space.',true,'Sound needs air or something else to travel through. Space is almost empty.'],
+['Space','Footprints on the Moon could last for millions of years.',true,'The Moon has no wind or rain to wipe them away.'],
+['Space','The Sun is a yellow star.',false,'Sunlight is really white. Our air scatters blue light, which makes the Sun look yellow from the ground.'],
+// ---------- Earth & weather ----------
+['Earth','Lightning never strikes the same place twice.',false,'Tall buildings get hit again and again. The Empire State Building is struck about 20 times a year.'],
+['Earth','Measured from base to top, Mount Everest is not the tallest mountain.',true,'Mauna Kea in Hawaii starts deep under the sea. From base to top it is taller than Everest.'],
+['Earth','All deserts are hot and sandy.',false,'A desert is a place with very little rain. Antarctica is the largest desert of all.'],
+['Earth','Sound travels faster in water than in air.',true,'Sound moves about four times faster in water.'],
+['Earth','Water swirls down a sink the opposite way south of the equator.',false,'Earth’s spin is far too weak to affect a sink. The shape of the basin decides the swirl.'],
+['Earth','Old church windows are thicker at the bottom because glass slowly flows.',false,'Glass does not flow. Old windows were simply uneven when made, and builders put the thick edge at the bottom.'],
+['Earth','Bananas are slightly radioactive.',true,'They contain potassium, and a tiny part of natural potassium is radioactive. It is completely harmless.'],
+['Earth','Diamonds are made from coal.',false,'Most diamonds formed deep in the Earth from carbon long before land plants, and coal, even existed.'],
+['Earth','Water expands when it freezes.',true,'That is why ice floats and why a full water bottle can crack in the freezer.'],
+// ---------- History ----------
+['History','Napoleon was unusually short.',false,'He was about 1.69 m, normal for his time. Old French inches and enemy cartoons made him seem short.'],
+['History','Vikings wore helmets with horns.',false,'No real Viking helmet with horns has been found. The idea came from 1800s costumes for operas.'],
+['History','People in the Middle Ages thought the Earth was flat.',false,'Educated people knew the Earth was round since ancient Greek times.'],
+['History','Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.',true,'The Great Pyramid was built about 2,500 years before Cleopatra, who lived about 2,000 years before 1969.'],
+['History','Oxford University is older than the Aztec Empire.',true,'Teaching at Oxford began by about 1096. The Aztec capital was founded in 1325.'],
+['History','Einstein failed maths at school.',false,'Einstein was excellent at maths. He had mastered calculus by about age 15.'],
+['History','Thomas Edison invented the very first electric light bulb.',false,'Many inventors made bulbs before him. Edison made a practical, long-lasting one.'],
+['History','Columbus proved that the Earth is round.',false,'Ancient Greeks had shown the Earth is round, and even measured its size, long before Columbus.'],
+['History','The shortest war in history lasted less than an hour.',true,'The Anglo-Zanzibar War of 1896 lasted about 40 minutes.'],
+['History','Rules for using zero as a number were written down in India.',true,'The mathematician Brahmagupta gave rules for calculating with zero in 628 CE.'],
+// ---------- Food ----------
+['Food','Chillies are native to India.',false,'Chillies came from the Americas. Portuguese traders brought them to India in the 1500s.'],
+['Food','Brown eggs are healthier than white eggs.',false,'Shell colour depends on the breed of hen, not on how healthy the egg is.'],
+['Food','Properly sealed honey can stay good for years.',true,'Honey has very little water and is slightly acidic, so germs cannot grow in it.'],
+['Food','Microwaving food makes it radioactive.',false,'Microwaves only heat the water in food. They do not make anything radioactive.'],
+['Food','Peanuts are not really nuts.',true,'Peanuts are legumes, like peas and beans. They grow underground in pods.'],
+['Food','Tomatoes are fruits.',true,'In botany, a fruit grows from a flower and holds seeds. Tomatoes do both.'],
+['Food','You must wait 30 minutes after eating before swimming.',false,'There is no evidence that swimming after a meal is dangerous.'],
+['Food','Potatoes came to India from South America.',true,'Potatoes were first grown in the Andes mountains. Europeans brought them to India.'],
+['Food','Carrots have always been orange.',false,'Early carrots were purple or yellow. Orange carrots became common in Europe only a few hundred years ago.'],
+['Food','Spicy food is the main cause of stomach ulcers.',false,'Most ulcers are caused by a germ called H. pylori or by some painkillers.'],
+['Food','Bananas are berries but strawberries are not.',true,'In botany, a berry grows from one flower with one ovary. Bananas fit. Strawberries do not.'],
+['Food','Indians have been drinking chai for thousands of years.',false,'Tea grew wild in Assam, but chai became popular across India only in the 1900s, helped by big advertising campaigns.'],
+// ---------- Science ----------
+['Science','Heavier objects always fall faster than lighter ones.',false,'Without air in the way, all objects fall at the same speed. Astronauts showed this on the Moon with a hammer and a feather.'],
+['Science','Chameleons change colour mainly to hide.',false,'They mostly change colour to show their mood to other chameleons and to control their temperature.'],
+['Science','A coin dropped from a skyscraper could kill someone.',false,'Air slows a coin to a gentle top speed. It would sting, but not kill.'],
+['Science','Rubber tyres protect you from lightning in a car.',false,'It is the metal body of the car that protects you, by carrying the current around you to the ground.'],
+['Science','Humans have only five senses.',false,'We also sense balance, heat, pain and where our body parts are, and more.'],
+['Science','Glass is made mostly from sand.',true,'Ordinary glass is made by melting sand with soda ash and limestone.'],
+['Science','A full moon makes people behave strangely.',false,'Large studies of hospitals and police records found no real link.'],
+['Science','Lightning is hotter than the surface of the Sun.',true,'A lightning bolt can heat the air to about 30,000 °C, about five times hotter than the Sun’s surface.'],
+// ---------- Technology ----------
+['Tech','Closing apps on your phone saves battery.',false,'Phones pause apps in the background. Reopening an app from scratch can use more battery.'],
+['Tech','Charging your phone overnight ruins the battery.',false,'Modern phones slow down or stop charging when the battery is full.'],
+['Tech','A real moth was once taped into a computer logbook as a "bug".',true,'In 1947 engineers found a moth stuck in the Harvard Mark II computer and taped it into their notes.'],
+['Tech','Incognito mode hides what you do online from everyone.',false,'It only stops your own device saving your history. Websites and your internet provider can still see you.'],
+['Tech','Phones cannot get viruses.',false,'Phones can get malware, especially from apps outside the official app stores.'],
+['Tech','The word "robot" comes from a Czech word for forced labour.',true,'It was first used in a 1920 Czech play. "Robota" means forced work.'],
+// ---------- Words ----------
+['Words','"Denim" is named after a French city.',true,'It comes from "serge de Nîmes", a fabric from the city of Nîmes.'],
+['Words','"Jeans" are named after the city of Genoa in Italy.',true,'Sailors’ trousers made in Genoa gave the word "jeans".'],
+['Words','"Shampoo" comes from a Hindi word.',true,'It comes from "champo", meaning to press or massage.'],
+['Words','"Jungle", "pyjama" and "bungalow" came into English from Indian languages.',true,'English borrowed hundreds of words from Indian languages.'],
+['Words','"Avatar" comes from Sanskrit.',true,'"Avatāra" means a coming down, like a god coming to Earth.'],
+['Words','"Sincere" comes from Latin for "without wax".',false,'This popular story is made up. The real origin is the Latin word "sincerus", meaning pure.'],
+['Words','Saturday is named after the planet Saturn.',true,'Sunday comes from the Sun, Monday from the Moon and Saturday from Saturn.'],
+['Words','"OK" is short for "all correct", spelt jokingly as "oll korrect".',true,'It began as a joke spelling in American newspapers in 1839.'],
+// ---------- India ----------
+['India','Snakes and ladders was invented in India.',true,'It began as "Moksha Patam", a game about good and bad deeds.'],
+['India','Chess began in India.',true,'Its oldest known ancestor is "chaturanga", played in India around 1,500 years ago.'],
+['India','India has only one time zone.',true,'All of India uses Indian Standard Time, even though the country is very wide.'],
+['India','Cricket was invented in India.',false,'Cricket began in England. It came to India in the 1700s.'],
+['India','India has more people than any other country.',true,'India became the world’s most populous country in 2023, according to the United Nations.'],
+['India','The Taj Mahal was built in less than 5 years.',false,'Work on the main tomb and its buildings took about 20 years.'],
+// ---------- Numbers ----------
+['Numbers','A well-shuffled deck of cards is probably in an order never seen before.',true,'There are about 8 × 10⁶⁷ possible orders, far more than all the shuffles ever done.'],
+['Numbers','In a group of 23 people, there is about a 50% chance two share a birthday.',true,'This is the famous "birthday paradox". With 70 people the chance is over 99%.'],
+['Numbers','Zero is neither even nor odd.',false,'Zero is even: it can be divided by 2 with nothing left over.'],
+['Numbers','0.999… with 9s going on forever is exactly equal to 1.',true,'There is no number between them, so they are the same number. Also, 1/3 × 3 = 0.333… × 3.'],
+['Numbers','After 5 heads in a row, a fair coin is more likely to land tails.',false,'Each toss is new. The chance is still 50:50. Thinking otherwise is called the gambler’s fallacy.'],
+['Numbers','A piece of paper cannot be folded in half more than 7 times.',false,'In 2002 a student, Britney Gallivan, folded a very long sheet 12 times.'],
+// ---------- added from Wikipedia's lists of common misconceptions ----------
+['Space','Black holes suck in everything around them like a vacuum cleaner.',false,'If the Sun were swapped for a black hole of the same mass, the planets would keep orbiting just as before.'],
+['Space','Meteors glow mainly because of friction with the air.',false,'They glow mostly because the air in front of them gets squashed so hard that it heats up.'],
+['Space','An egg can only be balanced on its end on the first day of spring.',false,'With patience, you can balance an egg on its end on any day of the year.'],
+['Space','NASA invented Velcro.',false,'Velcro was not invented by NASA. But memory foam and space blankets really did come from NASA work.'],
+['Space','Memory foam came from NASA research.',true,'Memory foam and the shiny "space blanket" both came out of NASA work.'],
+['Space','NASA spent millions of dollars inventing a pen that writes in space.',false,'Paul Fisher paid for the Space Pen himself. NASA simply bought 400 of them at $6 each.'],
+['Animals','Dogs sweat mainly through their paws.',true,'Dogs have sweat glands in their footpads, but they cool down mostly by panting.'],
+['Animals','One dog year equals exactly seven human years.',false,'Ageing differs a lot by breed. Most dogs are already teenagers, in dog terms, by age one.'],
+['Animals','Mice prefer sweet foods to cheese.',true,'Mice like sugary food best. They eat cheese mainly when nothing better is around.'],
+['Animals','Porcupines can shoot their quills at enemies.',false,'Quills come off when a porcupine backs into an attacker, but they cannot be fired.'],
+['Animals','Rabbits should eat lots of carrots.',false,'Wild rabbits eat mostly leafy greens. Too many carrots are unhealthy for them because of the sugar.'],
+['Animals','Wolves howl at the Moon.',false,'The Moon makes no difference. Wolves howl to gather the pack, warn others and talk over long distances.'],
+['Animals','A duck\u2019s quack does not echo.',false,'A quack does echo. The echo is just hard for people to hear.'],
+['Animals','Only a few kinds of bee die after they sting.',true,'Most bees survive stinging. The honey bee is one that dies, and only when it stings a mammal.'],
+['Animals','A housefly lives for only one day.',false,'Houseflies live for about 20 to 30 days.'],
+['Animals','Daddy longlegs spiders have the deadliest venom of all spiders.',false,'Their bite causes only a mild burning feeling for a few seconds.'],
+['Animals','Termites are closer to cockroaches than to ants.',true,'Termites are not ants at all. Scientists now group them with cockroaches.'],
+['Animals','Mushrooms are more closely related to animals than to plants.',true,'Mushrooms are fungi, and fungi are closer relatives of animals than of plants.'],
+['Animals','Grown-up sunflowers turn to follow the Sun all day.',false,'Only young sunflower buds track the Sun. Open flowers face one direction all day.'],
+['Animals','Every cat goes crazy for catnip.',false,'Catnip affects only about two thirds of cats.'],
+['Animals','Old elephants walk to a secret elephant graveyard to die.',false,'There is no elephants\u2019 graveyard. It is a legend.'],
+['Animals','Hippos sweat blood.',false,'The red liquid on their skin is a natural sunscreen, not blood or sweat.'],
+['Animals','Ticks jump or drop onto people from trees.',false,'Ticks wait on plants and grab on as you brush past.'],
+['Animals','Peeing on a jellyfish sting helps it heal.',false,'Urine does not help and can make it worse. Rinsing with seawater is better.'],
+['Earth','Early humans lived at the same time as dinosaurs.',false,'Dinosaurs (apart from birds) died out 66 million years ago. Humans appeared only about 2.3 to 2.4 million years ago.'],
+['Earth','Petrol and coal come from dead dinosaurs.',false,'Most coal comes from ancient plants, and petroleum comes from tiny sea creatures like algae.'],
+['Earth','Humans evolved from chimpanzees.',false,'Humans and chimps share a common ancestor that lived 5 to 8 million years ago.'],
+['Earth','Humans are animals.',true,'Scientifically, humans are animals: mammals, in fact.'],
+['Body','Rust on a nail is what causes tetanus.',false,'Tetanus germs live in soil and can enter through any deep wound, rusty or not.'],
+['Body','Touching a toad gives you warts.',false,'Toad bumps are not warts. Human warts are caused by a virus that only affects humans.'],
+['Body','There are five basic tastes.',true,'Sweet, salty, sour, bitter and umami, a savoury, meaty taste.'],
+['Body','Green mucus means you need antibiotics.',false,'Mucus colour does not show what kind of germ you have. It comes from your own immune cells.'],
+['Body','Acne is caused by dirty skin or oily food.',false,'Acne is not caused by poor hygiene or fatty food.'],
+['Body','Drinking milk makes your body produce more mucus.',false,'Milk does not increase mucus. The thick feeling is just a coating in your mouth.'],
+['Body','Everyone must drink exactly 8 glasses of water a day.',false,'Water needs depend on your size, activity and the weather. Food, tea and fruit count too.'],
+['Body','Chickpeas have more iron than spinach.',true,'Spinach has only about a third to a fifth as much iron as chickpeas, apricots or lima beans.'],
+['Body','Detox drinks flush toxins out of your body.',false,'Your liver and kidneys already remove waste. There is no evidence detox diets help.'],
+['Body','Vegetarians cannot get enough protein.',false,'Most vegetarians who eat milk products get as much protein as they need, or more.'],
+['Body','Dandruff is caused by not washing your hair.',false,'Dandruff is not caused by poor hygiene, though washing less can make it easier to see.'],
+['Science','Plane wings work because air over the top must reach the back at the same time as air below.',false,'Air over the top actually moves much faster than that "equal time" idea says.'],
+['Science','Microwave ovens cook food from the inside out.',false,'Microwaves reach only about 2.5 to 4 cm into food. The middle heats up from the outside in.'],
+['Food','The white pith of a chilli is hotter than its seeds.',true,'The seeds have little of the hot chemical. Most of it is in the white pith the seeds are attached to.'],
+['Food','Honey that has turned grainy has gone bad.',false,'Crystallised honey is fine. Warm it gently and it turns smooth again.'],
+['Food','Julius Caesar invented the Caesar salad.',false,'It was invented by restaurant owner Caesar Cardini in Tijuana, Mexico, in 1924.'],
+['History','The Egyptian pyramids were built by slaves.',false,'They were built by skilled workers and farmers, paid in food and tax breaks.'],
+['History','Julius Caesar was born by caesarean operation.',false,'That operation would have killed his mother then, and she was still alive when he was 45.'],
+['History','Roman soldiers were paid in salt.',false,'"Salary" is linked to the Latin word for salt, but no ancient source says soldiers were paid in salt.'],
+['History','In the Middle Ages most adults died in their 30s.',false,'Average lifespans look short because many babies died. A man who reached 21 could expect to live to about 64.'],
+['History','Columbus was the first European to reach the Americas.',false,'Norse sailors led by Leif Erikson got there about 500 years earlier. Their settlement in Canada has been dug up.'],
+['History','An apple fell on Newton\u2019s head and gave him the idea of gravity.',false,'Newton said only that seeing an apple fall got him thinking. It did not hit his head.'],
+['History','Marie Antoinette said "Let them eat cake".',false,'The phrase was written when she was nine years old, and was only linked to her in 1843.'],
+['History','George Washington had wooden false teeth.',false,'His dentures were made of things like gold, lead, hippo ivory and human teeth.'],
+['History','Napoleon\u2019s soldiers shot off the Sphinx\u2019s nose.',false,'The nose had been missing since at least the 900s, long before Napoleon.'],
+['History','Ninjas dressed all in black.',false,'They mostly wore dark brown or dark blue, and were mainly spies.'],
+['History','Iceland was named to scare settlers away.',false,'Old stories say an early explorer named it after the icebergs he saw.'],
+['History','King Tutankhamun\u2019s tomb has a curse written on it.',false,'No curse was written there. Newspapers made it up in the 1920s.'],
+['Arts','"Golf" stands for "Gentlemen Only, Ladies Forbidden".',false,'It probably comes from a Dutch word "kolf", meaning club.'],
+['Arts','A black belt means you are a martial arts expert.',false,'The black belt was first given in judo in the 1880s to show you know the basics well.'],
+['Arts','Beethoven was completely deaf.',false,'Even late in life he could still hear some sounds, though very faintly.'],
+['Arts','Chopin\u2019s "Minute Waltz" takes one minute to play.',false,'It takes about two minutes. "Minute" here means small, said "my-newt".'],
+['Words','"Kangaroo" means "I don\u2019t know" in an Aboriginal language.',false,'"Gangurru" is the real Guugu Yimithirr name for the grey kangaroo.'],
+['Words','In old English, "the" was spelled "ye", as in "Ye Olde Shoppe".',false,'Old English had a letter \u00fe (thorn) for "th". Printers later wrote it like a "y".'],
+];
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const CATS = [...new Set(Q.map(q => q[0]))];
+const NAMES = {Body:'Body & health',Animals:'Animals',Space:'Space',Earth:'Earth & nature',History:'History',Food:'Food',Science:'Science',Tech:'Technology',Words:'Words',India:'India',Numbers:'Numbers',Arts:'Sports & music'};
+const store = {get(k, d){try{const v = localStorage.getItem('mf_' + k);return v == null ? d : JSON.parse(v)}catch(e){return d}}, set(k, v){try{localStorage.setItem('mf_' + k, JSON.stringify(v))}catch(e){}}};
+let pick = new Set(store.get('cats', CATS)), count = store.get('count', 10), mode = store.get('mode', 'solo');
+let deck = [], i = 0, score = 0, streak = 0, bestStreak = 0, answered = false, results = [];
+
+function chip(label, on, fn){const b = document.createElement('button');b.className = 'chip';b.textContent = label;b.setAttribute('aria-pressed', on);b.onclick = fn;return b}
+function drawHome(){
+  const c = $('cats'); c.innerHTML = '';
+  c.append(chip('All', pick.size === CATS.length, () => {pick = pick.size === CATS.length ? new Set() : new Set(CATS); drawHome()}));
+  CATS.forEach(k => c.append(chip(`${NAMES[k]} (${Q.filter(q => q[0] === k).length})`, pick.has(k), () => {pick.has(k) ? pick.delete(k) : pick.add(k); drawHome()})));
+  const n = $('counts'); n.innerHTML = '';
+  [[10,'10'],[20,'20'],[0,'All']].forEach(([v, l]) => n.append(chip(l, count === v, () => {count = v; drawHome()})));
+  const m = $('modes'); m.innerHTML = '';
+  [['solo','Play & score'],['host','Host a quiz (big text)']].forEach(([v, l]) => m.append(chip(l, mode === v, () => {mode = v; drawHome()})));
+  const avail = Q.filter(q => pick.has(q[0])).length;
+  $('start').disabled = !avail; $('start').textContent = avail ? `Start! (${count ? Math.min(count, avail) : avail} questions)` : 'Pick a topic';
+  const b = store.get('best', null);
+  $('best').textContent = b ? `Your best: ${b.s} out of ${b.n}` : '';
+}
+function shuffle(a){for(let k = a.length - 1; k > 0; k--){const j = Math.floor(Math.random() * (k + 1));[a[k], a[j]] = [a[j], a[k]]}return a}
+
+function start(){
+  store.set('cats', [...pick]); store.set('count', count); store.set('mode', mode);
+  document.body.classList.toggle('host', mode === 'host');
+  // avoid repeating recently seen questions where possible
+  const seen = new Set(store.get('seen', []));
+  let pool = Q.map((q, k) => ({q, k})).filter(o => pick.has(o.q[0]));
+  const fresh = shuffle(pool.filter(o => !seen.has(o.k))), old = shuffle(pool.filter(o => seen.has(o.k)));
+  pool = fresh.concat(old);
+  deck = (count ? pool.slice(0, count) : pool);
+  shuffle(deck);
+  i = 0; score = 0; streak = 0; bestStreak = 0; results = [];
+  show('play'); ask();
+}
+function show(id){['home','play','end'].forEach(s => $(s).hidden = s !== id); window.scrollTo(0, 0)}
+function ask(){
+  const [cat, s] = deck[i].q; answered = false;
+  $('cat').textContent = NAMES[cat]; $('q').textContent = s;
+  const card = $('card'); card.className = 'card'; card.style.transform = ''; card.querySelector('.stamp')?.remove();
+  $('choices').hidden = false; $('after').hidden = true; $('hint').hidden = false;
+  $('hint').textContent = mode === 'host' ? 'Everyone shout: myth or fact?' : 'Swipe or tap below';
+  $('pos').textContent = `${i + 1} / ${deck.length}`; $('prog').style.width = (i / deck.length * 100) + '%';
+  $('sc').hidden = $('streak').hidden = mode === 'host';
+  $('sc').textContent = `Score ${score}`; $('streak').textContent = `Streak ${streak}`;
+  if (mode === 'host'){ $('bMyth').textContent = 'Reveal'; $('bFact').hidden = true; $('choices').style.gridTemplateColumns = '1fr'; }
+  else { $('bMyth').textContent = 'MYTH'; $('bFact').hidden = false; $('choices').style.gridTemplateColumns = ''; }
+}
+function answer(sayFact){
+  if (answered) return; answered = true;
+  const [cat, s, t, e] = deck[i].q;
+  const host = mode === 'host'; const right = host ? null : sayFact === t;
+  if (!host){
+    if (right){score++; streak++; bestStreak = Math.max(bestStreak, streak)} else streak = 0;
+    toast(right ? (streak >= 3 ? `\u{1F525} ${streak} in a row!` : '✔ Right!') : '✘ Oops!', right ? 'var(--fact)' : 'var(--myth)');
+  }
+  results.push({cat, s, t, e, right});
+  const card = $('card'); card.classList.add(t ? 'fact' : 'myth');
+  const st = document.createElement('div'); st.className = 'stamp ' + (t ? 'f' : 'm'); st.textContent = t ? 'FACT' : 'MYTH'; card.append(st);
+  $('vt').textContent = t ? "It's a FACT!" : "It's a MYTH!"; $('vt').style.color = t ? 'var(--fact)' : 'var(--myth)';
+  $('ve').textContent = e;
+  $('choices').hidden = true; $('after').hidden = false; $('hint').hidden = true;
+  $('sc').textContent = `Score ${score}`; $('streak').textContent = `Streak ${streak}`;
+  $('next').textContent = i + 1 < deck.length ? 'Next →' : 'See my score';
+  const seen = store.get('seen', []); seen.push(deck[i].k); store.set('seen', seen.slice(-80));
+}
+function next(){ i++; if (i < deck.length) ask(); else finish(); }
+function toast(t, c){const x = $('toast'); x.textContent = t; x.style.color = c; x.classList.add('on'); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove('on'), 800)}
+function finish(){
+  $('toast').classList.remove('on');
+  show('end');
+  const n = results.length, host = mode === 'host';
+  $('final').textContent = host ? `${n} questions` : `${score} / ${n}`;
+  const pct = n ? score / n : 0;
+  $('fmsg').textContent = host ? 'Thanks for hosting!' : pct === 1 ? 'Perfect! Myth-buster champion!' : pct >= .8 ? 'Brilliant! Hard to fool you.' : pct >= .6 ? 'Good going! A few myths got you.' : pct >= .4 ? 'Not bad. Myths are sneaky!' : 'The myths won this round. Try again!';
+  if (!host && n){const b = store.get('best', null); if (!b || score / n > b.s / b.n || (score / n === b.s / b.n && n > b.n)) store.set('best', {s: score, n})}
+  const box = $('byCat'); box.innerHTML = '';
+  if (!host) [...new Set(results.map(r => r.cat))].forEach(c => {
+    const rs = results.filter(r => r.cat === c), ok = rs.filter(r => r.right).length;
+    box.insertAdjacentHTML('beforeend', `<div class="cr"><span>${NAMES[c]}</span><div class="b"><i style="width:${ok / rs.length * 100}%"></i></div><span style="width:auto">${ok}/${rs.length}</span></div>`);
+  });
+  const wrong = results.filter(r => r.right === false);
+  $('review').innerHTML = wrong.length ? '<div class="lbl">The ones that fooled you</div>' + wrong.map(r => `<div class="rv">${esc(r.s)}<br><b>${r.t ? 'FACT' : 'MYTH'}:</b> ${esc(r.e)}</div>`).join('') : '';
+}
+function esc(s){return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+// swipe on the card
+(function(){
+  const card = $('card'); let x0 = null, dx = 0;
+  card.addEventListener('pointerdown', e => {if (answered || mode === 'host') return; x0 = e.clientX; dx = 0; card.style.transition = 'none'});
+  window.addEventListener('pointermove', e => {if (x0 == null) return; dx = e.clientX - x0; card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; card.style.background = dx > 40 ? '#dcfbe9' : dx < -40 ? '#ffe3e8' : ''});
+  window.addEventListener('pointerup', () => {if (x0 == null) return; card.style.transition = ''; card.style.transform = ''; card.style.background = ''; const d = dx; x0 = null; if (Math.abs(d) > 90) answer(d > 0)});
+})();
+$('bMyth').onclick = () => answer(mode === 'host' ? null : false);
+$('bFact').onclick = () => answer(true);
+$('next').onclick = next; $('start').onclick = start;
+$('again').onclick = start; $('home2').onclick = () => {show('home'); drawHome()};
+$('quit').onclick = () => {if (results.length) finish(); else {show('home'); drawHome()}};
+document.addEventListener('keydown', e => {
+  if ($('play').hidden) return;
+  if (!answered && e.key === 'ArrowLeft') answer(mode === 'host' ? null : false);
+  else if (!answered && e.key === 'ArrowRight') answer(mode === 'host' ? null : true);
+  else if (answered && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) {e.preventDefault(); next()}
+});
+drawHome();
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>

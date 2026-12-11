@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slime Siege</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful, toy-like, storybook castle defence for kids 10+
+   IDEA: a wooden tabletop game board in a frame
+   PICTURE: the live board: meadow, roads, slimes with personalities, stone towers
+   COLOUR/TYPE: meadow green, sandy road, wood brown frame, gold accent; Lilita One + Nunito
+   LAYOUT: title + stats, wave preview, board, control tray, slime guide; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f2ecdc,#17140e);--ink:light-dark(#2b2418,#f1e9d6);--mute:light-dark(#6d6250,#b9ad94);--wood:#6b4a2b;--wood2:#8a6239;--gold:#f4b73b;--card:light-dark(#fffaf0,#231e15);--line:light-dark(#d9cdb2,#3b3224);--red:light-dark(#c0392b,#ff7b6b);--green:#3f9a48}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(3vw,10px) 32px}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+h1{font:400 clamp(28px,5vw,40px)/1.05 "Lilita One",system-ui,sans-serif;margin:0;letter-spacing:.5px}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill b{color:var(--mute);font-weight:700;margin-right:4px}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:15px}
+.next strong{font-weight:800}
+.next .dots{display:flex;flex-wrap:wrap;gap:6px}
+.dot{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;white-space:nowrap}
+.dot i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid rgba(0,0,0,.25)}
+</style>
+<div class="top">
+  <h1>Slime Siege</h1>
+  <div class="stats">
+    <span class="pill"><b>Coins</b><span id="sCoins">0</span></span>
+    <span class="pill"><b>Lives</b><span id="sLives">0</span></span>
+    <span class="pill"><b>Wave</b><span id="sWave">0/20</span></span>
+  </div>
+</div>
+<div class="next" id="next"></div>
+
+<style>
+.board{position:relative;border:8px solid var(--wood);border-radius:18px;background:var(--wood2);box-shadow:0 10px 0 -2px #4a321c,0 18px 30px rgba(0,0,0,.25);overflow:hidden}
+.board canvas{display:block;width:100%;aspect-ratio:3/2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board.arm canvas{cursor:crosshair}
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;background:rgba(20,14,6,.72);padding:16px 12px;overflow-y:auto}
+.ovc{margin:auto 0}
+.turn{display:none;margin:8px 2px 0;color:var(--mute);font-size:14px;text-align:center}
+@media(max-width:600px) and (orientation:portrait){.turn{display:block}}
+.ov[hidden]{display:none}
+.ovc{background:var(--card);color:var(--ink);border-radius:16px;padding:18px 20px;text-align:center;max-width:620px;width:100%;border:3px solid var(--gold)}
+.ovc h2{font:400 clamp(24px,4vw,32px)/1.1 "Lilita One",sans-serif;margin:0 0 6px}
+.ovc p{margin:0 0 12px;color:var(--mute)}
+.maps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.mapb{border:2px solid var(--line);border-radius:12px;background:transparent;padding:6px;text-align:center}
+.mapb canvas{width:100%;aspect-ratio:3/2;border-radius:8px;display:block}
+.mapb b{display:block;font-size:14px;margin-top:4px}
+.mapb small{display:block;font-size:12px;color:var(--mute);line-height:1.25}
+.mapb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,183,59,.35)}
+.diffs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.dif{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:800}
+.dif[aria-pressed=true]{border-color:var(--gold);background:rgba(244,183,59,.2)}
+.goal{text-align:left;background:rgba(244,183,59,.16);border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:6px 0 10px}
+.goal b{display:block;font-size:17px;margin-bottom:4px}
+.goal ul{margin:0;padding-left:20px;font-size:15px;line-height:1.4}
+.goal li{margin:2px 0}
+.stars{font-size:34px;letter-spacing:4px;color:var(--gold);margin:0 0 6px}
+@media(max-width:560px){.maps{grid-template-columns:1fr 1fr 1fr;gap:5px}.mapb small{display:none}.ovc{padding:12px}}
+</style>
+<div class="board" id="board">
+  <canvas id="cv" aria-label="Tower defence game board"></canvas>
+</div>
+<p class="turn">Tip: turn your phone sideways for a bigger board.</p>
+<div class="ov" id="ov"><div class="ovc" id="ovc"></div></div>
+
+<style>
+.tray{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:16px;align-items:start}
+.towers{display:flex;gap:6px;flex-wrap:wrap}
+.tb{display:flex;align-items:center;gap:7px;min-height:50px;padding:5px 10px 5px 6px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;text-align:left}
+.tb[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px rgba(244,183,59,.35)}
+.tb.poor{opacity:.55}
+.tb:disabled{opacity:.4;cursor:default}
+.tb small{display:block;font-weight:700;color:var(--mute);font-size:12px;line-height:1.1}
+.tb span{line-height:1.15;font-size:15px}
+.ic{width:30px;height:30px;flex:none}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{min-height:48px;padding:6px 14px;border-radius:12px;font-weight:800;background:var(--card);border:2px solid var(--line)}
+.btn.go{background:var(--green);color:#fff;border-color:#2f7d3a}
+.btn.pow{background:#5b3f8f;color:#fff;border-color:#432c6d}
+.btn.pow.on{background:var(--gold);color:#3a2700;border-color:#b88717}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tb:focus-visible,.mapb:focus-visible,.dif:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pows{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sel{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px 12px}
+.sel[hidden]{display:none}
+.sel .info{flex:1 1 200px;font-weight:800}
+.sel .info small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.msg{margin:10px 2px 0;font-weight:700;min-height:1.5em}
+@media(max-width:640px){.tray{grid-template-columns:1fr}.acts{justify-content:stretch}.acts .btn{flex:1}.tb{flex:1 1 30%}}
+</style>
+<div class="tray">
+  <div class="towers" id="towers"></div>
+  <div class="acts">
+    <button class="btn" id="speed">Speed 1×</button>
+    <button class="btn go" id="start">Start wave 1</button>
+  </div>
+</div>
+<div class="pows">
+  <button class="btn pow" id="pMeteor">Meteor</button>
+  <button class="btn pow" id="pFreeze">Freeze all</button>
+  <button class="btn" id="menu">Change map</button>
+</div>
+<div class="sel" id="sel" hidden>
+  <div class="info" id="selInfo"></div>
+  <button class="btn go" id="up">Upgrade</button>
+  <button class="btn" id="sell">Sell</button>
+  <button class="btn" id="close">Done</button>
+</div>
+<p class="msg" id="msg"></p>
+
+<style>
+.guide{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.guide h2{font:400 22px "Lilita One",sans-serif;margin:0 0 8px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 16px}
+.gi{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:15px;line-height:1.35}
+.gi i{width:20px;height:20px;border-radius:50%;margin-top:2px;border:2px solid rgba(0,0,0,.25)}
+.gi b{display:block}
+.gi span{color:var(--mute)}
+</style>
+<div class="guide"><h2>Your towers and powers</h2><div class="gl">
+<div class="gi"><i style="background:#a0672f"></i><div><b>Archer</b><span>Cheap and fast. Weak against armour.</span></div></div>
+<div class="gi"><i style="background:#3b3b3b"></i><div><b>Cannon</b><span>Slow, but each blast hurts every slime nearby. Good against armour and crowds.</span></div></div>
+<div class="gi"><i style="background:#9fe3ff"></i><div><b>Frost</b><span>Does little damage, but makes the slimes it hits walk at half speed, so your other towers get more shots.</span></div></div>
+<div class="gi"><i style="background:#5b3f8f"></i><div><b>Lightning</b><span>Jumps from slime to slime, ignores armour, stuns each one for a moment, and is the only tower that can hit invisible ghosts.</span></div></div>
+<div class="gi"><i style="background:#2e5a3a"></i><div><b>Sniper</b><span>Huge range and huge damage, always aims at the strongest slime. Best against bosses.</span></div></div>
+<div class="gi"><i style="background:#7d828c"></i><div><b>Spike trap (from wave 4)</b><span>Goes on the road. Stabs every slime that walks over it. Best against Swarm waves. Armour blocks it. Breaks after 30 hits.</span></div></div>
+<div class="gi"><i style="background:#9bd43a"></i><div><b>Glue puddle (from wave 5)</b><span>Goes on the road. Slimes crawl through at a third of their speed for 25 seconds. The only thing that slows the King slime, so lay it before boss waves.</span></div></div>
+<div class="gi"><i style="background:#f4c430"></i><div><b>Coins to grab</b><span>Iron slimes and King slimes drop coins worth extra. Tap them before the white ring runs out!</span></div></div>
+<div class="gi"><i style="background:#ff7b2e"></i><div><b>Drop a meteor</b><span>Tap the button, then tap the map. Smashes every slime in that spot. Recharges in 35 seconds.</span></div></div>
+<div class="gi"><i style="background:#bfe6ff"></i><div><b>Freeze all slimes</b><span>Every slime on the map stops dead for 4 seconds while your towers keep firing. Use it when slimes are close to the castle. Recharges in 50 seconds.</span></div></div>
+</div><h2 style="margin-top:14px">How to beat the late waves</h2><ul style="margin:0;padding-left:20px;line-height:1.5">
+<li><b>Upgrade instead of filling every space.</b> A level 3 tower does about 2.5 times the damage of a level 1 tower and gets a special power, and upgrading is cheaper than buying more of the same tower.</li>
+<li><b>Build where the road bends or passes twice.</b> A tower there can shoot slimes for much longer.</li>
+<li><b>Mix your towers.</b> Each extra tower of the same kind costs more, and each wave type has a weakness. Read the tip above the board before every wave.</li>
+<li><b>Get 2 or 3 snipers by wave 15.</b> They aim at the strongest slime, which is usually the King.</li>
+<li><b>Before boss waves,</b> lay glue puddles near the end of the road and save your meteor and freeze for the King.</li>
+<li><b>Put frost near the castle end of the road,</b> so slow slimes stay longer in range of everything else.</li>
+<li><b>Grab every coin.</b> Iron and King coins are worth extra.</li></ul>
+<h2 style="margin-top:14px">Slime guide</h2><div class="gl" id="guide"></div>
+<p style="margin:10px 0 0;color:var(--mute);font-size:15px">Tips: each extra tower of the same kind costs more, so mix your towers. Lightning ignores armour. The sniper always aims at the strongest slime. Level 3 towers get a special power.</p></div>
+</div>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const T=80,COLS=12,ROWS=8,W=960,H=640;
+const dpr=Math.min(2,window.devicePixelRatio||1);
+cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
+const $=id=>document.getElementById(id);
+
+const MAPS=[
+ {name:'Meadow',desc:'One long winding road.',grass:'#6fae4f',road:['#b38b56','#dcbb82'],paths:[[[-1,1],[2,1],[2,5],[6,5],[6,1],[9,1],[9,6],[12,6]]]},
+ {name:'Twin Roads',desc:'Slimes come from two sides and meet in the middle.',grass:'#7ab354',road:['#b38b56','#dcbb82'],paths:[[[-1,1],[4,1],[4,4],[8,4],[8,6],[12,6]],[[-1,7],[2,7],[2,4],[4,4],[8,4],[8,6],[12,6]]]},
+ {name:'Spiral Swamp',desc:'A long spiral. The castle hides in the middle.',grass:'#5e9658',road:['#7f7048','#a8986a'],paths:[[[-1,0],[11,0],[11,7],[1,7],[1,2],[9,2],[9,5],[4,5]]]}];
+const DIFF={easy:{n:'Easy',hp:.75,coins:170,lives:25},normal:{n:'Normal',hp:1,coins:130,lives:20},hard:{n:'Hard',hp:1.12,coins:140,lives:15}};
+
+const KINDS={
+ arrow:{name:'Archer',cost:40,range:145,rate:.5,dmg:10,spd:560,unlock:1,perk:'Shoots two slimes at once'},
+ cannon:{name:'Cannon',cost:70,range:125,rate:1.4,dmg:28,spd:340,splash:60,unlock:1,perk:'Much bigger explosions'},
+ frost:{name:'Frost',cost:55,range:115,rate:1,dmg:3,spd:420,slow:.5,unlock:1,perk:'Slows slimes even more'},
+ bolt:{name:'Lightning',cost:95,range:135,rate:1.05,dmg:19,chain:4,unlock:4,perk:'Jumps to 6 slimes'},
+ sniper:{name:'Sniper',cost:120,range:330,rate:2.4,dmg:95,unlock:8,perk:'Double damage on bosses'}};
+const FOES={
+ grunt:{n:'Slime',hp:30,spd:55,rew:4,col:'#7cc96b',r:17,txt:'Plain and simple.'},
+ runner:{n:'Speedy',hp:18,spd:105,rew:4,col:'#f2c14e',r:13,txt:'Very fast, but weak.'},
+ armored:{n:'Iron slime',hp:60,spd:40,rew:7,col:'#8f9aa8',r:19,armor:6,leak:2,txt:'Armour blocks small hits. Arrows and spikes barely hurt it. Use cannons or lightning. Drops a coin: tap it before it vanishes!'},
+ splitter:{n:'Splitter',hp:45,spd:50,rew:5,col:'#e57fb3',r:18,txt:'Splits into two baby slimes when popped.'},
+ mini:{n:'Baby slime',hp:15,spd:80,rew:2,col:'#f2a7cc',r:10,txt:'Tiny and quick.'},
+ healer:{n:'Medic',hp:50,spd:45,rew:8,col:'#ffffff',r:17,txt:'Heals slimes around it. Pop it first!'},
+ ghost:{n:'Ghost',hp:40,spd:65,rew:7,col:'#c9d9ff',r:16,txt:'Keeps vanishing. Only lightning can hit it while it is invisible.'},
+ boss:{n:'King slime',hp:700,spd:26,rew:80,col:'#e2604c',r:30,armor:4,leak:5,txt:'Huge and armoured. Frost cannot slow him, but glue can. Calls baby slimes when hurt. Drops a pile of coins: tap them fast!'},
+ golden:{n:'Golden slime',hp:3,spd:118,rew:0,col:'#ffd23f',r:14,leak:0,txt:'Rare and very fast. Towers ignore it. Tap it 3 times to pop it for a big coin bonus. No harm if it escapes.'}};
+const TRAPS={spike:{name:'Spike trap',cost:45,unlock:4},glue:{name:'Glue puddle',cost:60,unlock:5}};
+const defOf=k=>KINDS[k]||TRAPS[k];
+const GUIDE=['grunt','runner','armored','splitter','healer','ghost','boss','golden'];
+$('guide').innerHTML=GUIDE.map(k=>{const f=FOES[k];return `<div class="gi"><i style="background:${f.col}"></i><div><b>${f.n}</b><span>${f.txt}</span></div></div>`}).join('');
+
+function plan(w){
+ const n=Math.round(6+w*1.6),L=[];let name='Mixed slimes';
+ if(w%5===0){name='Boss wave!';for(let i=0;i<Math.round(n*.5);i++)L.push(w>=10?(i%2?'runner':'armored'):'grunt');L.push('boss');if(w>=15)L.push('healer','healer');if(w===20&&choice.diff==='hard')L.push('boss')}
+ else if([3,7,13,17].includes(w)){name='Iron wave';for(let i=0;i<n;i++)L.push(i%3===2?'grunt':'armored')}
+ else if([4,9,14,19].includes(w)){name='Swarm';for(let i=0;i<Math.round(n*1.4);i++)L.push(i%3===0?'splitter':'runner')}
+ else if([6,11,16].includes(w)){name='Medic wave';for(let i=0;i<n;i++)L.push(i%4===0?'healer':(i%4===2?'armored':'grunt'))}
+ else if([8,12,18].includes(w)){name='Ghost wave';for(let i=0;i<n;i++)L.push(i%2?'ghost':'runner')}
+ else{const pool=['grunt'];if(w>=2)pool.push('runner');if(w>=3)pool.push('armored');if(w>=4)pool.push('splitter');if(w>=6)pool.push('healer');if(w>=8)pool.push('ghost');for(let i=0;i<n;i++)L.push(pool[i%pool.length])}
+ const tip={'Boss wave!':'Snipers and glue puddles stop the King. Save a meteor or freeze for him.','Iron wave':'Arrows and spikes bounce off armour. Use cannons and lightning, and tap the coins they drop.','Swarm':'Spike traps on the road shred swarms of small slimes.','Medic wave':'Pop the medics first, or they heal everyone. A meteor on them helps.','Ghost wave':'Only lightning can hit ghosts while they are invisible.'}[name]||'';
+ return{name,list:L,swarm:name==='Swarm',tip};
+}
+
+let G,S,hover=null;
+function buildMap(mi){
+ const m=MAPS[mi];
+ const paths=m.paths.map(wp=>{const P=wp.map(([c,r])=>({x:(c+.5)*T,y:(r+.5)*T}));const seg=[];let tot=0;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);seg.push({a,b,l,s:tot});tot+=l}return{P,seg,tot}});
+ const blocked=new Set();
+ m.paths.forEach(wp=>{for(let i=0;i<wp.length-1;i++){let [c,r]=wp[i];const [c2,r2]=wp[i+1];const dc=Math.sign(c2-c),dr=Math.sign(r2-r);for(;;){if(c>=0&&c<COLS&&r>=0&&r<ROWS)blocked.add(c+','+r);if(c===c2&&r===r2)break;c+=dc;r+=dr}}});
+ const road=new Set(blocked);
+ let sd=7+mi*13;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+ const decor=[];let tries=0;while(decor.length<9&&tries<400){tries++;const c=Math.floor(rnd()*COLS),r=Math.floor(rnd()*ROWS),k=c+','+r;if(blocked.has(k))continue;blocked.add(k);decor.push([c,r,rnd()<.65?'tree':'rock'])}
+ const flow=[];for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*H;if(!blocked.has(Math.floor(x/T)+','+Math.floor(y/T)))flow.push({x,y,c:['#fff6b0','#ffd1e8','#ffffff','#c9f2a0'][i%4]})}
+ const end=paths[0].P[paths[0].P.length-1];
+ return{m,mi,paths,blocked,road,decor,flow,castle:{x:Math.min(end.x,W-36),y:end.y}};
+}
+
+let best={};try{best=JSON.parse(localStorage.getItem('slime2Best'))||{}}catch(e){}
+let choice={map:0,diff:'normal'};
+
+const ICON={
+ arrow:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#a7a597"/><circle cx="15" cy="15" r="8" fill="#a0672f"/><path d="M9 15h13M18 11l4 4-4 4" stroke="#fff3d6" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+ cannon:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#a7a597"/><circle cx="13" cy="15" r="8" fill="#3b3b3b"/><rect x="13" y="12" width="12" height="6" rx="2" fill="#222"/></svg>',
+ frost:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#a7a597"/><path d="M15 6l6 9-6 9-6-9z" fill="#9fe3ff" stroke="#2f9bd0" stroke-width="1.5"/></svg>',
+ bolt:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#a7a597"/><circle cx="15" cy="15" r="8" fill="#5b3f8f"/><path d="M16 8l-5 8h4l-2 7 6-9h-4z" fill="#ffe45c"/></svg>',
+ spike:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#dcbb82"/><rect x="6" y="8" width="18" height="14" rx="3" fill="#7d828c"/><path d="M8 20l3-8 3 8M14 20l3-8 3 8" fill="#d9dde3"/></svg>',
+ glue:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#dcbb82"/><ellipse cx="15" cy="16" rx="10" ry="7" fill="#9bd43a"/><circle cx="11" cy="14" r="2" fill="#d6f59a"/><circle cx="18" cy="17" r="1.5" fill="#d6f59a"/></svg>',
+ sniper:'<svg class="ic" viewBox="0 0 30 30"><rect x="3" y="3" width="24" height="24" rx="6" fill="#a7a597"/><circle cx="15" cy="15" r="8" fill="#2e5a3a"/><circle cx="15" cy="15" r="4" fill="none" stroke="#fff" stroke-width="1.5"/><path d="M15 8v14M8 15h14" stroke="#fff" stroke-width="1.2"/></svg>'};
+
+function say(m){$('msg').textContent=m}
+function costOf(k){return Math.round(KINDS[k].cost*(1+.15*S.tw.filter(t=>t.kind===k).length))}
+function stats(t){const k=KINDS[t.kind],m=t.lvl-1;return{range:k.range*(1+.1*m),rate:k.rate*Math.pow(.88,m),dmg:k.dmg*Math.pow(1.6,m),spd:k.spd,splash:k.splash?k.splash*(t.lvl===3?1.35:1):0,slow:k.slow?(t.lvl===3?.3:.5):0,chain:k.chain?(t.lvl===3?6:4):0}}
+function priceOf(k){return TRAPS[k]?TRAPS[k].cost:costOf(k)}
+function upCost(t){return Math.round(KINDS[t.kind].cost*.8*t.lvl)}
+function unlocked(k){return S.wave+1>=KINDS[k].unlock||S.wave>=KINDS[k].unlock}
+
+function ui(){
+ $('sCoins').textContent=S.coins;$('sLives').textContent=S.lives;$('sWave').textContent=`${S.wave}/20`;
+ document.querySelectorAll('.tb').forEach(b=>{const k=b.dataset.k,v=defOf(k),un=S.wave>=v.unlock-1,c=priceOf(k);b.disabled=!un;b.classList.toggle('poor',S.coins<c);b.setAttribute('aria-pressed',S.build===k);b.querySelector('small').textContent=un?c+(TRAPS[k]?' · on road':' coins'):'Unlocks wave '+v.unlock});
+ const st=$('start');st.disabled=S.active||S.over;st.textContent=S.active?`Wave ${S.wave}…`:`Start wave ${S.wave+1}`;
+ $('speed').textContent=`Speed ${S.speed}×`;
+ const pm=$('pMeteor'),pf=$('pFreeze');
+ pm.disabled=S.cd.meteor>0||S.over;pm.classList.toggle('on',S.arming==='meteor');pm.textContent=S.arming==='meteor'?'Tap the map!':S.cd.meteor>0?`Meteor ${Math.ceil(S.cd.meteor)}s`:'Drop a meteor';
+ pf.disabled=S.cd.freeze>0||S.over||!S.en.length;pf.textContent=S.cd.freeze>0?`Freeze ${Math.ceil(S.cd.freeze)}s`:'Freeze all slimes';
+ $('board').classList.toggle('arm',!!S.arming);
+ const t=S.sel;$('sel').hidden=!t;
+ if(t){const s=stats(t),K=KINDS[t.kind];$('selInfo').innerHTML=`${K.name} · level ${t.lvl}<small>Damage ${Math.round(s.dmg)} · range ${Math.round(s.range)}${t.lvl>=3?' · Power: '+K.perk:' · Level 3 power: '+K.perk}</small>`;
+  const up=$('up');if(t.lvl>=3){up.textContent='Max level';up.disabled=true}else{const c=upCost(t);up.textContent=`Upgrade · ${c}`;up.disabled=S.coins<c}
+  $('sell').textContent=`Sell · ${Math.round(t.spent*.6)}`}
+ const w=S.wave+(S.active?0:1);
+ if(w<=20&&!S.over){const p=plan(w);const cnt={};p.list.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  $('next').innerHTML=`<strong>${S.active?'Now':'Next'}: wave ${w} · ${p.name}</strong>${p.tip?`<span style="flex-basis:100%;color:var(--mute);font-size:14px">Tip: ${p.tip}</span>`:''}<span class="dots">${Object.entries(cnt).map(([k,n])=>`<span class="dot"><i style="background:${FOES[k].col}"></i>${n} ${FOES[k].n}</span>`).join('')}</span>`}
+ else $('next').innerHTML='<strong>No more waves.</strong>';
+}
+let lastUi=0;
+$('towers').innerHTML=Object.entries({...KINDS,...TRAPS}).map(([k,v])=>`<button class="tb" data-k="${k}">${ICON[k]}<span>${v.name}<small></small></span></button>`).join('');
+
+function reset(){
+ G=buildMap(choice.map);const d=DIFF[choice.diff];
+ S={coins:d.coins,lives:d.lives,wave:0,en:[],tw:[],pr:[],pa:[],fx:[],queue:[],spawnT:0,active:false,over:false,won:false,sel:null,build:'arrow',speed:S?S.speed:1,time:0,cd:{meteor:0,freeze:0},arming:null,hpm:d.hp,traps:[],drops:[]};
+ ui();say('Goal: stop the slimes before they reach your castle. Pick a tower, tap the grass beside the road to build, then start wave 1.');
+}
+function startWave(){if(S.active||S.over||S.wave>=20)return;S.wave++;const p=plan(S.wave);
+ S.queue=p.list.map((t,i)=>({t,path:i%G.paths.length}));if(S.wave>=3&&Math.random()<.75){S.queue.splice(2+Math.floor(Math.random()*Math.max(1,S.queue.length-3)),0,{t:'golden',path:0})}S.spawnT=0;S.gap=p.swarm?.42:Math.max(.32,.9-.025*S.wave);S.active=true;S.arming=null;ui();
+ say((S.wave%5===0?`Wave ${S.wave}: the King slime is coming!`:`Wave ${S.wave}: ${p.name}.`)+(p.tip?' Tip: '+p.tip:S.wave<=3?' Keep building while they march!':''))}
+function spawn(type,path,d0){const f=FOES[type],m=S.hpm*[1.08,1,1.3][choice.map]*(type==='boss'?1.6*(1+.38*Math.max(0,S.wave-5)):Math.pow(1.18,S.wave-1)),p=G.paths[path];
+ const e={t:type,hp:f.hp*m,max:f.hp*m,spd:f.spd*(1+.012*(S.wave-1)),armor:(f.armor||0)*(1+.05*(S.wave-1)),rew:Math.max(1,Math.round(f.rew*.8))+Math.floor(S.wave/10),col:f.col,r:f.r,path,d:d0||0,x:p.P[0].x,y:p.P[0].y,dx:1,dy:0,slowT:0,slowF:1,frz:0,hit:0,ph:Math.random()*6,gt:Math.random()*2,hidden:false,dead:false};
+ if(type==='golden'){e.hp=e.max=3;e.armor=0}
+ if(d0){const q=posAt(p,d0);e.x=q.x;e.y=q.y}S.en.push(e);if(type==='golden')say('A GOLDEN slime! Tap it 3 times before it escapes!');return e}
+function posAt(p,d){for(const s of p.seg){if(d<=s.s+s.l){const k=(d-s.s)/s.l;return{x:s.a.x+(s.b.x-s.a.x)*k,y:s.a.y+(s.b.y-s.a.y)*k,dx:Math.sign(s.b.x-s.a.x),dy:Math.sign(s.b.y-s.a.y)}}}const b=p.P[p.P.length-1];return{x:b.x,y:b.y,dx:1,dy:0}}
+function burst(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*160;S.pa.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:.45+Math.random()*.3,t:0,col,r:2+Math.random()*3})}}
+function hurt(e,v,kind){if(e.dead)return;if(e.t==='golden'&&kind!=='tap')return;const a=kind==='bolt'||kind==='meteor'?0:e.armor;const dmg=Math.max(1,v-a);e.hp-=dmg;e.hit=.1;
+ if(a>0&&v-a<v*.5&&Math.random()<.15)S.fx.push({k:'txt',x:e.x,y:e.y-e.r-6,s:'tink!',t:0,c:'#dfe6ee'});
+ if(e.t==='boss'&&!e.called&&e.hp<e.max/2){e.called=true;for(let i=0;i<4;i++)spawn('mini',e.path,Math.max(1,e.d-20-i*14));S.fx.push({k:'txt',x:e.x,y:e.y-40,s:'Help!',t:0,c:'#fff'})}
+ if(e.hp<=0){e.dead=true;burst(e.x,e.y,e.col,e.t==='boss'?40:14);
+  if(e.t==='golden'){const g=15+2*S.wave;S.coins+=g;burst(e.x,e.y,'#fff6a0',30);S.fx.push({k:'txt',x:e.x,y:e.y-24,s:'+'+g+' GOLD!',t:0});say(`You popped the golden slime! +${g} coins.`)}
+  else if(e.t==='armored'||e.t==='boss'){const n=e.t==='boss'?4:1,v=Math.round(e.rew*1.2/n);for(let i=0;i<n;i++)S.drops.push({x:e.x+(n>1?(i-1.5)*26:0),y:e.y+(n>1?(i%2?-14:10):0),v,life:4.5,max:4.5,ph:Math.random()*6})}
+  else{S.coins+=e.rew;S.fx.push({k:'txt',x:e.x,y:e.y-20,s:'+'+e.rew,t:0})}
+  if(e.t==='splitter'){for(let i=0;i<2;i++)spawn('mini',e.path,Math.max(1,e.d-8-i*16))}}}
+function hit(p){
+ if(p.splash){for(const e of S.en)if(!e.dead&&Math.hypot(e.x-p.tx,e.y-p.ty)<=p.splash)hurt(e,p.dmg,'cannon');burst(p.tx,p.ty,'#ffb347',12);S.fx.push({k:'ring',x:p.tx,y:p.ty,r:p.splash,t:0})}
+ else if(p.tg&&!p.tg.dead&&!p.tg.hidden){if(p.slow){p.tg.slowF=Math.min(p.tg.slowT>0?p.tg.slowF:1,p.slow);p.tg.slowT=2}hurt(p.tg,p.dmg,p.kind);burst(p.tx,p.ty,p.kind==='frost'?'#bfeaff':'#fff3c4',4)}
+ else S.fx.push({k:'txt',x:p.tx,y:p.ty-10,s:'miss',t:0,c:'#e6e6e6'})}
+function visible(t,range){return S.en.filter(e=>!e.dead&&e.t!=='golden'&&(!e.hidden||t.kind==='bolt')&&Math.hypot(e.x-t.x,e.y-t.y)<=range)}
+function fire(t,st){
+ const L=visible(t,st.range);if(!L.length)return false;
+ if(t.kind==='sniper'){const tg=L.reduce((a,b)=>b.hp>a.hp?b:a);aim(t,tg);const dmg=st.dmg*(t.lvl===3&&tg.t==='boss'?2:1);S.fx.push({k:'line',x1:t.x,y1:t.y-4,x2:tg.x,y2:tg.y,t:0,c:'#ffffff'});hurt(tg,dmg,'sniper');burst(tg.x,tg.y,'#ffffff',8);return true}
+ L.sort((a,b)=>b.d-a.d);const tg=L[0];aim(t,tg);
+ if(t.kind==='bolt'){const hitL=[tg];let cur=tg;while(hitL.length<st.chain){const nx=S.en.filter(e=>!e.dead&&e.t!=='golden'&&!hitL.includes(e)&&Math.hypot(e.x-cur.x,e.y-cur.y)<110).sort((a,b)=>Math.hypot(a.x-cur.x,a.y-cur.y)-Math.hypot(b.x-cur.x,b.y-cur.y))[0];if(!nx)break;hitL.push(nx);cur=nx}
+  let px=t.x,py=t.y-10;hitL.forEach(e=>{S.fx.push({k:'bolt',x1:px,y1:py,x2:e.x,y2:e.y,t:0});px=e.x;py=e.y;e.frz=Math.max(e.frz,.2);burst(e.x,e.y,'#ffe45c',5);hurt(e,st.dmg,'bolt')});return true}
+ const mk=e=>S.pr.push({x:t.x+Math.cos(t.ang)*24,y:t.y+Math.sin(t.ang)*24,tg:e,tx:e.x,ty:e.y,kind:t.kind,dmg:st.dmg,spd:st.spd,splash:st.splash,slow:st.slow,a:t.ang});
+ mk(tg);if(t.kind==='arrow'&&t.lvl===3&&L[1])mk(L[1]);return true}
+function aim(t,e){const a=Math.atan2(e.y-t.y,e.x-t.x);t.ang=a}
+function finish(won){S.over=true;S.active=false;S.won=won;S.arming=null;const key=choice.map+'_'+choice.diff;
+ const stars=won?(S.lives>=DIFF[choice.diff].lives*.75?3:S.lives>=DIFF[choice.diff].lives*.4?2:1):0;
+ const prev=best[key]||{wave:0,stars:0};best[key]={wave:Math.max(prev.wave,won?20:S.wave-1),stars:Math.max(prev.stars,stars)};try{localStorage.setItem('slime2Best',JSON.stringify(best))}catch(e){}
+ ui();showOv(won?'win':'lose',stars)}
+
+function update(dt){
+ S.time+=dt;S.cd.meteor=Math.max(0,S.cd.meteor-dt);S.cd.freeze=Math.max(0,S.cd.freeze-dt);
+ if(S.active&&S.queue.length){S.spawnT-=dt;if(S.spawnT<=0){const q=S.queue.shift();spawn(q.t,q.path);S.spawnT=S.gap}}
+ for(const e of S.en)e._h=0;
+ const TA={};for(const tr of S.traps)TA[tr.c+','+tr.r]=tr;
+ for(const e of S.en){if(e.dead)continue;e.hit=Math.max(0,e.hit-dt);e.spk=Math.max(0,(e.spk||0)-dt);
+  const tr=TA[Math.floor(e.x/T)+','+Math.floor(e.y/T)];
+  if(tr&&tr.kind==='spike'&&e.spk<=0&&e.t!=='golden'&&!(e.t==='ghost'&&e.hidden)){e.spk=.45;tr.uses--;hurt(e,10+3*S.wave,'spike');burst(e.x,e.y+8,'#d9dde3',3)}
+  if(e.t==='ghost'){e.gt+=dt;e.hidden=(e.gt%3.4)>2.2}
+  if(e.t==='healer'){for(const o of S.en)if(o!==e&&!o.dead&&!o._h&&o.t!=='healer'&&o.hp<o.max&&Math.hypot(o.x-e.x,o.y-e.y)<80){o._h=1;o.hp=Math.min(o.max,o.hp+o.max*(o.t==='boss'?.012:.045)*dt)}}
+  e.frz=Math.max(0,e.frz-dt);e.slowT=Math.max(0,e.slowT-dt);if(e.slowT<=0)e.slowF=1;
+  const f=e.frz>0?0:(e.t==='boss'?1:e.slowF)*(tr&&tr.kind==='glue'?.3:1);e.d+=e.spd*Math.min(1,f)*dt;
+  const p=G.paths[e.path];
+  if(e.d>=p.tot){e.dead=true;const L=FOES[e.t].leak??1;if(!L){say('The golden slime got away!');continue}S.lives-=L;S.fx.push({k:'flash',t:0});say(e.t==='boss'?`The King slime reached the castle! −${L} lives`:`A slime got into the castle! −${L}`);if(S.lives<=0){S.lives=0;finish(false)}continue}
+  const q=posAt(p,e.d);e.x=q.x;e.y=q.y;e.dx=q.dx;e.dy=q.dy}
+ for(const t of S.tw){const st=stats(t);t.cd-=dt;t.recoil=Math.max(0,t.recoil-dt*6);if(t.cd<=0&&fire(t,st)){t.cd=st.rate;t.recoil=1}}
+ for(const p of S.pr){if(p.tg&&!p.tg.dead){p.tx=p.tg.x;p.ty=p.tg.y}const dx=p.tx-p.x,dy=p.ty-p.y,dd=Math.hypot(dx,dy),step=p.spd*dt;
+  if(dd<=step+4){hit(p);p.done=true}else{p.x+=dx/dd*step;p.y+=dy/dd*step;p.a=Math.atan2(dy,dx)}}
+ for(const f of S.fx){f.t+=dt;if(f.k==='meteor'&&!f.boom&&f.t>=.45){f.boom=true;const dmg=60+28*S.wave;for(const e of S.en)if(!e.dead&&Math.hypot(e.x-f.x,e.y-f.y)<=90)hurt(e,dmg,'meteor');burst(f.x,f.y,'#ff7b2e',30);burst(f.x,f.y,'#ffd25c',20);S.fx.push({k:'ring',x:f.x,y:f.y,r:90,t:0})}}
+ for(const q of S.pa){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt}
+ S.en=S.en.filter(e=>!e.dead);S.pr=S.pr.filter(p=>!p.done);S.pa=S.pa.filter(q=>q.t<q.life);
+ for(const tr of S.traps)if(tr.kind==='glue')tr.life-=dt;S.traps=S.traps.filter(tr=>tr.kind==='spike'?tr.uses>0:tr.life>0);
+ for(const d of S.drops){d.life-=dt/S.speed;d.ph+=dt}S.drops=S.drops.filter(d=>{if(d.life<=0){burst(d.x,d.y,'#c9a227',5);return false}return true});
+ S.fx=S.fx.filter(f=>f.t<({txt:.9,ring:.3,bolt:.15,line:.12,flash:.3,meteor:.8}[f.k]||.5));
+ if(S.active&&!S.queue.length&&!S.en.length&&!S.over){S.active=false;if(S.wave>=20){finish(true);return}const b=8+S.wave;S.coins+=b;ui();say(`Wave ${S.wave} cleared! +${b} bonus coins.${S.wave===3?' Lightning tower unlocks next wave!':S.wave===7?' Sniper tower unlocks next wave!':''}`)}
+ if(S.time-lastUi>.25){lastUi=S.time;ui()}
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function shadow(x,y,rx,ry){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function drawTree(c,r){const x=(c+.5)*T,y=(r+.5)*T;shadow(x+4,y+24,26,9);ctx.fillStyle='#6b4a2b';ctx.fillRect(x-5,y+4,10,20);ctx.fillStyle='#2f7d3a';ctx.beginPath();ctx.arc(x-10,y,17,0,7);ctx.arc(x+10,y,17,0,7);ctx.arc(x,y-14,20,0,7);ctx.fill();ctx.fillStyle='#45a04e';ctx.beginPath();ctx.arc(x-4,y-18,10,0,7);ctx.fill()}
+function drawRock(c,r){const x=(c+.5)*T,y=(r+.5)*T;shadow(x+3,y+16,24,8);ctx.fillStyle='#8f9188';ctx.beginPath();ctx.moveTo(x-22,y+14);ctx.lineTo(x-14,y-10);ctx.lineTo(x+6,y-16);ctx.lineTo(x+22,y-2);ctx.lineTo(x+18,y+14);ctx.closePath();ctx.fill();ctx.fillStyle='#b3b5ab';ctx.beginPath();ctx.moveTo(x-12,y-8);ctx.lineTo(x+5,y-13);ctx.lineTo(x+12,y-4);ctx.lineTo(x-4,y-2);ctx.closePath();ctx.fill()}
+function drawTower(t,ghost){const x=t.x,y=t.y;ctx.save();if(ghost)ctx.globalAlpha=.55;
+ shadow(x+3,y+28,30,8);ctx.fillStyle='#7f7d70';rr(x-30,y-26,60,56,10);ctx.fill();ctx.fillStyle='#a7a597';rr(x-30,y-30,60,52,10);ctx.fill();ctx.fillStyle='#bdbbad';rr(x-24,y-25,48,6,3);ctx.fill();
+ const k=t.kind,rc=(t.recoil||0)*5;
+ if(k==='frost'){const pu=1+Math.sin(S.time*4+x)*.06;ctx.fillStyle='rgba(159,227,255,.35)';ctx.beginPath();ctx.arc(x,y-4,22*pu,0,7);ctx.fill();ctx.fillStyle='#9fe3ff';ctx.strokeStyle='#2f9bd0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y-26);ctx.lineTo(x+13,y-4);ctx.lineTo(x,y+16);ctx.lineTo(x-13,y-4);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.moveTo(x-2,y-18);ctx.lineTo(x+4,y-6);ctx.lineTo(x-4,y-6);ctx.fill()}
+ else if(k==='bolt'){ctx.fillStyle='#5b3f8f';ctx.beginPath();ctx.arc(x,y-4,17,0,7);ctx.fill();ctx.strokeStyle='#ffe45c';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-4,10+Math.sin(S.time*9+x)*2,0,7);ctx.stroke();ctx.fillStyle='#ffe45c';ctx.beginPath();ctx.moveTo(x+2,y-18);ctx.lineTo(x-7,y-2);ctx.lineTo(x-1,y-2);ctx.lineTo(x-4,y+10);ctx.lineTo(x+7,y-7);ctx.lineTo(x+1,y-7);ctx.closePath();ctx.fill()}
+ else{ctx.translate(x,y-4);ctx.rotate(t.ang||0);
+  if(k==='arrow'){ctx.fillStyle='#a0672f';ctx.beginPath();ctx.arc(-rc,0,15,0,7);ctx.fill();ctx.strokeStyle='#5c3a17';ctx.lineWidth=3;ctx.beginPath();ctx.arc(4-rc,0,16,-1.2,1.2);ctx.stroke();ctx.strokeStyle='#fff3d6';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-8-rc,0);ctx.lineTo(22-rc,0);ctx.stroke();ctx.fillStyle='#d9d9d9';ctx.beginPath();ctx.moveTo(26-rc,0);ctx.lineTo(19-rc,-4);ctx.lineTo(19-rc,4);ctx.fill()}
+  else if(k==='sniper'){ctx.fillStyle='#1d1d1d';rr(0-rc,-3,40,6,2);ctx.fill();ctx.fillStyle='#2e5a3a';ctx.beginPath();ctx.arc(-rc,0,14,0,7);ctx.fill();ctx.fillStyle='#9fd3ff';ctx.beginPath();ctx.arc(6-rc,-8,4,0,7);ctx.fill()}
+  else{ctx.fillStyle='#222';rr(2-rc,-7,30,14,4);ctx.fill();ctx.fillStyle='#3b3b3b';ctx.beginPath();ctx.arc(-rc,0,17,0,7);ctx.fill();ctx.fillStyle='#5a5a5a';ctx.beginPath();ctx.arc(-4-rc,-5,6,0,7);ctx.fill()}}
+ ctx.restore();
+ if(!ghost&&t.lvl<3&&S.coins>=upCost(t)){const ax=x+24,ay=y-30,b=1+Math.sin(S.time*6)*.08;ctx.save();ctx.translate(ax,ay);ctx.scale(b,b);ctx.fillStyle='#3f9a48';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(6,0);ctx.lineTo(2,0);ctx.lineTo(2,6);ctx.lineTo(-2,6);ctx.lineTo(-2,0);ctx.lineTo(-6,0);ctx.closePath();ctx.fill();ctx.restore()}
+ if(!ghost)for(let i=0;i<t.lvl;i++){ctx.fillStyle='#f4b73b';ctx.strokeStyle='#8a5d0c';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x-12+i*12,y+20,4.5,0,7);ctx.fill();ctx.stroke()}}
+function drawFoe(e){if(e.t==='golden'){ctx.save();ctx.fillStyle=`rgba(255,230,90,${.35+.15*Math.sin(S.time*12)})`;ctx.beginPath();ctx.arc(e.x,e.y,e.r*2.2,0,7);ctx.fill();ctx.restore()}const sq=1+Math.sin(S.time*10+e.ph)*.08,r=e.r;
+ ctx.save();if(e.t==='ghost')ctx.globalAlpha=e.hidden?.18:.75;
+ shadow(e.x,e.y+r*.85,r*.95,r*.3);
+ if(e.t==='healer'){ctx.fillStyle='rgba(120,230,140,.18)';ctx.beginPath();ctx.arc(e.x,e.y,80*(0.9+Math.sin(S.time*3)*.1),0,7);ctx.fill()}
+ ctx.translate(e.x,e.y);ctx.scale(1/sq,sq);
+ ctx.fillStyle=e.hit>0?'#ffffff':e.col;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,Math.PI,0);
+ if(e.t==='ghost'){ctx.lineTo(r,r*.8);for(let i=0;i<4;i++){ctx.quadraticCurveTo(r-r*.5*(i+.5),r*(i%2?.6:1.05),r-r*.5*(i+1),r*.8)}ctx.closePath()}
+ else{ctx.quadraticCurveTo(r,r*.9,0,r*.9);ctx.quadraticCurveTo(-r,r*.9,-r,0)}ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(-r*.4,-r*.45,r*.25,r*.15,-.5,0,7);ctx.fill();
+ if(e.t==='armored'||e.t==='boss'){ctx.fillStyle='#6c7480';ctx.beginPath();ctx.arc(0,-r*.3,r*.82,Math.PI,0);ctx.fill();ctx.fillStyle='#aab3bf';ctx.fillRect(-r*.82,-r*.36,r*1.64,3)}
+ if(e.t==='splitter'){ctx.strokeStyle='#8a2f5c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(-3,-r*.4);ctx.lineTo(3,0);ctx.lineTo(0,r*.5);ctx.stroke()}
+ if(e.t==='healer'){ctx.fillStyle='#e2604c';ctx.fillRect(-3,-r*.9,6,14);ctx.fillRect(-7,-r*.9+4,14,6)}
+ if(e.slowT>0||e.frz>0){ctx.fillStyle=e.frz>0?'rgba(170,225,255,.7)':'rgba(150,220,255,.4)';ctx.beginPath();ctx.arc(0,r*.1,r*.95,0,7);ctx.fill()}
+ const ex=e.dx*r*.25,ey=e.dy*r*.2-r*.05,es=Math.max(3,r*.22);
+ for(const s of[-1,1]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+s*r*.32,ey,es,0,7);ctx.fill();ctx.fillStyle='#1d1d1d';ctx.beginPath();ctx.arc(ex+s*r*.32+e.dx*es*.4,ey+e.dy*es*.4,es*.5,0,7);ctx.fill()}
+ if(e.t==='boss'){ctx.fillStyle='#f4b73b';ctx.strokeStyle='#8a5d0c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-14,-r+2);ctx.lineTo(-14,-r-14);ctx.lineTo(-7,-r-6);ctx.lineTo(0,-r-16);ctx.lineTo(7,-r-6);ctx.lineTo(14,-r-14);ctx.lineTo(14,-r+2);ctx.closePath();ctx.fill();ctx.stroke()}
+ ctx.restore();
+ if(e.hp<e.max&&!(e.t==='ghost'&&e.hidden)){const w=Math.max(30,r*1.8),p=Math.max(0,e.hp/e.max);ctx.fillStyle='rgba(0,0,0,.45)';rr(e.x-w/2,e.y-r-18,w,6,3);ctx.fill();ctx.fillStyle=p>.5?'#6fdc5a':p>.25?'#f4b73b':'#e2604c';rr(e.x-w/2,e.y-r-18,w*p,6,3);ctx.fill()}}
+function drawCastle(){const {x,y}=G.castle;shadow(x+6,y+44,40,9);
+ ctx.fillStyle='#8d8f99';ctx.fillRect(x-34,y-58,68,100);for(let i=0;i<4;i++)ctx.fillRect(x-34+i*19,y-70,12,14);ctx.fillStyle='#a9abb4';ctx.fillRect(x-34,y-58,68,8);
+ ctx.fillStyle='#3a2a1a';ctx.beginPath();ctx.moveTo(x-20,y+42);ctx.lineTo(x-20,y-6);ctx.arc(x,y-6,20,Math.PI,0);ctx.lineTo(x+20,y+42);ctx.fill();
+ ctx.strokeStyle='#5d4329';ctx.lineWidth=2;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x-14+i*10,y-14);ctx.lineTo(x-14+i*10,y+42);ctx.stroke()}
+ ctx.strokeStyle='#5a5a5a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y-70);ctx.lineTo(x,y-104);ctx.stroke();const wv=Math.sin(S.time*5)*3;ctx.fillStyle='#e2604c';ctx.beginPath();ctx.moveTo(x,y-104);ctx.quadraticCurveTo(x+14,y-100+wv,x+26,y-96);ctx.lineTo(x,y-86);ctx.fill()}
+function drawPortal(P){const x=Math.max(10,P.x),y=P.y;ctx.save();ctx.translate(x,y);ctx.fillStyle='#3b2257';ctx.beginPath();ctx.ellipse(0,0,26,36,0,0,7);ctx.fill();ctx.strokeStyle='#b689ff';ctx.lineWidth=3;for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,8+i*7,13+i*8,0,S.time*2+i,S.time*2+i+3.6);ctx.stroke()}ctx.restore()}
+function drawGround(c,g,scale){c.fillStyle=g.m.grass;c.fillRect(0,0,W,H);c.fillStyle='rgba(255,255,255,.045)';for(let i=0;i<COLS;i++)for(let r=0;r<ROWS;r++)if((i+r)%2)c.fillRect(i*T,r*T,T,T);
+ for(const f of g.flow){c.fillStyle=f.c;c.beginPath();c.arc(f.x,f.y,2.2,0,7);c.fill()}
+ c.lineJoin='round';c.lineCap='round';
+ const line=(w,col,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);g.paths.forEach(p=>{c.beginPath();p.P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke()});c.setLineDash([])};
+ line(70,g.m.road[0]);line(58,g.m.road[1]);line(4,'rgba(100,70,40,.45)',[2,18])}
+
+function draw(){
+ drawGround(ctx,G);
+ G.paths.forEach(p=>drawPortal(p.P[0]));
+ G.decor.forEach(d=>d[2]==='tree'?drawTree(d[0],d[1]):drawRock(d[0],d[1]));
+ const sel=S.sel;
+ if(sel){const s=stats(sel);ctx.fillStyle='rgba(255,255,255,.14)';ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sel.x,sel.y,s.range,0,7);ctx.fill();ctx.stroke()}
+ if(hover&&!sel&&!S.over){if(S.arming){ctx.strokeStyle='rgba(255,120,40,.9)';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(hover.x,hover.y,90,0,7);ctx.stroke();ctx.setLineDash([])}
+  else{const k=hover.c+','+hover.r,taken=S.tw.some(t=>t.c===hover.c&&t.r===hover.r);if(!G.blocked.has(k)&&!taken&&!TRAPS[S.build]){const g={x:(hover.c+.5)*T,y:(hover.r+.5)*T,kind:S.build,lvl:1,ang:0,recoil:0};ctx.fillStyle='rgba(255,255,255,.1)';ctx.beginPath();ctx.arc(g.x,g.y,KINDS[S.build].range,0,7);ctx.fill();drawTower(g,true)}}}
+ for(const tr of S.traps){const x=(tr.c+.5)*T,y=(tr.r+.5)*T;ctx.save();
+  if(tr.kind==='spike'){ctx.fillStyle='#6f747d';rr(x-28,y-22,56,44,8);ctx.fill();ctx.fillStyle='#d9dde3';for(let i=0;i<4;i++)for(let j=0;j<2;j++){const sx=x-21+i*14,sy=y-6+j*16;ctx.beginPath();ctx.moveTo(sx-5,sy+5);ctx.lineTo(sx,sy-8);ctx.lineTo(sx+5,sy+5);ctx.fill()}ctx.fillStyle='rgba(0,0,0,.45)';rr(x-24,y+24,48,5,2);ctx.fill();ctx.fillStyle='#f4b73b';rr(x-24,y+24,48*tr.uses/tr.max,5,2);ctx.fill()}
+  else{ctx.globalAlpha=Math.max(.25,Math.min(1,tr.life/6));ctx.fillStyle='#9bd43a';ctx.beginPath();ctx.ellipse(x,y,32,24,0,0,7);ctx.fill();ctx.fillStyle='#7fb52a';ctx.beginPath();ctx.ellipse(x+6,y+4,18,12,0,0,7);ctx.fill();ctx.fillStyle='#d6f59a';[[-12,-6,4],[10,-10,3],[4,8,2.5]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(x+a,y+b+Math.sin(S.time*3+a)*1.5,r,0,7);ctx.fill()})}
+  ctx.restore()}
+ const items=[...S.tw.map(t=>({y:t.y,f:()=>drawTower(t)})),...S.en.map(e=>({y:e.y,f:()=>drawFoe(e)}))].sort((a,b)=>a.y-b.y);items.forEach(i=>i.f());
+ for(const p of S.pr){if(p.kind==='cannon'){ctx.fillStyle='#1d1d1d';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill()}
+  else if(p.kind==='frost'){ctx.fillStyle='#bfeaff';ctx.strokeStyle='#2f9bd0';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,5,0,7);ctx.fill();ctx.stroke()}
+  else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.strokeStyle='#fff3d6';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(6,0);ctx.stroke();ctx.fillStyle='#d9d9d9';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(4,-3.5);ctx.lineTo(4,3.5);ctx.fill();ctx.restore()}}
+ drawCastle();
+ for(const d of S.drops){const bob=Math.sin(d.ph*5)*3;ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(d.x,d.y+14,11,4,0,0,7);ctx.fill();ctx.fillStyle='#f4c430';ctx.strokeStyle='#9a6b00';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(d.x,d.y+bob,13,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#fff2a8';ctx.beginPath();ctx.arc(d.x-4,d.y-4+bob,4,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(d.x,d.y+bob,19,-Math.PI/2,-Math.PI/2+Math.PI*2*d.life/d.max);ctx.stroke();ctx.restore()}
+ for(const q of S.pa){ctx.globalAlpha=Math.max(0,1-q.t/q.life);ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+ for(const f of S.fx){
+  if(f.k==='ring'){ctx.strokeStyle=`rgba(255,180,70,${1-f.t/.3})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(.4+f.t/.3*.6),0,7);ctx.stroke()}
+  else if(f.k==='bolt'){ctx.strokeStyle='#ffe45c';ctx.lineWidth=5;ctx.shadowColor='#fff6a0';ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(f.x1,f.y1);const n=5;for(let i=1;i<n;i++){const k=i/n;ctx.lineTo(f.x1+(f.x2-f.x1)*k+(Math.random()-.5)*16,f.y1+(f.y2-f.y1)*k+(Math.random()-.5)*16)}ctx.lineTo(f.x2,f.y2);ctx.stroke();ctx.shadowBlur=0}
+  else if(f.k==='line'){ctx.strokeStyle=`rgba(255,255,255,${1-f.t/.12})`;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(f.x1,f.y1);ctx.lineTo(f.x2,f.y2);ctx.stroke();ctx.shadowBlur=0}
+  else if(f.k==='flash'){ctx.fillStyle=`rgba(255,60,40,${.25*(1-f.t/.3)})`;ctx.fillRect(0,0,W,H)}
+  else if(f.k==='freeze'){ctx.fillStyle=`rgba(180,230,255,${.35*(1-f.t/.5)})`;ctx.fillRect(0,0,W,H)}
+  else if(f.k==='meteor'){if(!f.boom){const k=f.t/.45;const sx=f.x+220*(1-k),sy=f.y-420*(1-k);ctx.fillStyle='#ff7b2e';ctx.beginPath();ctx.arc(sx,sy,16,0,7);ctx.fill();ctx.strokeStyle='rgba(255,180,80,.6)';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+60,sy-110);ctx.stroke();ctx.strokeStyle='rgba(255,120,40,.7)';ctx.lineWidth=2;ctx.setLineDash([6,6]);ctx.beginPath();ctx.arc(f.x,f.y,90,0,7);ctx.stroke();ctx.setLineDash([])}}
+  else{ctx.globalAlpha=Math.max(0,1-f.t/.9);ctx.font='800 22px Nunito, sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#3a2a00';ctx.strokeText(f.s,f.x,f.y-f.t*40);ctx.fillStyle=f.c||'#f4b73b';ctx.fillText(f.s,f.x,f.y-f.t*40);ctx.globalAlpha=1}}
+}
+
+function showOv(kind,stars){
+ const o=$('ovc');
+ if(kind==='menu'){
+  o.innerHTML=`<h2>Choose your battle</h2><div class="goal"><b>Your goal: stop the slimes from reaching your castle!</b><ul><li>Slimes come out of the purple portal and march along the road to your castle.</li><li>Build towers on the grass beside the road. They shoot the slimes by themselves.</li><li><b>Upgrade your towers:</b> tap any tower you have built to upgrade it (up to level 3) or sell it. A green arrow appears on a tower when you have enough coins to upgrade it. Gold dots under a tower show its level.</li><li><b>Keep building during the fight!</b> You can add towers, upgrade them and use your powers while a wave is running. Coins from popped slimes can be spent straight away.</li><li>Every slime that gets into the castle costs you lives. Lose them all and the castle falls.</li><li>Tap the coins dropped by Iron and King slimes, and tap golden slimes 3 times, for extra money.</li><li>Survive all 20 waves to win.</li></ul></div><p>Pick a map and a difficulty. Each map keeps its own best score.</p><div class="maps">${MAPS.map((m,i)=>{const b=['easy','normal','hard'].map(d=>best[i+'_'+d]).filter(Boolean);const top=b.length?Math.max(...b.map(x=>x.stars)):0;return `<button class="mapb" data-m="${i}" aria-pressed="${choice.map===i}"><canvas width="240" height="160" data-prev="${i}"></canvas><b>${m.name}</b><small>${m.desc}</small><small>${top?'★'.repeat(top):'Not won yet'}</small></button>`}).join('')}</div>
+  <div class="diffs">${Object.entries(DIFF).map(([k,d])=>`<button class="dif" data-d="${k}" aria-pressed="${choice.diff===k}">${d.n}</button>`).join('')}</div><button class="btn go" id="play" style="min-width:200px;font-size:20px">Play</button>`;
+  o.querySelectorAll('canvas[data-prev]').forEach(c=>{const g=buildMap(+c.dataset.prev),x=c.getContext('2d');x.scale(240/W,160/H);drawGround(x,g)});
+ }else if(kind==='win'){
+  o.innerHTML=`<h2>Victory!</h2><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p>You survived all 20 waves on ${MAPS[choice.map].name} (${DIFF[choice.diff].n}) with ${S.lives} lives left.${stars<3?' Lose fewer lives to earn 3 stars.':''}</p><button class="btn go" id="again">Play again</button> <button class="btn" id="tomenu">Choose map</button>`;
+ }else{
+  o.innerHTML=`<h2>The castle fell!</h2><p>You reached wave ${S.wave} of 20 on ${MAPS[choice.map].name} (${DIFF[choice.diff].n}).</p><button class="btn go" id="again">Try again</button> <button class="btn" id="tomenu">Choose map</button>`;
+ }
+ $('ov').hidden=false;
+}
+$('ovc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){choice.map=+b.dataset.m;$('ovc').querySelectorAll('.mapb').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.d){choice.diff=b.dataset.d;$('ovc').querySelectorAll('.dif').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.id==='play'||b.id==='again'){reset();$('ov').hidden=true;return}
+ if(b.id==='tomenu')showOv('menu')});
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.over&&$('ov').hidden)for(let i=0;i<S.speed;i++)update(dt);draw();requestAnimationFrame(frame)}
+
+function toXY(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{if(S.over)return;const p=toXY(e),c=Math.floor(p.x/T),r=Math.floor(p.y/T);if(c<0||c>=COLS||r<0||r>=ROWS)return;
+ const gs=S.en.find(e=>!e.dead&&e.t==='golden'&&Math.hypot(e.x-p.x,e.y-p.y)<44);if(gs){hurt(gs,1,'tap');burst(gs.x,gs.y,'#ffd23f',6);if(!gs.dead)S.fx.push({k:'txt',x:gs.x,y:gs.y-22,s:gs.hp+' more!',t:0,c:'#fff'});ui();return}
+ const dr=S.drops.filter(d=>Math.hypot(d.x-p.x,d.y-p.y)<42);if(dr.length){let v=0;dr.forEach(d=>{v+=d.v;burst(d.x,d.y,'#ffe27a',8)});S.drops=S.drops.filter(d=>!dr.includes(d));S.coins+=v;S.fx.push({k:'txt',x:p.x,y:p.y-24,s:'+'+v,t:0});ui();return}
+ if(S.arming==='meteor'){S.fx.push({k:'meteor',x:p.x,y:p.y,t:0});S.cd.meteor=35;S.arming=null;ui();say('Meteor incoming!');return}
+ const t=S.tw.find(t=>t.c===c&&t.r===r);if(t){S.sel=t;ui();return}
+ if(S.sel){S.sel=null;ui();return}
+ if(TRAPS[S.build]){const K=TRAPS[S.build];if(!G.road.has(c+','+r)){say(`${K.name}s go on the road, not the grass.`);return}if(S.traps.some(tr=>tr.c===c&&tr.r===r)){say('There is already a trap here.');return}if(S.coins<K.cost){say(`Not enough coins. A ${K.name} costs ${K.cost}.`);return}
+  S.coins-=K.cost;S.traps.push(S.build==='spike'?{kind:'spike',c,r,uses:30,max:30}:{kind:'glue',c,r,life:25});burst((c+.5)*T,(r+.5)*T,S.build==='glue'?'#9bd43a':'#d9dde3',12);ui();say(S.build==='spike'?'Spike trap set. It breaks after 30 hits.':'Glue puddle laid. Slimes crawl through it at a third of their speed for 25 seconds.');return}
+ if(G.road.has(c+','+r)){say('Towers go on the grass. Only traps go on the road.');return}
+ if(G.blocked.has(c+','+r)){say("You can't build on trees and rocks.");return}
+ const k=KINDS[S.build],cost=costOf(S.build);if(S.coins<cost){say(`Not enough coins. The next ${k.name} costs ${cost}.`);return}
+ S.coins-=cost;const nt={c,r,x:(c+.5)*T,y:(r+.5)*T,kind:S.build,lvl:1,cd:0,ang:0,spent:cost,recoil:0};S.tw.push(nt);burst(nt.x,nt.y+20,'#d8c9a0',12);ui();say(S.tw.length===1?`${k.name} built! Tap it any time to upgrade it (up to level 3) or sell it.`:`${k.name} built. The next one will cost ${costOf(S.build)}.`)});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const p=toXY(e);hover={c:Math.floor(p.x/T),r:Math.floor(p.y/T),x:p.x,y:p.y}});
+cv.addEventListener('pointerleave',()=>{hover=null});
+$('towers').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b||b.disabled)return;S.build=b.dataset.k;S.sel=null;S.arming=null;ui();say(TRAPS[S.build]?`${TRAPS[S.build].name} chosen. Tap the road to place it.`:`${KINDS[S.build].name} chosen. Tap the grass to build.`)});
+$('start').addEventListener('click',startWave);
+$('speed').addEventListener('click',()=>{S.speed=S.speed===1?2:S.speed===2?3:1;ui()});
+$('pMeteor').addEventListener('click',()=>{if(S.cd.meteor>0)return;S.arming=S.arming==='meteor'?null:'meteor';S.sel=null;ui();if(S.arming)say('Tap anywhere on the map to drop the meteor.')});
+$('pFreeze').addEventListener('click',()=>{if(S.cd.freeze>0||!S.en.length)return;S.en.forEach(e=>e.frz=4);S.cd.freeze=50;S.fx.push({k:'freeze',t:0});ui();say('Freeze! Every slime on the map is stuck in ice for 4 seconds. Your towers keep shooting.')});
+$('menu').addEventListener('click',()=>{S.over=true;showOv('menu')});
+$('up').addEventListener('click',()=>{const t=S.sel;if(!t||t.lvl>=3)return;const c=upCost(t);if(S.coins<c)return;S.coins-=c;t.spent+=c;t.lvl++;burst(t.x,t.y,'#f4b73b',14);ui();say(t.lvl===3?`${KINDS[t.kind].name} reached level 3! Power: ${KINDS[t.kind].perk}.`:`${KINDS[t.kind].name} upgraded to level ${t.lvl}.`)});
+$('sell').addEventListener('click',()=>{const t=S.sel;if(!t)return;const v=Math.round(t.spent*.6);S.coins+=v;S.tw=S.tw.filter(x=>x!==t);S.sel=null;burst(t.x,t.y,'#d8c9a0',12);ui();say(`Sold for ${v} coins.`)});
+$('close').addEventListener('click',()=>{S.sel=null;ui()});
+reset();S.over=true;showOv('menu');requestAnimationFrame(frame);
+}
+</script>
+<a href="../index.html" id="homeBtn" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,20,30,.82);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">&#8962; Home</a>
+</body>
+</html>

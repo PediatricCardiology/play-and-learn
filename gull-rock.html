@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Keeper of Gull Rock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Cutive+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slow coastal dread, quiet and cold
+   IDEA: a keeper's weathered logbook from a haunted lighthouse
+   PICTURE: lighthouse on black rock, sweeping beam, pale figures in the surf
+   COLOUR/TYPE: storm slate, sea-glass green, bone paper, cold beam white; IM Fell English + Crimson Pro + Cutive Mono
+   LAYOUT: illustrated title band, story page, status and logbook to the side */
+:root{color-scheme:light dark;--bg:light-dark(#dfe3df,#0e1312);--ink:light-dark(#1d2321,#e3e7e2);--paper:light-dark(#f4f2ec,#171d1c);--line:light-dark(#c9cfc9,#2f3836);--acc:light-dark(#3f6f69,#8cc7bd);--onacc:#fff;--soft:light-dark(#e9ece7,#1f2826);--mute:light-dark(#5d6864,#97a39e);--bad:light-dark(#8e2f2b,#e58a80);--herobg:#0b1012;--heroink:#eef1ec;--fh:"IM Fell English",Georgia,serif;--fb:"Crimson Pro",Georgia,serif;--fn:"Cutive Mono",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--fb);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;background:var(--herobg);color:var(--heroink);overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(210px,32vw,330px)}
+.hero .t{position:absolute;left:max(5vw,16px);bottom:clamp(16px,3vw,34px);right:16px}
+.hero h1{font:400 clamp(30px,5.4vw,52px)/1.05 var(--fh);margin:0;text-wrap:balance;max-width:16ch;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.hero p{margin:6px 0 0;font-style:italic;max-width:48ch;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:.92}
+.beam{transform-origin:830px 112px;animation:sweep 6s ease-in-out infinite alternate}@keyframes sweep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media(max-width:600px){.hero svg{height:170px}.hero .t{position:static;padding:14px 16px 20px}}
+</style>
+<header class="hero"><svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="1200" height="330" fill="#0b1012"/>
+<g fill="#1a2426"><ellipse cx="300" cy="70" rx="260" ry="34" opacity=".7"/><ellipse cx="980" cy="40" rx="300" ry="30" opacity=".6"/></g>
+<polygon class="beam" points="830,112 1260,40 1260,190" fill="#f1f3de" opacity=".16"/>
+<polygon class="beam" points="830,112 1260,40 1260,190" fill="#f1f3de" opacity=".08" transform="scale(1,1)"/>
+<path d="M0 250 Q150 238 300 248 T600 244 T900 250 T1200 244 V330 H0Z" fill="#132022"/>
+<path d="M690 252 L740 196 L800 190 L860 200 L930 192 L990 252Z" fill="#0f1617"/>
+<rect x="808" y="96" width="44" height="104" fill="#e6e4da"/><rect x="808" y="128" width="44" height="12" fill="#8e2f2b"/><rect x="808" y="164" width="44" height="12" fill="#8e2f2b"/>
+<rect x="812" y="86" width="36" height="14" fill="#2b3132"/><rect x="814" y="100" width="32" height="20" fill="#f6f1c8"/><path d="M806 98 h48 l-24 -20z" fill="#2b3132"/>
+<rect x="756" y="176" width="40" height="24" fill="#c9c6bb"/><path d="M752 178 h48 l-24 -16z" fill="#4a3f38"/><rect x="770" y="186" width="8" height="10" fill="#f6e6a6"/>
+<g fill="#cfd8d4" opacity=".55"><ellipse cx="640" cy="262" rx="7" ry="16"/><ellipse cx="610" cy="266" rx="6" ry="14"/><ellipse cx="1010" cy="264" rx="7" ry="15"/></g>
+<path d="M0 274 Q120 262 240 272 T480 268 T720 274 T960 268 T1200 272 V330 H0Z" fill="#0c1416"/>
+</svg><div class="t"><h1>The Keeper of Gull Rock</h1><p>A horror story. Keep the lighthouse burning until dawn, and whatever you hear, never open the sea door.</p></div></header>
+
+<style>
+.main{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3.4vw,40px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+.where{font:14px var(--fn);color:var(--acc);margin:0 0 6px}
+.page h2{font:400 clamp(26px,4vw,34px)/1.1 var(--fh);margin:0 0 16px;text-wrap:balance}
+.txt p{margin:0 0 14px;max-width:64ch}
+.txt q{font-style:italic}
+.fade{animation:fade .45s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.notes span{font:13px var(--fn);padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.choices{display:grid;gap:10px;margin-top:22px}
+.ch{text-align:left;min-height:48px;padding:11px 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.ch:hover{border-color:var(--acc);background:var(--soft)}
+.ch:disabled{opacity:.5;cursor:default}.ch:disabled:hover{background:transparent;border-color:var(--line)}
+.ch.main{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.ch:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.code{margin:20px 0 0;padding:16px;border:1.5px dashed var(--acc);border-radius:8px;background:var(--soft)}
+.code label{display:block;font:15px var(--fn);margin-bottom:8px}
+.code div{display:flex;gap:8px;flex-wrap:wrap}
+.code input{flex:1 1 160px;min-height:48px;font:20px var(--fn);letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}
+.err{color:var(--bad);margin:8px 0 0;font-size:15px;min-height:1.3em}
+.end{margin:8px 0 14px;padding:16px;border:2px solid var(--acc);border-radius:8px;text-align:center;display:grid;gap:4px}
+.end small{font:13px var(--fn);color:var(--mute)}
+.end strong{font:400 26px/1.15 var(--fh);color:var(--acc)}
+.end span{color:var(--mute);font-size:15px}
+.endnote{font-size:15px;color:var(--mute);font-style:italic}
+.page{position:relative}
+.page.scare{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+.page.scare::after{content:'';position:absolute;inset:0;border-radius:8px;background:var(--bad);opacity:0;pointer-events:none;animation:flash .7s ease-out}
+@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(4px,1px)}30%,50%,70%{transform:translate(-7px,-1px)}40%,60%{transform:translate(7px,1px)}}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+</style>
+
+<style>
+.side{display:grid;gap:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.box h3{font:400 19px/1.2 var(--fh);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.box h3 small{font:13px var(--fn);color:var(--mute);white-space:nowrap}
+.box ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font:14px/1.45 var(--fn)}
+.box li{padding-left:16px;position:relative}
+.box li::before{content:"•";position:absolute;left:2px;color:var(--acc)}
+.box li.empty{color:var(--mute);padding:0}.box li.empty::before{content:none}
+.box li.no{color:var(--mute)}
+.stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.m{height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.m i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.stat.low .m i{background:var(--bad)}.stat.low b{color:var(--bad)}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-size:15px;cursor:pointer}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+</style>
+<main class="main">
+<section class="page" aria-live="polite"><p class="where" id="where"></p><h2 id="title"></h2><div id="body"></div></section>
+<aside class="side">
+ <div class="box"><h3>Status</h3><div id="stats"></div></div>
+ <div class="box"><h3>Carrying</h3><ul id="inv"></ul></div>
+ <div class="box"><h3>Elias's logbook</h3><ul id="facts"></ul></div>
+ <div class="box"><h3>Endings found <small id="endc"></small></h3><ul id="ends"></ul></div>
+ <button class="btn" id="restart">Start again</button>
+</aside>
+</main>
+<script>
+window.STORY={
+id:'gullrock2',factLabel:"Elias's logbook",start:'start',sound:true,
+stats:[{k:'oil',name:'Lamp oil',start:2,max:6,zero:'dark'},{k:'nerve',name:'Nerve',start:6,max:6,zero:'mad'}],
+items:{matches:'Box of matches',lantern:'Hand lantern',key:'Small brass key',crowbar:'Iron crowbar',oilcan:'Can of lamp oil',crank:'Clockwork crank',ring:'A gold wedding ring',photo:'Photograph of Mary'},
+facts:{
+ l5:'Abbot the fisherman: "Light it before dark. Whatever you hear, never open the sea door."',
+ l1:'3 Oct: "The light failed for one hour. Something came up the rocks while it was dark."',
+ l2:'9 Oct: "It knocks on the sea door. Always three knocks. Tonight it used Mary\'s voice."',
+ l3:'14 Oct: "As long as the light turns, it cannot climb the tower. Spare oil store key: under the seventh step."',
+ l4:'15 Oct: "It asked my name. God help me, I told it."',
+ mary:'A photograph by the bed: "Mary, 1891". Elias\'s wife. The fisherman said she drowned off this rock.',
+ l6:'A NEW entry, ink still wet, dated tonight: "They come up inside the walls. Listen to the pipes."',
+ l7:'Elias, at the foot of the tower: "It wears the faces of the ones it takes. It needs a name to wear you. Do not look at it in the dark."'},
+endings:{
+ taken:{t:'The open door',d:'You opened the sea door.'},
+ named:{t:'Your name',d:'You gave it your name.'},
+ dark:{t:'Darkness',d:'The light went out.'},
+ mad:{t:'The faces',d:'Your nerve broke.'},
+ keeper:{t:'Dawn',d:'You survived. Mostly.'},
+ released:{t:'Rest',d:'You set Elias and Mary free. The best ending.'}},
+scenes:{
+/* ---------------- DUSK ---------------- */
+start:{w:'Gull Rock · November 1899 · dusk',t:'The relief keeper',fx:{add:['matches','lantern'],fact:['l5']},p:[
+ "The fishing boat bumps against the iron landing. Gull Rock rises out of the grey sea: bare stone, a small cottage, and a white lighthouse that has stayed dark for three nights.",
+ "The keeper, Elias Marsh, has stopped lighting the lamp. Ships are in danger. The Lighthouse Board has sent you to find out why, and to keep the light burning.",
+ "Old Abbot, the fisherman, will not step onto the rock. He presses a box of matches and a small hand lantern into your hands. <q>Light it before dark,</q> he says. <q>And whatever you hear tonight, never open the sea door.</q>",
+ "Then he rows away fast, without looking back. The sun is almost gone. You do not have much time."],
+ c:[{l:"Go into the keeper's cottage first",to:'cottage'},{l:'Go straight to the lighthouse tower',to:'base'}]},
+cottage:{w:"The keeper's cottage",t:'A table set for two',p:a=>[
+ "The cottage is cold and smells of the sea. On the table, two plates of food have been left so long that they are grey with mould. Two plates, though Elias lived alone.",
+ "A line of wet footprints crosses the floor, from the back door to the bedroom. The prints are bare. They are still wet.",
+ ...(a.flag('drank')?[]:["On the shelf stands half a bottle of whisky."]),
+ "Through the window, the sky is turning dark blue."],
+ c:[{l:'Read the logbook lying open on the table',to:'log',if:a=>!a.flag('readlog')},
+    {l:'Follow the wet footprints into the bedroom',to:'bedroom',if:a=>!a.flag('bed')},
+    {l:'Search the kitchen drawers',to:'kitchen',if:a=>!a.flag('kitchen')},
+    {l:"Take a long drink of Elias's whisky",to:'drink',if:a=>!a.flag('drank')},
+    {l:'Go to the lighthouse tower',to:'base'}]},
+log:{w:"The keeper's cottage",t:"Elias's logbook",fx:{set:['readlog'],fact:['l1','l2','l3','l4']},p:[
+ "The early pages are dull: wind, weather, gallons of oil. Then, in October, the handwriting changes. It becomes large and shaky.",
+ "<q>3 October. The light failed for one hour last night. Something came up the rocks while it was dark.</q>",
+ "<q>9 October. It knocks on the sea door. Always three knocks. Tonight it used Mary's voice.</q>",
+ "<q>14 October. As long as the light turns, it cannot climb the tower. I have hidden the spare key to the oil store under the seventh step.</q>",
+ "<q>15 October. It asked my name. God help me, I told it.</q>",
+ "That is the last entry. You tuck the logbook into your coat."],
+ c:[{l:'Put the logbook away',to:'cottage'}]},
+bedroom:{w:"The keeper's cottage",t:'The bedroom',fx:{set:['bed'],st:{nerve:-1},add:['crowbar','ring','photo'],fact:['mary']},sfx:'drip',p:[
+ "The footprints stop at the bed. The blankets are soaked with seawater and smell of weed and salt. The shape of a body is pressed into the wet mattress. Something lay here, very recently.",
+ "A keeper's coat hangs on the door, dripping. In its pocket you find a plain gold wedding ring, cold as ice.",
+ "Beside the bed is a framed photograph of a smiling woman. On the back: <q>Mary, 1891</q>. You take it too. You don't know why.",
+ "In the corner leans a heavy iron crowbar. You take that as well. That, you understand very clearly."],
+ c:[{l:'Get out of this room',to:'cottage'}]},
+kitchen:{w:"The keeper's cottage",t:'The kitchen',fx:{set:['kitchen'],add:['crank']},p:["Knives, string, candle ends. In the last drawer, wrapped in a rag, is an iron handle stamped <q>LENS CLOCKWORK</q>. You put it in your pocket."],c:[{l:'Back',to:'cottage'}]},
+drink:{w:"The keeper's cottage",t:'Courage from a bottle',fx:{set:['drank'],st:{nerve:1}},p:["The whisky burns all the way down. Your hands stop shaking, a little."],c:[{l:'Back',to:'cottage'}]},
+base:{w:'The lighthouse · ground floor',t:'The foot of the tower',p:[
+ "Inside the tower, iron stairs spiral up into the dark. Beside them is the oil store, a small room with a heavy oak door. It is locked.",
+ "At the very bottom, where the rock meets the sea, is the sea door: a low iron door that opens onto the boat landing. Seaweed hangs from its bolts. On the inside.",
+ "Through the slit window, the last of the daylight is fading."],
+ c:[{l:'Feel under the seventh step',to:'step',if:a=>a.flag('readlog')&&!a.has('key')&&!a.flag('store')},
+    {l:'Unlock the oil store with the brass key',to:'store',if:a=>a.has('key')&&!a.flag('store')},
+    {l:'Force the oil store door with the crowbar',to:'storeforce',if:a=>a.has('crowbar')&&!a.has('key')&&!a.flag('store')},
+    {l:'Try the oil store door',to:'storelocked',if:a=>!a.has('key')&&!a.has('crowbar')&&!a.flag('store')},
+    {l:'Climb the stairs to the lamp room',to:'lamp'},
+    {l:'Go back to the cottage',to:'cottage'}]},
+step:{w:'The lighthouse · stairs',t:'The seventh step',fx:{add:['key']},p:["You count the steps and run your fingers under the seventh one. A small brass key is wedged into a crack, exactly where Elias said."],c:[{l:'Back down',to:'base'}]},
+storelocked:{w:'The lighthouse · ground floor',t:'Locked',p:["The oil store door will not move. It is thick oak with an iron lock. You need a key, or something strong enough to force it."],c:[{l:'Back',to:'base'}]},
+store:{w:'The oil store',t:'The oil store',fx:{set:['store'],add:['oilcan'],st:{oil:4}},p:["The key turns smoothly. Inside, the air smells of paraffin. Most of the barrels are empty, but one full can of lamp oil remains. It is heavy and good."],c:[{l:'Carry it up to the lamp room',to:'lamp'}]},
+storeforce:{w:'The oil store',t:'Splinters',fx:{set:['store','noise'],add:['oilcan'],st:{oil:3,nerve:-1}},sfx:'sting',p:[
+ "You jam the crowbar into the door frame and heave. The wood screams and splits. The crash echoes down the tower like a gunshot.",
+ "Below, beyond the sea door, something goes very quiet. As if it is listening.",
+ "Inside, one can of oil remains. A cracked barrel has leaked over the floor."],c:[{l:'Carry the oil up to the lamp room',to:'lamp'}]},
+lamp:{w:'The lamp room',t:'The great lamp',p:[
+ "At the top of the tower is the lamp room, all glass and brass. In the centre sits the great lamp inside its tall glass lens. Clockwork turns the lens slowly, so the beam sweeps across the sea.",
+ "The wick is dry. Outside, the sun has gone. Night is here."],
+ c:[{l:'Fill the lamp with oil and light it',to:'light',if:a=>a.has('oilcan'),hint:'Light the lamp (its tank is empty: you need oil from the store)'},{l:'Go back down',to:'base'}]},
+
+/* ---------------- 9 P.M. ---------------- */
+light:{w:'The lamp room · 9 p.m.',t:'Three knocks',fx:{rm:['oilcan']},sfx:'knock',p:[
+ "You pour in the oil, strike a match, and the wick catches. The great lens begins to turn. A white beam swings out over the rocks and the black water.",
+ "Far below, something knocks on the sea door. Once. Twice. Three times.",
+ "Then a woman's voice drifts up the stairs, soft and cold: <q>Elias? Elias, let me in. It's so cold out here.</q>"],
+ c:[{l:'Go down and answer the voice',to:'door1'},{l:'Stay by the lamp and trim the wick',to:'fog',fx:{st:{oil:-1}}},{l:'Take your lantern onto the gallery and look down at the rocks',to:'rocks'}]},
+door1:{w:'The sea door',t:'Something is sniffing',fx:{st:{nerve:-1}},sfx:'whisper',p:[
+ "You stand at the bottom of the stairs. Water is seeping under the sea door and spreading across the stone floor, towards your boots.",
+ "<q>Elias?</q> says the voice, right against the iron. A pause. Then something presses against the gap under the door and breathes in, long and slow, like a dog tasting a scent.",
+ "<q>You are not Elias,</q> it says. And this time the voice is not a woman's. It is not anyone's.",
+ "The bolts begin to rattle."],
+ c:[{l:'Open the door',to:'taken'},{l:'Shout through the door: "Elias is gone!"',to:'fog',fx:{st:{nerve:-1},set:['shouted']}},{l:'Back away slowly and climb up to the light',to:'fog'}]},
+rocks:{w:'The gallery',t:'Closer',fx:{st:{oil:-1,nerve:-1}},p:[
+ "Wind tears at your coat. Each time the beam sweeps across the rocks, you see them: pale figures standing in the surf, just at the edge of the light. When the beam touches them, they sink. When it passes, they rise again.",
+ "One wears a keeper's coat. He lifts one hand towards you, slowly, as if asking for something.",
+ "On the next sweep of the beam, he is closer.",
+ "On the next, closer still. Halfway up the rocks.",
+ "On the next, the rock is empty."],
+ c:[{l:'Get back inside. Now.',to:'fog'}]},
+
+/* ---------------- 10 P.M. ---------------- */
+fog:{w:'The lamp room · 10 p.m.',t:'Handprints',sfx:'drip',p:a=>[
+ "Fog rolls in from the sea, thick and white. The beam turns into a glowing wall. You cannot see the water any more.",
+ "Then, on the outside of the glass, a wet handprint appears.",
+ "Then another, a little further round. And another. Slowly circling the lamp room. Forty metres above the sea, where nothing can stand.",
+ "A finger begins to write in the mist on the glass, backwards, so that you can read it from inside:",
+ a.flag('shouted')?"<b>NEW KEEPER</b>":"<b>WHO ARE YOU</b>"],
+ c:[{l:'Wipe the glass clear with your sleeve',to:'fogface'},{l:'Open the logbook. Maybe Elias wrote about this.',to:'logwet',if:a=>a.flag('readlog')},{l:'Turn your back on it and keep working',to:'night2',fx:{st:{nerve:-1}}}]},
+fogface:{w:'The lamp room · 10 p.m.',t:'The face',fx:{st:{nerve:-1}},scare:true,sfx:'sting',p:[
+ "You wipe the glass.",
+ "A face is pressed against the other side.",
+ "It is grey and swollen, like something that has been in the sea for a long time. Its eyes are open. Its mouth moves slowly, and you read the words on its lips: <q>let me in.</q>",
+ "Then it slides away down the glass. Not falling. <i>Climbing.</i> Head first."],
+ c:[{l:'Stumble back to the lamp',to:'night2'}]},
+logwet:{w:'The lamp room · 10 p.m.',t:'Wet ink',fx:{fact:['l6']},sfx:'whisper',p:[
+ "You open the logbook to the last page. Below the entry for 15 October there is a new one.",
+ "The ink is still wet. The handwriting is Elias's. It is dated tonight.",
+ "<q>They come up inside the walls. Listen to the pipes.</q>",
+ "Beside you, in the iron rain pipe that runs down through the tower wall, something shifts. You hear it breathe. Then, very softly, it begins to climb."],
+ c:[{l:'Get away from the wall',to:'night2'}]},
+
+/* ---------------- MIDNIGHT ---------------- */
+night2:{w:'The lamp room · midnight',t:'The clockwork',fx:{st:{oil:-1}},p:[
+ "At midnight the lens begins to slow. The clockwork that turns it is running down. If the beam stops turning, the rocks behind the tower will fall into darkness.",
+ "Outside, on the stone of the tower, there is a sound like wet fingernails. Scrape. Pause. Scrape. Something is testing the wall for handholds.",
+ "You must wind the clockwork, now."],
+ c:[{l:'Wind it with the proper crank',to:'horn',if:a=>a.has('crank'),hint:'Wind it with the proper crank (you do not have one)'},
+    {l:'Jam the crowbar into the gears and force them round',to:'horn',if:a=>a.has('crowbar')&&!a.has('crank'),fx:{st:{nerve:-1}}},
+    {l:'Push the heavy lens round by hand',to:'horn',if:a=>!a.has('crank'),fx:{st:{nerve:-2,oil:-1}}}]},
+
+/* ---------------- 1 A.M. ---------------- */
+horn:{w:'The lamp room · 1 a.m.',t:'The foghorn',sfx:'horn',p:[
+ "The lens turns again. You lean against the brass, shaking.",
+ "Then, from the engine room at the foot of the tower, the foghorn begins to blow.",
+ "Nobody is down there to work it. It blows anyway: one long, deep, hungry note, rolling out over the sea.",
+ "It sounds like a dinner bell. And out in the fog, things are answering."],
+ c:[{l:'Go down with your lantern and stop it',to:'engine'},{l:'Stay where you are and cover your ears',to:'night3',fx:{st:{nerve:-2},set:['horncalled']}}]},
+engine:{w:'The foot of the tower · 1 a.m.',t:'Elias',fx:{set:['metElias'],fact:['l7']},scare:true,sfx:'drip',p:[
+ "You go down the spiral stairs with your lantern. Every step is wet.",
+ "At the bottom, the sea door is open. Just a hand's width. Fog curls in through the gap.",
+ "You pull the foghorn lever. Silence. Then, from the darkest corner of the engine room, a tired voice says: <q>Don't look at it in the dark.</q>",
+ "A man sits against the wall in a keeper's coat. Grey skin. Seaweed in his hair. Water running from his sleeves. Elias Marsh. He has been dead for weeks.",
+ "<q>It wears the faces of the ones it takes,</q> he whispers. <q>Mary's. Mine. It needs a name to wear you. The light shows what it really is, so it hates the light.</q> His dead eyes find yours. <q>Did you find my ring? She is waiting for it.</q>",
+ "Your lantern flickers. When it steadies, the corner is empty. A trail of wet footprints leads <i>up</i> the stairs. Ahead of you."],
+ c:[{l:'Climb back up the stairs',to:'stairs'}]},
+stairs:{w:'The stairwell · 1 a.m.',t:'Do not look',scare:true,sfx:'whisper',p:[
+ "Halfway up, your lantern goes out.",
+ "In the total dark you hear them. Breathing. Dripping. All around you. Above you and below you, on every step.",
+ "You strike a match. In its tiny light you see them: the drowned, standing shoulder to shoulder on the stairs, packed from wall to wall.",
+ "But they are not looking at you. Every one of them is facing the wall.",
+ "<i>Don't look at it in the dark.</i>"],
+ c:[{l:'Keep your eyes on your feet and walk up through them',to:'night3',fx:{st:{nerve:-1}}},{l:'Look at their faces',to:'stairs2'},{l:'Run back down and out of the sea door',to:'taken'}]},
+stairs2:{w:'The stairwell',t:'They turn',scare:true,sfx:'sting',fx:{st:{nerve:-3}},p:[
+ "You lift the match to the nearest face.",
+ "Every head on the staircase turns towards you at once, with the sound of wet cloth.",
+ "They all have the same face.",
+ "Yours."],
+ c:[{l:'RUN',to:'night3'}]},
+
+/* ---------------- 2 A.M. ---------------- */
+night3:{w:'The lamp room · 2 a.m.',t:a=>a.flag('noise')?'Inside':'Your voice',fx:{st:{oil:-1}},sfx:'knock',p:a=>a.flag('noise')?[
+ "You slam the lamp-room hatch shut behind you. At two o'clock you hear it on the iron stairs below: wet footsteps, slow, climbing.",
+ "The crash of the oil store door showed it where the tower was weak. Now it is inside.",
+ "Something knocks on the underside of the hatch. Three times."]:[
+ "You slam the lamp-room hatch shut behind you. At two o'clock the knocking stops. The silence is worse.",
+ "Then a voice speaks through the floor. It is a man's voice, calm and friendly.",
+ "It is <i>your</i> voice.",
+ "<q>Keeper,</q> it says, in your own voice. <q>What is your name?</q>"],
+ c:[{l:'Swing the beam down through the floor grating, onto the stairs',to:'night4',if:a=>a.flag('noise'),fx:{st:{oil:-1}}},
+    {l:'Stand on the hatch and hold it shut',to:'night4',if:a=>a.flag('noise'),fx:{st:{nerve:-2}}},
+    {l:'Tell it your name',to:'named',if:a=>!a.flag('noise')},
+    {l:'Say nothing at all',to:'night4',if:a=>!a.flag('noise')},
+    {l:'Lie: "My name is Elias."',to:'liar',if:a=>!a.flag('noise')}]},
+liar:{w:'The lamp room · 2 a.m.',t:'Elias laughs',p:a=>a.flag('metElias')?["For a moment there is silence. Then, far below, you hear a second voice laugh softly. Elias's voice. <q>Good lad.</q>","The thing under the floor snarls. It already wears Elias. It cannot wear him twice. It is confused, and you feel it pull back."]:["<q>No,</q> says your own voice under the floor, almost kindly. <q>Elias is with us. Try again.</q>","You do not try again."],
+ c:[{l:'Hold your breath and wait',to:'night4',fx:{st:{nerve:1}},if:a=>a.flag('metElias')},{l:'Hold your breath and wait',to:'night4',fx:{st:{nerve:-1}},if:a=>!a.flag('metElias')}]},
+
+/* ---------------- 4 A.M. ---------------- */
+night4:{w:'The lamp room · 4 a.m.',t:'The gallery',sfx:'drip',p:a=>[
+ "The flame is getting smaller. The oil is nearly gone.",
+ ...(a.flag('horncalled')?["The foghorn called too many of them. You can hear them all around the tower now, a whole sea of dripping."]:[]),
+ "Then the gallery door rattles. Grey fingers curl over the iron railing outside. Then hands. Then arms. They are climbing over the rail onto the gallery, one after another, into the fog-light.",
+ "The beam is pointed out to sea. It is not pointing at them."],
+ c:[{l:'Empty your hand lantern into the great lamp',to:'night4',if:a=>a.has('lantern'),fx:{st:{oil:1},rm:['lantern']}},
+    {l:'Unlock the lens and swing the beam straight onto the gallery',to:'reveal',fx:{st:{oil:-1}}},
+    {l:'Throw your weight against the gallery door and hold it shut',to:'hold'}]},
+reveal:{w:'The lamp room · 4 a.m.',t:'What they really are',fx:{st:{nerve:1}},scare:true,sfx:'sting',p:[
+ "You heave the great lens round. The beam swings across the gallery like a white sword.",
+ "In the light, you see what they really are.",
+ "Not people. Long, pale, boneless things, far too thin, wearing human faces the way you would wear a coat. In the light the faces slip, and sag, and slide off.",
+ "They scream without mouths and pour back over the railing like spilled water. The gallery is empty. Only the faces remain on the iron floor, like wet masks."],
+ c:[{l:'Hold the beam on the gallery until dawn',to:'dawn'}]},
+hold:{w:'The lamp room · 4 a.m.',t:'The door',fx:{st:{nerve:-2}},scare:true,sfx:'knock',p:[
+ "You throw yourself against the gallery door. Something hits it from the other side. The glass beside your face cracks.",
+ "Fingers slide into the gap at the hinge, feeling for you. You smash them with the crowbar, the lamp, anything. They do not bleed. They only pull back, and try again, and again.",
+ "You hold. Somehow, you hold."],
+ c:[{l:'Hold on until dawn',to:'dawn'}]},
+
+/* ---------------- DAWN ---------------- */
+dawn:{w:'The lamp room · 5 a.m.',t:'Before dawn',fx:{st:{oil:-1}},p:a=>[
+ "The sky in the east turns from black to deep grey. Your eyes burn. The flame is a tiny blue bead.",
+ "From the rocks below, a man's voice calls up to you. Tired. Kind. <q>She is here with me now. Come down, and you can see her too.</q>",
+ "On the rocks stand two figures: a keeper in a dripping coat, and beside him a woman in a pale dress."],
+ c:[{l:'Throw the gold wedding ring down to Elias',to:'released',if:a=>a.has('ring')&&(a.flag('readlog')||a.flag('metElias'))},
+    {l:'Hold up Mary\'s photograph to the window, and compare her face',to:'compare',if:a=>a.has('photo')&&!a.flag('compared')},
+    {l:'Stay with the light until the sun comes up',to:'keeper'},
+    {l:'Go down to them',to:'taken'}]},
+compare:{w:'The lamp room · 5 a.m.',t:'Not Mary',fx:{set:['compared'],st:{nerve:-1}},scare:true,sfx:'whisper',p:[
+ "You hold the photograph against the glass and look from it to the woman on the rocks.",
+ "The same dress. The same hair. But in the photograph, Mary is smiling.",
+ "The woman on the rocks is smiling too. Far too wide. Wider than a face should go.",
+ "Elias does not know. He has his back to her. He is looking only at you."],
+ c:[{l:'Throw the ring to Elias anyway, and pray',to:'released',if:a=>a.has('ring')&&(a.flag('readlog')||a.flag('metElias'))},{l:'Stay with the light until the sun comes up',to:'keeper'}]},
+
+/* ---------------- ENDINGS ---------------- */
+taken:{w:'The sea door',t:'The open door',end:'taken',scare:true,sfx:'sting',p:["You draw back the bolts. The door swings open, and the sea comes in with it: cold, endless, full of hands.","They are gentle, at first.","In the morning, Abbot rows past and sees the light is dark again. On the landing a new figure stands among the others, waving to him with your hand. Abbot does not land. He never comes back to Gull Rock."]},
+named:{w:'The lamp room',t:'Your name',end:'named',scare:true,sfx:'whisper',p:["You say your name out loud.","Below the floor, your own voice repeats it. Softly. Then another voice. Then a hundred, all whispering your name, again and again, delighted, as if tasting it.","By morning the lamp is burning. A keeper stands beside it, neat and calm. He has your face. He has your name.","He waves to Abbot's boat with a smile that is just a little too wide."]},
+dark:{w:'Gull Rock',t:'Darkness',end:'dark',scare:true,sfx:'sting',p:["The flame shrinks to a blue bead, and goes out.","In the sudden dark you hear them on the rocks. Then on the stairs. Then on the other side of the glass. Then very close, breathing on the back of your neck.","All that winter, passing ships report a strange sight: a lighthouse that stays dark, and on its gallery, two keepers, watching the sea."]},
+mad:{w:'Gull Rock',t:'The faces',end:'mad',scare:true,p:["You cannot bear it any longer. You press your hands over your ears and laugh, and laugh, and cannot stop.","Abbot finds you at dawn on the landing, smiling at the water, talking to faces only you can see, and answering to a name that is not yours."]},
+keeper:{w:'Gull Rock · dawn',t:'Dawn',end:'keeper',p:[
+ "The sun lifts out of the sea. The figures on the rocks fade like breath on glass. The knocking does not come again.",
+ "When Abbot's boat arrives, you are sitting by the lamp, grey-faced, still holding the matches. You survived the night.",
+ "<q>Good man,</q> Abbot says, staring at you a little too long. Then, quietly: <q>Why are your boots wet, keeper? You never left the tower.</q>",
+ "You look down. Seawater is dripping from your sleeves. You have not felt cold for hours.",
+ "That night, alone, you open the logbook. Below Elias's last entry is a new one, in your own handwriting. You do not remember writing it. <q>Three knocks tonight.</q>"]},
+released:{w:'Gull Rock · dawn',t:'Rest',end:'released',p:[
+ "You throw the ring as far as you can. It flashes once in the beam and falls at Elias's feet.",
+ "He picks it up and turns, at last, to the woman beside him. You see him see her. You see the thing that is wearing Mary's face realise that it has been seen.",
+ "Elias holds up the ring to the light of the lamp, and the beam catches it, and blazes. The thing with Mary's face shrieks and comes apart like foam on the rocks.",
+ "And behind where it stood, faint and real, the true Mary is waiting. Smiling the way she smiles in the photograph.",
+ "Elias slips the ring onto her finger. Together they walk into the sea, and the water closes over them gently.",
+ "The knocking never comes again. Only once, on the stormiest night of the next winter, you hear a single knock at the sea door, and a warm, tired voice: <q>Thank you, keeper.</q>"]}
+}};
+
+</script>
+<script>
+{
+const ST=window.STORY,$=id=>document.getElementById(id),KEY='if_'+ST.id;
+let S,ends=[];
+const fresh=()=>({at:ST.start,st:Object.fromEntries(ST.stats.map(s=>[s.k,s.start])),items:[],flags:[],facts:[],seen:[],msg:[],err:''});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let isNew=false;if(!S||!ST.scenes[S.at]||!S.st){S=fresh();isNew=true}
+try{ends=JSON.parse(localStorage.getItem(KEY+'_e'))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_e',JSON.stringify(ends))}catch(e){}};
+const has=i=>S.items.includes(i),flag=f=>S.flags.includes(f);
+const A={has,flag,st:k=>S.st[k]};
+const val=(v)=>typeof v==='function'?v(A):v;
+
+function fx(e,notes){if(!e)return;
+ if(e.st)for(const [k,v] of Object.entries(e.st)){const d=ST.stats.find(s=>s.k===k);const before=S.st[k];S.st[k]=Math.max(0,Math.min(d.max,S.st[k]+v));const diff=S.st[k]-before;if(diff)notes.push(`${d.name} ${diff>0?'+':'−'}${Math.abs(diff)}${d.unit||''}`)}
+ (e.add||[]).forEach(i=>{if(!has(i)){S.items.push(i);notes.push('Got: '+ST.items[i])}});
+ (e.rm||[]).forEach(i=>{if(has(i)){S.items=S.items.filter(x=>x!==i);notes.push('Used: '+ST.items[i])}});
+ (e.set||[]).forEach(f=>{if(!flag(f))S.flags.push(f)});
+ (e.fact||[]).forEach(f=>{if(!S.facts.includes(f)){S.facts.push(f);notes.push(`New in ${ST.factLabel}`)}});
+}
+function zero(id){if(ST.scenes[id].end)return id;for(const d of ST.stats)if(d.zero&&S.st[d.k]<=0&&!flag('z_'+d.k)){S.flags.push('z_'+d.k);return d.zero}return id}
+function enter(id,notes){S.at=id;const sc=ST.scenes[id];if(!S.seen.includes(id)){S.seen.push(id);fx(sc.fx,notes)}fx(sc.fxe,notes);if(sc.end&&!ends.includes(sc.end))ends.push(sc.end)}
+function go(id,cfx){const notes=[];fx(cfx,notes);id=zero(id);enter(id,notes);const z=zero(S.at);if(z!==S.at)enter(z,notes);S.msg=[...new Set(notes)];S.err='';save();render();top()}
+function top(){const pg=document.querySelector('.page');if(pg&&pg.getBoundingClientRect().top<0)pg.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function side(){
+ $('stats').innerHTML=ST.stats.map(d=>{const v=S.st[d.k],p=v/d.max*100;return `<div class="stat${p<=30?' low':''}"><span>${d.name}</span><span class="m"><i style="width:${p}%"></i></span><b>${v}${d.unit||''}</b></div>`}).join('');
+ $('inv').innerHTML=S.items.length?S.items.map(i=>`<li>${ST.items[i]}</li>`).join(''):'<li class="empty">Nothing yet.</li>';
+ $('facts').innerHTML=S.facts.length?S.facts.map(f=>`<li>${ST.facts[f]}</li>`).join(''):'<li class="empty">Nothing yet.</li>';
+ const E=Object.entries(ST.endings);
+ $('ends').innerHTML=E.map(([k,e])=>`<li class="${ends.includes(k)?'got':'no'}">${ends.includes(k)?e.t:'? ? ?'}</li>`).join('');
+ $('endc').textContent=`${ends.length} of ${E.length}`;
+}
+let AC=null,soundOn=!!ST.sound;try{const v=localStorage.getItem(KEY+'_snd');if(v!==null)soundOn=v==='1'}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function noise(c,dur){const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+function env(c,g,t0,a,peak,dec){g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(0.0001,t0+a+dec)}
+function sfx(n){if(!soundOn||!ST.sound)return;const c=ac();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime+.05,out=c.createGain();out.gain.value=.9;out.connect(c.destination);
+ if(n==='knock'){for(let i=0;i<3;i++){const t0=t+.2+i*.55,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(95,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.18);o.connect(g);g.connect(out);env(c,g,t0,.005,.6,.25);o.start(t0);o.stop(t0+.35);const z=noise(c,.15),f=c.createBiquadFilter(),g2=c.createGain();f.type='lowpass';f.frequency.value=500;z.connect(f);f.connect(g2);g2.connect(out);env(c,g2,t0,.003,.35,.12);z.start(t0)}}
+ else if(n==='sting'){[[110,116.5],[220,233]].forEach(([a,b])=>[a,b].forEach(fr=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=fr;f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+.25);o.connect(f);f.connect(g);g.connect(out);env(c,g,t,.02,.09,1.6);o.start(t);o.stop(t+1.8)}))}
+ else if(n==='whisper'){const z=noise(c,2.4),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.setValueAtTime(1800,t);f.frequency.linearRampToValueAtTime(900,t+2.2);f.Q.value=3;z.connect(f);f.connect(g);g.connect(out);env(c,g,t,.9,.25,1.4);z.start(t)}
+ else if(n==='horn'){[88,90.5].forEach(fr=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='square';o.frequency.value=fr;f.type='lowpass';f.frequency.value=380;o.connect(f);f.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.4);g.gain.setValueAtTime(.18,t+2.4);g.gain.exponentialRampToValueAtTime(0.0001,t+3.4);o.start(t);o.stop(t+3.5)})}
+ else if(n==='drip'){[0,.7,1.6].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(1400,t+d);o.frequency.exponentialRampToValueAtTime(380,t+d+.09);o.connect(g);g.connect(out);env(c,g,t+d,.003,.22,.12);o.start(t+d);o.stop(t+d+.2)})}
+}
+if(ST.sound){const b=document.createElement('button');b.className='btn';b.id='snd';const lab=()=>b.textContent=soundOn?'Sound: on (spooky noises)':'Sound: off';lab();b.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem(KEY+'_snd',soundOn?'1':'0')}catch(e){}lab();if(soundOn)sfx('drip')});document.querySelector('.side').insertBefore(b,$('restart'))}
+function render(){
+ const sc=ST.scenes[S.at];
+ $('where').textContent=val(sc.w);$('title').textContent=val(sc.t);
+ let h='';
+ if(S.msg.length)h+=`<div class="notes">${S.msg.map(m=>`<span>${m}</span>`).join('')}</div>`;
+ h+=val(sc.p).map(x=>`<p>${x}</p>`).join('');
+ if(sc.end){const e=ST.endings[sc.end];
+  h+=`<div class="end"><small>Ending</small><strong>${e.t}</strong><span>${e.d}</span><span>You have found ${ends.length} of ${Object.keys(ST.endings).length} endings.</span></div>`;
+  if(ST.endNote)h+=`<p class="endnote">${ST.endNote}</p>`;
+  h+=`<div class="choices"><button class="ch main" data-act="again">Play again and try another path</button></div>`;
+ }else{
+  if(sc.input&&(!sc.inputIf||sc.inputIf(A))){h+=`<form class="code" id="cform"><label for="cin">${sc.input.prompt}</label><div><input id="cin" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="${sc.input.num?'numeric':'text'}"><button class="ch main" type="submit">Enter</button></div><p class="err" id="cerr">${S.err||''}</p></form>`}
+  h+=`<div class="choices">`+(sc.c||[]).map((c,i)=>{const ok=!c.if||c.if(A);if(!ok&&!c.hint)return '';return `<button class="ch" data-i="${i}"${ok?'':' disabled'}>${ok?c.l:c.hint}</button>`}).join('')+`</div>`;
+ }
+ $('body').innerHTML=`<div class="txt fade">${h}</div>`;
+ if(val(sc.scare)){const pg=document.querySelector('.page');pg.classList.remove('scare');void pg.offsetWidth;pg.classList.add('scare')}
+ if(sc.sfx)sfx(sc.sfx);
+ const f=$('cform');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!v){$('cerr').textContent='Type an answer first.';return}
+  const t=sc.input.ans[v];if(t){go(t)}else{const notes=[];fx(sc.input.fx,notes);const z=zero(S.at);if(z!==S.at){enter(z,notes);S.msg=notes;S.err='';save();render();top();return}S.msg=notes;S.err=sc.input.err;save();render();const ci=$('cin');if(ci)ci.focus()}});
+ side();
+}
+$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('form'))return;
+ if(b.dataset.act==='again'){newGame();return}
+ const c=ST.scenes[S.at].c[+b.dataset.i];go(val(c.to),c.fx)});
+function newGame(){S=fresh();const n=[];enter(ST.start,n);S.msg=[...new Set(n)];save();render();top()}
+$('restart').addEventListener('click',newGame);
+if(isNew)newGame();else render();
+}
+
+</script>
+<a href="../index.html" id="homeBtn" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,20,30,.82);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">&#8962; Home</a>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Maths Magic Tricks</title>
+<style>
+:root{--bg:#24124a;--bg2:#3b1d6e;--card:#fff;--ink:#22183f;--mute:#6d6492;--gold:#ffd23f;--pink:#ff5fa2;--teal:#2ec4b6;--red:#ff4f6d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:radial-gradient(circle at 50% 0,#4a2490,var(--bg) 60%);color:#fff;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:40px;text-align:center;margin:14px 0 4px;line-height:1.05}
+h1 span{color:var(--gold)}
+.sub{text-align:center;color:#d5c9ff;margin:0 0 18px}
+.stars{text-align:center;font-size:30px;letter-spacing:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.15);border-radius:20px;padding:16px 12px;color:#fff;font-family:inherit;text-align:left;cursor:pointer}
+.tile .i{font-size:34px}.tile b{display:block;font-size:18px;margin:6px 0 4px}.tile small{color:#d5c9ff;font-size:13px;line-height:1.3}
+.back{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;font-size:17px;padding:8px 0;cursor:pointer}
+h2{font-size:30px;margin:6px 0 10px}
+.panel{background:var(--card);color:var(--ink);border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.panel p{font-size:18px;line-height:1.5;margin:0 0 10px}
+.btn{border:0;border-radius:16px;padding:14px 20px;font-family:inherit;font-weight:800;font-size:18px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 5px 0 #b8326f}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8326f}
+.btn.t{background:var(--teal);box-shadow:0 5px 0 #1a8a80}.btn.g{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #c79a00}.btn.o{background:#eee;color:var(--ink);box-shadow:0 5px 0 #bbb}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.big{font-size:64px;font-weight:900;text-align:center;color:var(--pink);margin:8px 0}
+.how{background:#fff7d6;border-radius:18px;padding:14px 16px;margin-top:12px;color:#3a2f00}
+.how h3{margin:0 0 6px}.how p{font-size:17px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.nums span{width:42px;padding:8px 0;text-align:center;border-radius:10px;background:#efeaff;font-weight:800;font-size:17px}
+.nums span.first{background:var(--gold)}
+input[type=number],input[type=text]{font-size:26px;width:180px;padding:10px;border-radius:12px;border:3px solid #ddd;text-align:center;font-family:inherit;font-weight:800}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{font-size:19px;padding:10px 12px;border-radius:12px;margin:6px 0;background:#f3f0ff;opacity:.35;transition:opacity .3s}
+.steps li.on{opacity:1;background:#e6ffe9}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.col{border:3px dashed #d9d2f5;border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:5px;align-items:center}
+.pc{width:100%;max-width:90px;height:44px;border-radius:9px;background:#fff;border:2px solid #ccc;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;box-shadow:0 2px 0 #ccc}
+.pc.r{color:#d0153b}.pc.k{color:#222}
+.col .btn{font-size:15px;padding:10px 8px;width:100%}
+.env{background:#f6e3b4;border:3px solid #c9a24a;border-radius:12px;padding:14px;text-align:center;font-weight:800;font-size:18px;color:#6b4f00}
+.trail{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;line-height:1.7;background:#f3f0ff;border-radius:12px;padding:10px 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="home">
+  <div class="stars">✨🎩✨</div>
+  <h1>Maths <span>Magic</span> Tricks</h1>
+  <p class="sub">Amaze your friends. Then find out the secret!</p>
+  <div class="grid" id="grid"></div>
+</section>
+<section id="trick" hidden>
+  <button class="back" id="back">← All tricks</button>
+  <div id="body"></div>
+</section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const T = [];
+const add = o => T.push(o);
+const how = (title, html) => `<details class="how"><summary><b>🔍 How does it work?</b></summary><div style="margin-top:8px">${html}</div></details>`;
+
+/* 1. Mind-reading cards */
+add({id: 'cards', icon: '🔮', title: 'Mind-reading cards', short: 'Think of a number. Six cards will find it.',
+  render(){
+    const cards = [1, 2, 4, 8, 16, 32].map(p => Array.from({length: 63}, (_, i) => i + 1).filter(n => n & p));
+    let k = 0, total = 0;
+    const show = () => {
+      if (k === 6){
+        $('area').innerHTML = `<p>Your number is...</p><div class="big">${total || '?'}</div>${total ? '' : '<p>You said no to every card, so your number was not between 1 and 63!</p>'}<div class="row"><button class="btn t" id="again">Play again</button></div>`;
+        $('again').onclick = () => { k = 0; total = 0; show(); }; return;
+      }
+      $('area').innerHTML = `<p><b>Card ${k + 1} of 6.</b> Is your number on this card?</p><div class="nums">${cards[k].map((n, i) => `<span>${n}</span>`).join('')}</div>
+        <div class="row"><button class="btn t" id="yes">Yes, it's here</button><button class="btn o" id="no">No</button></div>`;
+      $('yes').onclick = () => { total += cards[k][0]; k++; show(); };
+      $('no').onclick = () => { k++; show(); };
+    };
+    return { html: `<div class="panel"><p>Think of any number from <b>1 to 63</b>. Keep it secret!</p><div id="area"></div></div>` +
+      how('', `<p>Look at the <b>first number</b> on each card: 1, 2, 4, 8, 16, 32. Each one is double the last.</p>
+      <p>Every number from 1 to 63 can be made by adding some of these, in only one way. For example, 45 = 32 + 8 + 4 + 1.</p>
+      <p>So each card holds the numbers that need that card’s first number. When you say "yes", the trick simply adds up the first numbers of those cards!</p>
+      <p>Think of it like paying with coins of 1, 2, 4, 8, 16 and 32 rupees, where you have only one of each coin. There is exactly one way to pay any amount up to 63.</p>
+      <p>Computers store every number this way, using only 0s and 1s. It is called <b>binary</b>.</p>`), init: show };
+  }});
+
+/* 2. 1089 */
+add({id: '1089', icon: '✉️', title: 'The 1089 prediction', short: 'I write the answer before you even pick a number.',
+  render(){
+    return { html: `<div class="panel"><div class="env" id="env">🔒 My prediction is sealed in this envelope.</div>
+      <ol class="steps" id="st" style="margin-top:12px">
+        <li>Think of a 3-digit number where the first and last digits differ by 2 or more. Example: 742.</li>
+        <li>Reverse it (742 becomes 247).</li>
+        <li>Take the smaller one away from the bigger one (742 − 247 = 495).</li>
+        <li>Reverse that answer (495 becomes 594).</li>
+        <li>Add those last two numbers together (495 + 594).</li>
+      </ol>
+      <p style="margin-top:12px">Type your starting number to check, or work it out on paper:</p>
+      <div class="row"><input type="number" id="n" placeholder="e.g. 742"><button class="btn t" id="go">Do the maths</button></div>
+      <div id="out" style="margin-top:10px"></div>
+      <div class="row"><button class="btn g" id="open">Open the envelope</button></div></div>` +
+      how('', `<p>When you take away the reversed number, the middle digits always cancel out and the answer is always a multiple of 99: 198, 297, 396, 495, 594, 693, 792 or 891.</p>
+      <p>Look at those answers: the first and last digits always add up to 9, and the middle digit is always 9. So when you add any of them to its reverse, you get 9 hundreds, 18 tens and 9 ones... which is <b>1089</b>, every time!</p>
+      <p>If you start with a number whose answer has only 2 digits, like 99, write it as 099. Then 099 + 990 = 1089 again.</p>`),
+      init(){
+        let i = 0; const lis = [...document.querySelectorAll('#st li')]; lis[0].classList.add('on');
+        const tick = setInterval(() => { i++; if (i >= lis.length) return clearInterval(tick); lis[i].classList.add('on'); }, 1500);
+        $('go').onclick = () => {
+          const v = String($('n').value).trim();
+          if (!/^\d{3}$/.test(v) || Math.abs(+v[0] - +v[2]) < 2){ $('out').innerHTML = '<p>Please type a 3-digit number whose first and last digits differ by at least 2.</p>'; return; }
+          const r = +[...v].reverse().join(''), a = Math.max(+v, r), b = Math.min(+v, r), d = a - b;
+          const ds = String(d).padStart(3, '0'), dr = +[...ds].reverse().join('');
+          $('out').innerHTML = `<div class="trail">${a} − ${b} = ${ds}<br>${ds} + ${String(dr).padStart(3, '0')} = <b>${d + dr}</b></div>`;
+        };
+        $('open').onclick = () => { $('env').innerHTML = '✉️ My prediction: <span style="font-size:40px;display:block;color:#d0153b">1089</span>'; };
+      }};
+  }});
+
+/* 3. Think of a number */
+add({id: 'five', icon: '🍬', title: 'Always 5', short: 'Any number you choose ends up as 5.',
+  render(){
+    return { html: `<div class="panel"><p>Think of any number. Big, small, anything!</p>
+      <ol class="steps" id="st"><li>Double it.</li><li>Add 10.</li><li>Halve the answer.</li><li>Take away the number you first thought of.</li></ol>
+      <div class="row"><button class="btn t" id="nx">Next step</button></div>
+      <div id="out"></div></div>` +
+      how('', `<p>Imagine your secret number is a <b>closed bag of sweets</b>. Nobody knows how many sweets are inside.</p>
+      <p>• Double it: now you have <b>2 bags</b>.<br>• Add 10: <b>2 bags + 10 loose sweets</b>.<br>• Halve it: <b>1 bag + 5 sweets</b>.<br>• Take away your number, the bag: only <b>5 sweets</b> are left!</p>
+      <p>The bag disappears, so it does not matter what was inside. Change "add 10" to "add 20" and the answer will always be 10.</p>`),
+      init(){
+        const lis = [...document.querySelectorAll('#st li')]; let i = -1;
+        $('nx').onclick = () => { i++; if (i < lis.length){ lis[i].classList.add('on'); if (i === lis.length - 1) $('nx').textContent = 'Read my mind!'; }
+          else { $('out').innerHTML = '<p style="text-align:center">Your answer is...</p><div class="big">5</div>'; $('nx').hidden = true; } };
+      }};
+  }});
+
+/* 4. 21 cards */
+add({id: '21', icon: '🃏', title: 'The 21-card trick', short: 'Pick a card. Point to its column three times. I find it!',
+  render(){
+    return { html: `<div class="panel"><p id="msg">Pick any one card in your head and remember it. Then tap the column your card is in.</p><div class="cols" id="cols"></div><div id="out"></div></div>` +
+      how('', `<p>Each time you choose a column, the cards are picked up with <b>your column in the middle</b>, then dealt out again across the three columns.</p>
+      <p>After the first time, your card is somewhere in the middle 7 cards. After the second time, it is in the middle 3. After the third time, it must be the <b>11th card</b>, right in the middle of all 21. The trick simply shows you the 11th card!</p>
+      <p>You can do this with real cards: deal 21 cards face up into 3 columns of 7, row by row, and gather them with the chosen column in the middle each time.</p>`),
+      init(){
+        const suits = [['♥', 'r'], ['♦', 'r'], ['♣', 'k'], ['♠', 'k']], vals = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+        let deck = []; for (const [s, c] of suits) for (const v of vals) deck.push({t: v + s, c});
+        for (let i = deck.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+        let cards = deck.slice(0, 21), round = 0;
+        const deal = () => { const cols = [[], [], []]; cards.forEach((c, i) => cols[i % 3].push(c)); return cols; };
+        const draw = () => {
+          const cols = deal();
+          $('cols').innerHTML = cols.map((col, k) => `<div class="col">${col.map(c => `<div class="pc ${c.c}">${c.t}</div>`).join('')}<button class="btn t" data-k="${k}">This one</button></div>`).join('');
+          $('cols').querySelectorAll('button').forEach(b => b.onclick = () => {
+            const k = +b.dataset.k, order = [k === 0 ? 1 : 0, k, k === 2 ? 1 : 2];
+            const o = [order[0], k, order[2]]; cards = [].concat(...o.map(i => cols[i])); round++;
+            if (round < 3){ $('msg').textContent = round === 1 ? 'I shuffled them around. Where is your card now?' : 'One more time. Which column?'; draw(); }
+            else { const c = cards[10]; $('cols').innerHTML = ''; $('msg').textContent = '';
+              $('out').innerHTML = `<p style="text-align:center">Your card is...</p><div class="row"><div class="pc ${c.c}" style="width:120px;height:160px;font-size:44px">${c.t}</div></div><div class="row"><button class="btn g" id="again">Play again</button></div>`;
+              $('again').onclick = () => open('21'); }
+          });
+        };
+        draw();
+      }};
+  }});
+
+/* 5. 37 */
+add({id: '37', icon: '🧮', title: 'The magic 37', short: 'Pick a digit. A calculator always says 37.',
+  render(){
+    return { html: `<div class="panel"><p>Pick any digit from 1 to 9.</p>
+      <div class="row">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button class="btn o" data-d="${d}" style="width:56px">${d}</button>`).join('')}</div>
+      <div id="out" style="margin-top:12px"></div></div>` +
+      how('', `<p>A number like 777 is really 7 × 111. Adding its digits gives 7 × 3.</p>
+      <p>So you are working out (7 × 111) ÷ (7 × 3). The 7s cancel out, leaving 111 ÷ 3, which is always <b>37</b>, whatever digit you choose!</p>`),
+      init(){
+        document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d, n = d * 111, s = d * 3;
+          $('out').innerHTML = `<div class="trail">Make it 3 times: <b>${n}</b><br>Add the digits: ${d} + ${d} + ${d} = <b>${s}</b><br>Divide: ${n} ÷ ${s} = <b style="color:#d0153b;font-size:26px">37</b></div><p style="margin-top:8px">Try another digit!</p>`; });
+      }};
+  }});
+
+/* 6. Kaprekar */
+add({id: '6174', icon: '🌀', title: 'The mystery number 6174', short: 'Every 4-digit number falls into the same trap.',
+  render(){
+    return { html: `<div class="panel"><p>Type any 4-digit number. Use at least two different digits (not 1111 or 5555).</p>
+      <div class="row"><input type="number" id="n" placeholder="e.g. 3524"><button class="btn t" id="go">Start</button></div>
+      <p style="margin-top:10px">Each step: arrange the digits from biggest to smallest, and from smallest to biggest, then subtract.</p>
+      <div id="out"></div></div>` +
+      how('', `<p>This was discovered by an Indian maths teacher, <b>D. R. Kaprekar</b>, in 1949. 6174 is called <b>Kaprekar’s constant</b>.</p>
+      <p>Once you reach 6174, you are stuck: 7641 − 1467 = 6174 again! And every 4-digit number with at least two different digits gets there in <b>7 steps or fewer</b>.</p>
+      <p>Why? There are only a limited number of possible answers after the first subtraction, and they all happen to funnel down into 6174, like water running down into the same drain.</p>`),
+      init(){
+        $('go').onclick = () => {
+          let v = String($('n').value).trim();
+          if (!/^\d{1,4}$/.test(v)) { $('out').innerHTML = '<p>Please type a number with up to 4 digits.</p>'; return; }
+          v = v.padStart(4, '0'); if (new Set(v).size < 2){ $('out').innerHTML = '<p>Use at least two different digits!</p>'; return; }
+          const lines = []; let n = v, steps = 0;
+          while (n !== '6174' && steps < 8){ const d = [...n].sort().reverse().join(''), a = [...n].sort().join(''); const r = String(+d - +a).padStart(4, '0');
+            lines.push(`${d} − ${a} = <b>${r}</b>`); n = r; steps++; }
+          const out = $('out'); out.innerHTML = '<div class="trail" id="tr"></div>'; let i = 0;
+          const tick = setInterval(() => { if (i < lines.length) { $('tr').innerHTML += (i ? '<br>' : '') + lines[i]; i++; }
+            else { clearInterval(tick); $('tr').innerHTML += `<br><br>\u{1F389} Reached <b style="color:#d0153b">6174</b> in ${lines.length} step${lines.length === 1 ? '' : 's'}!`; } }, 700);
+        };
+      }};
+  }});
+
+/* navigation */
+$('grid').innerHTML = T.map(o => `<button class="tile" data-id="${o.id}"><span class="i">${o.icon}</span><b>${o.title}</b><small>${o.short}</small></button>`).join('');
+$('grid').onclick = e => { const t = e.target.closest('.tile'); if (t) open(t.dataset.id); };
+function open(id){ const o = T.find(x => x.id === id), r = o.render(); $('home').hidden = true; $('trick').hidden = false;
+  $('body').innerHTML = `<h2>${o.icon} ${o.title}</h2>` + r.html; window.scrollTo(0, 0); r.init(); }
+$('back').onclick = () => { $('trick').hidden = true; $('home').hidden = false; };
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>

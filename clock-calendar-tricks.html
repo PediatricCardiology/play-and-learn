@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Clock and Calendar Tricks</title>
+<style>
+:root{--bg:#0e2a2a;--panel:#163f3d;--ink:#effffb;--mute:#a7d4cc;--gold:#ffd43b;--pink:#ff8fab}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:radial-gradient(circle at 50% 0,#1d5c57,var(--bg) 60%);color:var(--ink);min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:34px;text-align:center;margin:12px 0 4px;line-height:1.1}h1 span{color:var(--gold)}
+.sub{text-align:center;color:var(--mute);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--panel);border:0;border-radius:20px;padding:16px 12px;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer}
+.tile .i{font-size:34px}.tile b{display:block;font-size:17px;margin:6px 0 4px}.tile small{color:var(--mute);font-size:13px;line-height:1.3}
+.back{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;font-size:17px;padding:8px 0;cursor:pointer}
+h2{font-size:28px;margin:6px 0 10px}
+.step{background:var(--panel);border-radius:20px;padding:16px;margin:12px 0;animation:up .45s both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.step h3{margin:0 0 8px;font-size:19px;color:var(--gold)}
+.step p{font-size:17px;line-height:1.55;margin:0 0 10px}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-family:inherit;font-weight:800;font-size:17px;background:var(--gold);color:#3a2a00;cursor:pointer}
+.btn.alt{background:#2a6b66;color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.days button{border:2px solid #2a6b66;background:#0e2a2a;color:var(--ink);border-radius:12px;padding:10px 4px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.days button.ok{background:#1f6b3a;border-color:#69db7c}.days button.no{background:#6b1f2a;border-color:#ff8787}
+.prob{font-size:22px;font-weight:900;text-align:center;margin:8px 0}
+.fb{min-height:24px;font-size:16px;line-height:1.5;margin-top:8px}
+.work{background:#0e2a2a;border-radius:12px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.7;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:#0e2a2a;border-radius:10px;padding:6px 10px;font-weight:800}
+.score{display:flex;justify-content:space-between;font-weight:800;color:var(--mute);font-size:15px}
+input[type=number],input[type=time],input[type=date]{font-size:20px;padding:8px 10px;border-radius:10px;border:0;font-family:inherit;font-weight:700;width:120px}
+input[type=date]{width:180px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal div{background:#0e2a2a;border-radius:8px;text-align:center;padding:9px 0;font-weight:800;font-size:16px;cursor:pointer;user-select:none}
+.cal div.h{background:none;color:var(--mute);font-size:12px;cursor:default}
+.cal div.sel{background:var(--gold);color:#3a2a00}
+.big{font-size:44px;font-weight:900;text-align:center;color:var(--gold)}
+svg text{font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="home">
+  <h1>Clock &amp; Calendar <span>Tricks</span></h1>
+  <p class="sub">Learn each trick one small step at a time, practise it, then amaze everyone!</p>
+  <div class="grid" id="grid"></div>
+</section>
+<section id="page" hidden><button class="back" id="back">← All tricks</button><div id="body"></div></section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dow = (y, m, d) => new Date(Date.UTC(y, m, d)).getUTCDay();
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const mdays = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const YEAR = new Date().getFullYear();
+
+/* a step-by-step lesson: each step can include a practice widget; the next step unlocks after it */
+function lesson(steps){
+  let shown = 0; const body = $('lesson');
+  const next = () => {
+    if (shown >= steps.length) return;
+    const s = steps[shown++]; const div = document.createElement('div'); div.className = 'step';
+    div.innerHTML = `<h3>${s.t}</h3>${s.h}`; body.append(div);
+    const go = () => { if (shown < steps.length){ const b = document.createElement('button'); b.className = 'btn'; b.textContent = `Next step (${shown + 1} of ${steps.length}) →`; b.style.marginTop = '8px'; b.onclick = () => { b.remove(); next(); }; div.append(b); } };
+    if (s.init) s.init(div, go); else go();
+    if (shown > 1) div.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+  next();
+}
+/* practice: makes problems, asks for a weekday, unlocks after n right */
+function dayPractice(div, make, need, done){
+  let right = 0, tries = 0;
+  const box = document.createElement('div'); div.append(box);
+  const ask = () => {
+    const p = make();
+    box.innerHTML = `<div class="score"><span>Practice</span><span>${right}/${need} right</span></div><div class="prob">${p.q}</div><div class="days">${DAYS.map((d, i) => `<button data-i="${i}">${d.slice(0, 3)}</button>`).join('')}</div><div class="fb"></div>`;
+    box.querySelectorAll('.days button').forEach(b => b.onclick = () => {
+      if (box.dataset.lock) return; const i = +b.dataset.i; tries++;
+      if (i === p.a){ b.classList.add('ok'); right++; box.dataset.lock = 1;
+        box.querySelector('.fb').innerHTML = `✔ Yes, <b>${DAYS[p.a]}</b>! ${p.why || ''}`;
+        setTimeout(() => { delete box.dataset.lock; if (right >= need){ box.innerHTML += `<p style="margin-top:8px">\u{1F389} <b>Well done! You’ve got it.</b></p>`; done && done(); } else ask(); }, 1600);
+      } else { b.classList.add('no'); box.querySelector('.fb').innerHTML = `✘ Not quite. ${p.hint || 'Try again!'}`; }
+    });
+  };
+  ask();
+}
+
+const T = [];
+/* ---------------- 1. knuckles ---------------- */
+T.push({id: 'knuckle', i: '✊', t: 'Months on your knuckles', s: 'Never forget which months have 31 days.',
+  render(){
+    const fist = `<svg viewBox="0 0 300 150" style="width:100%;max-width:420px;display:block;margin:6px auto">
+      <rect x="20" y="40" width="260" height="100" rx="40" fill="#f2c9a0"/>
+      ${[0, 1, 2, 3].map(i => `<circle cx="${55 + i * 64}" cy="48" r="24" fill="#f7d6b5" stroke="#c99a6b" stroke-width="3"/>`).join('')}
+      ${[0, 1, 2].map(i => `<path d="M${79 + i * 64} 44 q8 14 16 0" fill="#d9a77a"/>`).join('')}
+      <g id="labels"></g></svg>`;
+    return `<h2>✊ Months on your knuckles</h2><div id="lesson"></div>`;
+  },
+  init(){
+    const fistSVG = n => {
+      // knuckles (bumps) and dips drawn as the top edge of a hand, months above (1st round) and below (2nd round)
+      const slots = [['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2], ['g', 2], ['k', 3], ['k', 0], ['g', 0], ['k', 1], ['g', 1], ['k', 2]];
+      const X = (k, j) => k === 'k' ? 50 + j * 66 : 83 + j * 66;
+      const lab = MONTHS.slice(0, n).map((m, i) => { const [k, j] = slots[i], second = i >= 7, x = X(k, j);
+        const y = second ? 132 : (k === 'k' ? 22 : 52);
+        return `<text x="${x}" y="${y}" font-size="15" font-weight="900" text-anchor="middle" fill="${k === 'k' ? '#ff6b6b' : '#74c0fc'}">${m.slice(0, 3)}</text>`; }).join('');
+      let path = 'M20 110 L20 70 ';
+      for (let j = 0; j < 4; j++){ const x = 50 + j * 66; path += `Q${x - 26} 70 ${x - 22} 58 Q${x} 26 ${x + 22} 58 `; if (j < 3) path += `Q${x + 33} 74 ${x + 44} 58 `; }
+      path += 'Q280 70 280 74 L280 110 Z';
+      return `<svg viewBox="0 0 300 145" style="width:100%;max-width:440px;display:block;margin:6px auto"><path d="${path}" fill="#f2c9a0" stroke="#c99a6b" stroke-width="3"/>
+        ${[0, 1, 2, 3].map(j => `<path d="M${38 + j * 66} 56 q12 -10 24 0" stroke="#e0ad80" stroke-width="3" fill="none"/>`).join('')}
+        <text x="150" y="98" font-size="11" text-anchor="middle" fill="#8a5a2e" font-weight="700">back of your fist</text>
+        ${n > 7 ? '<text x="290" y="132" font-size="10" text-anchor="end" fill="#a7d4cc">2nd round ↺</text>' : ''}${lab}</svg>`; };
+    lesson([
+      {t: 'Step 1: Make a fist', h: `<p>Make a fist with one hand and look at the back of it. You can see 4 bumps (the <b>knuckles</b>) and 3 dips (the gaps in between).</p>${fistSVG(0)}`},
+      {t: 'Step 2: Count the months', h: `<p>Start on the first knuckle and say the months, going knuckle, dip, knuckle, dip... When you reach the last knuckle, jump back to the first knuckle and carry on.</p><div id="kf">${fistSVG(0)}</div><button class="btn alt" id="kgo">▶ Show me</button>`,
+        init(div, go){ let n = 0; div.querySelector('#kgo').onclick = () => { div.querySelector('#kgo').disabled = true; const t = setInterval(() => { n++; div.querySelector('#kf').innerHTML = fistSVG(n); if (n >= 12){ clearInterval(t); go(); } }, 650); }; }},
+      {t: 'Step 3: The rule', h: `<p><b style="color:#ff8787">Months on a knuckle have 31 days.</b> Months in a dip have 30 days, except <b>February</b>, which has 28 days (29 in a leap year).</p><p>Notice that July and August are next to each other and <b>both</b> have 31 days. That is why you jump back to the first knuckle!</p>`},
+      {t: 'Practise!', h: `<div id="kp"></div>`, init(div){
+        const box = div.querySelector('#kp'); let right = 0;
+        const ask = () => { const m = rnd(0, 11); box.innerHTML = `<div class="score"><span>Practice</span><span>${right} right</span></div><div class="prob">How many days in ${MONTHS[m]}?</div><div class="days">${[28, 30, 31].map(n => `<button data-n="${n}">${n}</button>`).join('')}</div><div class="fb"></div>`;
+          box.querySelectorAll('button').forEach(b => b.onclick = () => { const n = +b.dataset.n, a = m === 1 ? 28 : mdays(2025, m);
+            if (n === a){ b.classList.add('ok'); right++; box.querySelector('.fb').innerHTML = `✔ Yes! ${m === 1 ? 'February has 28 days, or 29 in a leap year.' : n === 31 ? 'It’s on a knuckle.' : 'It’s in a dip.'}`; setTimeout(ask, 1300); }
+            else { b.classList.add('no'); box.querySelector('.fb').textContent = '✘ Count it on your knuckles and try again!'; } }); };
+        ask(); }},
+    ]);
+  }});
+
+/* ---------------- 2. doomsday ---------------- */
+T.push({id: 'doom', i: '\u{1F4C5}', t: 'Day of the week for any date', s: 'Say the weekday of any date in your head!',
+  render(){ return `<h2>\u{1F4C5} Day of the week for any date</h2><p style="color:var(--mute)">This is the "Doomsday" trick, invented by the mathematician John Conway. It looks like magic, but it is just a few easy steps.</p><div id="lesson"></div>`; },
+  init(){
+    const dd = y => dow(y, 3, 4); // 4 April is always a doomsday
+    const memo = [['4 April', 3, 4], ['6 June', 5, 6], ['8 August', 7, 8], ['10 October', 9, 10], ['12 December', 11, 12], ['9 May', 4, 9], ['5 September', 8, 5], ['11 July', 6, 11], ['7 November', 10, 7], ['14 March', 2, 14]];
+    lesson([
+      {t: 'Step 1: The secret dates', h: `<p>In any year, all of these dates fall on the <b>same day of the week</b>. That day is called the year’s <b>Doomsday</b>:</p>
+        <div class="chips">${memo.map(m => `<span>${m[0]}</span>`).join('')}</div>
+        <p>They are easy to remember: <b>4/4, 6/6, 8/8, 10/10, 12/12</b> (doubles), and <b>9/5, 5/9, 7/11, 11/7</b> (the "9-to-5 at 7-Eleven" pairs). Also <b>14 March</b> and the <b>last day of February</b>.</p>
+        <p>Let’s check with ${YEAR}: <b>${memo.slice(0, 5).map(m => `${m[0]} is a ${DAYS[dow(YEAR, m[1], m[2])]}`).join('; ')}</b>. All the same!</p>`},
+      {t: `Step 2: Remember this year’s Doomsday`, h: `<p>In <b>${YEAR}</b>, the Doomsday is <b style="color:var(--gold);font-size:22px">${DAYS[dd(YEAR)]}</b>. In <b>${YEAR + 1}</b> it will be <b>${DAYS[dd(YEAR + 1)]}</b>.</p><p>So in ${YEAR}, every secret date is a ${DAYS[dd(YEAR)]}.</p>`,
+        init(div, go){ dayPractice(div, () => { const m = memo[rnd(0, memo.length - 1)]; return {q: `${m[0]} ${YEAR}?`, a: dow(YEAR, m[1], m[2]), why: 'It’s a secret date, so it’s the Doomsday!', hint: `It’s one of the secret dates. What is this year’s Doomsday?`}; }, 2, go); }},
+      {t: 'Step 3: Jump by sevens', h: `<p>Every <b>7 days</b>, the weekday comes back round. So find the secret date in the same month, then jump by 7s.</p>
+        <div class="work">Example: 20 June ${YEAR}?<br>6 June is the Doomsday (${DAYS[dd(YEAR)]}).<br>6 → 13 → 20: still ${DAYS[dd(YEAR)]}!<br>So 20 June is a <b>${DAYS[dow(YEAR, 5, 20)]}</b>.</div>
+        <p style="margin-top:10px">If you land near your date, count the last few days: 22 June is 2 days after 20 June, so it is ${DAYS[(dd(YEAR) + 2) % 7]}.</p>`,
+        init(div, go){ dayPractice(div, () => { const m = memo[rnd(0, 4)], off = rnd(-6, 6) + 7 * rnd(-1, 2), d = Math.min(mdays(YEAR, m[1]), Math.max(1, m[2] + off));
+          return {q: `${d} ${MONTHS[m[1]]} ${YEAR}?`, a: dow(YEAR, m[1], d), why: `${m[0]} is ${DAYS[dd(YEAR)]}, and ${d} is ${d - m[2] >= 0 ? (d - m[2]) + ' days after' : (m[2] - d) + ' days before'} it.`, hint: `Start from ${m[0]} (${DAYS[dd(YEAR)]}) and jump by 7s.`}; }, 3, go); }},
+      {t: 'Step 4: January and February', h: `<p>For January use <b>3 January</b> (or <b>4 January</b> in a leap year). For February use the <b>last day of February</b> (28th, or 29th in a leap year).</p><p>${YEAR} is ${leap(YEAR) ? '' : '<b>not</b> '}a leap year, so the secret dates are <b>${leap(YEAR) ? 4 : 3} January</b> and <b>${leap(YEAR) ? 29 : 28} February</b>.</p>`,
+        init(div, go){ dayPractice(div, () => { const m = rnd(0, 1), d = rnd(1, m ? (leap(YEAR) ? 29 : 28) : 31); return {q: `${d} ${MONTHS[m]} ${YEAR}?`, a: dow(YEAR, m, d), hint: `Start from ${m ? (leap(YEAR) ? 29 : 28) + ' February' : (leap(YEAR) ? 4 : 3) + ' January'}, which is ${DAYS[dd(YEAR)]}.`}; }, 2, go); }},
+      {t: 'Step 5 (for experts): Any year from 2000 to 2099', h: `<p>To find the Doomsday of any year in the 2000s, take the <b>last two digits</b> of the year:</p>
+        <div class="work">1. Write the last two digits. &nbsp;(2026 → 26)<br>2. Add how many 4s fit into it. &nbsp;(26 ÷ 4 = 6 and a bit, so add 6: 26 + 6 = 32)<br>3. Take away 7s until less than 7. &nbsp;(32 − 28 = 4)<br>4. Count that many days on from <b>Tuesday</b>. &nbsp;(Tuesday + 4 = <b>Saturday</b>)</div>
+        <p style="margin-top:10px">So the Doomsday of 2026 is Saturday. For the 1900s, start from <b>Wednesday</b> instead of Tuesday.</p>`,
+        init(div, go){ dayPractice(div, () => { const y = rnd(2000, 2099), s = y % 100, n = s + Math.floor(s / 4);
+          return {q: `Doomsday of ${y}?`, a: dd(y), why: `${s} + ${Math.floor(s / 4)} = ${n}; ${n} − ${n - n % 7} = ${n % 7}; Tuesday + ${n % 7}.`, hint: `${s} + ${Math.floor(s / 4)} = ${n}. Take away 7s, then count on from Tuesday.`}; }, 3, go); }},
+      {t: '\u{1F3C6} Speed challenge', h: `<p>Mix of everything for ${YEAR}. How many can you get right in 60 seconds?</p><button class="btn" id="sgo">Start!</button><div id="sbox"></div>`,
+        init(div){ div.querySelector('#sgo').onclick = () => { div.querySelector('#sgo').hidden = true; const box = div.querySelector('#sbox'); let sc = 0; const end = Date.now() + 60000;
+          const ask = () => { if (Date.now() > end){ box.innerHTML = `<div class="big">${sc}</div><p style="text-align:center">right in 60 seconds! ${sc >= 8 ? '\u{1F3C6} Calendar genius!' : 'Practise and try again!'}</p><button class="btn alt" id="sagain">Play again</button>`; box.querySelector('#sagain').onclick = () => { sc = 0; div.querySelector('#sgo').click(); }; div.querySelector('#sgo').hidden = false; return; }
+            const m = rnd(0, 11), d = rnd(1, mdays(YEAR, m)), a = dow(YEAR, m, d);
+            box.innerHTML = `<div class="score"><span>⏱ ${Math.ceil((end - Date.now()) / 1000)}s</span><span>Score ${sc}</span></div><div class="prob">${d} ${MONTHS[m]} ${YEAR}</div><div class="days">${DAYS.map((x, i) => `<button data-i="${i}">${x.slice(0, 3)}</button>`).join('')}</div>`;
+            box.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.i === a){ sc++; b.classList.add('ok'); } else b.classList.add('no'); setTimeout(ask, 350); }); };
+          ask(); }; }},
+    ]);
+  }});
+
+/* ---------------- 3. odd days ---------------- */
+T.push({id: 'odd', i: '\u{1F9EE}', t: 'The "odd days" puzzle', s: '1 January was a Thursday. What day is 25 December?',
+  render(){ return `<h2>\u{1F9EE} The "odd days" puzzle</h2><div id="lesson"></div>`; },
+  init(){
+    lesson([
+      {t: 'The puzzle', h: `<p><b>1 January 2015 was a Thursday. What day of the week was 25 December 2015?</b></p><p>You don’t need a calendar. You only need to know that the days of the week repeat every 7 days.</p>`},
+      {t: 'Step 1: Only the leftover days matter', h: `<p>After exactly 7 days, it’s the same weekday again. After 14 days, the same again. So whole weeks don’t change anything. Only the <b>leftover days</b> matter. In Indian maths exams these are called <b>odd days</b>.</p>
+        <div class="work">10 days later = 1 week + <b>3</b> leftover days<br>So 10 days after a Thursday = Thursday + 3 = <b>Sunday</b></div>`,
+        init(div, go){ dayPractice(div, () => { const s = rnd(0, 6), n = rnd(8, 40); return {q: `${n} days after a ${DAYS[s]}?`, a: (s + n) % 7, why: `${n} = ${Math.floor(n / 7)} weeks + ${n % 7} left over. ${DAYS[s]} + ${n % 7}.`, hint: `Take away 7s from ${n} first: what is left over?`}; }, 3, go); }},
+      {t: 'Step 2: Count the days between the dates', h: `<p>Add up the days from 1 January to 25 December 2015. 2015 was not a leap year, so it had 365 days.</p>
+        <div class="work">1 Jan to 31 Dec = 364 days later<br>25 Dec is 6 days before 31 Dec<br>So 25 Dec is 364 − 6 = <b>358</b> days after 1 Jan</div>`},
+      {t: 'Step 3: Find the odd days', h: `<div class="work">358 ÷ 7 = 51 weeks, with <b>1</b> day left over<br>Thursday + 1 = <b>Friday</b></div><p style="margin-top:10px">\u{1F389} 25 December 2015 was a <b>Friday</b>. You can check it on a calendar!</p>
+        <p><b>A handy shortcut:</b> a normal year is 52 weeks + 1 day. So the same date next year moves forward <b>1 weekday</b> (or <b>2</b> if 29 February comes in between).</p>`,
+        init(div, go){ dayPractice(div, () => { const y = rnd(2010, 2030), m = rnd(0, 11), d = rnd(1, 28), s = dow(y, m, d); const y2 = y + 1, a = dow(y2, m, d);
+          return {q: `${d} ${MONTHS[m].slice(0, 3)} ${y} was a ${DAYS[s]}. What about ${d} ${MONTHS[m].slice(0, 3)} ${y2}?`, a, why: `${(a - s + 7) % 7 === 2 ? 'A 29 February came in between, so it moves on 2 days.' : 'One year later, so it moves on 1 day.'}`, hint: 'Move forward 1 day, or 2 if 29 February comes in between.'}; }, 3, go); }},
+    ]);
+  }});
+
+/* ---------------- 4. clock angles ---------------- */
+T.push({id: 'angle', i: '\u{1F570}️', t: 'Clock hand angles', s: 'What is the angle between the hands at 3:15?',
+  render(){ return `<h2>\u{1F570}️ Clock hand angles</h2><div id="lesson"></div>`; },
+  init(){
+    const clock = (h, m) => { const ha = (h % 12) * 30 + m * 0.5, ma = m * 6; const p = (a, r) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)];
+      const [hx, hy] = p(ha, 48), [mx, my] = p(ma, 72);
+      return `<svg viewBox="0 0 200 200" style="width:200px;display:block;margin:6px auto"><circle cx="100" cy="100" r="92" fill="#fff8e1" stroke="#ffd43b" stroke-width="6"/>
+        ${Array.from({length: 12}, (_, i) => { const [x, y] = p(i * 30, 78); return `<text x="${x}" y="${y + 6}" font-size="16" font-weight="800" text-anchor="middle" fill="#3a2a00">${i || 12}</text>`; }).join('')}
+        <path d="M100 100 L${hx} ${hy}" stroke="#d9480f" stroke-width="8" stroke-linecap="round"/><path d="M100 100 L${mx} ${my}" stroke="#1971c2" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#333"/></svg>`; };
+    const ang = (h, m) => { let a = Math.abs(30 * (h % 12) - 5.5 * m); return a > 180 ? 360 - a : a; };
+    lesson([
+      {t: 'Step 1: A clock is a circle', h: `${clock(3, 0)}<p>A full circle is <b>360 degrees</b>. The clock has 12 numbers, so from one number to the next is 360 ÷ 12 = <b>30 degrees</b>. At 3:00 the hands are 3 numbers apart: 3 × 30 = <b>90°</b>, a right angle.</p>`},
+      {t: 'Step 2: How fast does each hand move?', h: `<p>The <b style="color:#4dabf7">minute hand</b> goes all the way round (360°) in 60 minutes: <b>6° every minute</b>.</p><p>The <b style="color:#ff922b">hour hand</b> moves just one number (30°) in 60 minutes: <b>½° every minute</b>. It creeps along slowly!</p>`},
+      {t: 'Step 3: The trap!', h: `${clock(3, 15)}<p>Most people think the angle at <b>3:15</b> is 0°, because the minute hand points at 3. But look: the hour hand has crept a quarter of the way to 4! In 15 minutes it moved 15 × ½ = <b>7½°</b>. So the answer is <b>7½°</b>.</p>`},
+      {t: 'Step 4: The magic formula', h: `<div class="work">Angle = (30 × hours) − (5½ × minutes)<br>Ignore a minus sign. If the answer is more than 180, take it away from 360.</div>
+        <div class="work">Example, 4:20:<br>30 × 4 = 120<br>5½ × 20 = 110<br>120 − 110 = <b>10°</b></div>
+        <p style="margin-top:10px">Try any time below and check:</p><div class="row"><input type="time" id="tin" value="04:20"><b id="tout" style="font-size:22px"></b></div><div id="tclk"></div>`,
+        init(div, go){ const upd = () => { const [h, m] = div.querySelector('#tin').value.split(':').map(Number); div.querySelector('#tout').textContent = ang(h, m) + '°'; div.querySelector('#tclk').innerHTML = clock(h, m); };
+          div.querySelector('#tin').oninput = upd; upd(); go(); }},
+      {t: 'Practise!', h: `<div id="ap"></div>`, init(div, go){
+        const box = div.querySelector('#ap'); let right = 0;
+        const ask = () => { const h = rnd(1, 12), m = [0, 10, 15, 20, 30, 40, 45, 50][rnd(0, 7)], a = ang(h, m); const opts = [a, Math.abs(a - 15) || a + 30, Math.min(180, a + 30), Math.abs(30 * (h % 12) - 6 * m) % 360].filter((v, i, s) => s.indexOf(v) === i).slice(0, 3).sort((p, q) => p - q);
+          if (!opts.includes(a)) opts[0] = a;
+          box.innerHTML = `<div class="score"><span>Practice</span><span>${right} right</span></div>${clock(h, m)}<div class="prob">${h}:${String(m).padStart(2, '0')}: what is the angle?</div><div class="days">${opts.map(o => `<button data-v="${o}">${o}°</button>`).join('')}</div><div class="fb"></div>`;
+          box.querySelectorAll('button').forEach(b => b.onclick = () => { if (+b.dataset.v === a){ b.classList.add('ok'); right++; box.querySelector('.fb').innerHTML = `✔ 30 × ${h % 12} − 5½ × ${m} → <b>${a}°</b>`; setTimeout(ask, 1600); if (right === 3) go(); }
+            else { b.classList.add('no'); box.querySelector('.fb').innerHTML = `✘ Use the formula: 30 × ${h % 12} − 5½ × ${m}`; } }); };
+        ask(); }},
+      {t: 'Brain teasers \u{1F914}', h: `<p><b>How many times do the hands sit exactly on top of each other in 12 hours?</b> Not 12! It’s <b>11</b>, because the hour hand keeps moving away. Between 11 and 1 o’clock they only meet once, at 12:00.</p><p><b>How many times do they make a right angle in 12 hours?</b> <b>22</b> times, so 44 times in a whole day.</p>`},
+    ]);
+  }});
+
+/* ---------------- 5. calendar magic ---------------- */
+T.push({id: 'square', i: '\u{1FA84}', t: 'Calendar magic square', s: 'A friend picks 9 dates. You add them up instantly.',
+  render(){ return `<h2>\u{1FA84} Calendar magic square</h2><div id="lesson"></div>`; },
+  init(){
+    const y = YEAR, m = new Date().getMonth(), first = dow(y, m, 1), n = mdays(y, m);
+    lesson([
+      {t: 'The trick', h: `<p>Ask a friend to draw a <b>3 by 3 square</b> around 9 dates on any calendar, and tell you only the <b>smallest</b> number. Instantly, you tell them the <b>total of all 9 dates</b>! Tap the top-left date of any 3×3 square below:</p>
+        <div class="cal" id="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<div class="h">${d}</div>`).join('')}${Array.from({length: first}, () => '<div class="h"></div>').join('')}${Array.from({length: n}, (_, i) => `<div data-d="${i + 1}">${i + 1}</div>`).join('')}</div><div class="fb" id="calout"></div>`,
+        init(div, go){ div.querySelectorAll('.cal div[data-d]').forEach(c => c.onclick = () => { const d = +c.dataset.d;
+          if ((first + d - 1) % 7 > 4 || d + 16 > n){ div.querySelector('#calout').textContent = 'Pick a date that has room for a 3×3 square to its right and below!'; return; }
+          div.querySelectorAll('.cal div').forEach(x => x.classList.remove('sel')); const ds = [0, 1, 2, 7, 8, 9, 14, 15, 16].map(k => d + k);
+          ds.forEach(v => div.querySelector(`.cal div[data-d="${v}"]`).classList.add('sel'));
+          div.querySelector('#calout').innerHTML = `Smallest number: <b>${d}</b>. The total is... <b style="font-size:24px;color:var(--gold)">${9 * (d + 8)}</b>! &nbsp;(Check: ${ds.join(' + ')} = ${ds.reduce((a, b) => a + b)})`; go(); }); }},
+      {t: 'The secret', h: `<p>Look at the <b>middle</b> date of the square. Every other date has a partner on the opposite side: one is bigger than the middle and one is smaller by the same amount. So they balance out!</p>
+        <p>That means the total is just <b>9 × the middle date</b>. And the middle date is always the smallest + 8 (one row down is +7, one step right is +1).</p>
+        <div class="work">Total = 9 × (smallest + 8)<br>Smallest = 5 → middle = 13 → 9 × 13 = <b>117</b></div>
+        <p style="margin-top:10px"><b>Quick way to multiply by 9:</b> multiply by 10, then take away the number. 9 × 13 = 130 − 13 = 117.</p>`},
+      {t: 'Bonus: calendars that come back', h: `<p>Some years have <b>exactly the same calendar</b>, so you could reuse an old one! A year’s calendar is the same as another’s when it starts on the same weekday and is the same kind of year (leap or not).</p><p id="same"></p>`,
+        init(div){ const same = []; for (let yy = 1990; yy <= 2060; yy++) if (yy !== YEAR && dow(yy, 0, 1) === dow(YEAR, 0, 1) && leap(yy) === leap(YEAR)) same.push(yy);
+          div.querySelector('#same').innerHTML = `The ${YEAR} calendar is exactly the same as in: <b>${same.join(', ')}</b>.`; }},
+    ]);
+  }});
+
+/* navigation */
+$('grid').innerHTML = T.map(o => `<button class="tile" data-id="${o.id}"><span class="i">${o.i}</span><b>${o.t}</b><small>${o.s}</small></button>`).join('');
+$('grid').onclick = e => { const t = e.target.closest('.tile'); if (t) open(t.dataset.id); };
+function open(id){ const o = T.find(x => x.id === id); $('home').hidden = true; $('page').hidden = false; $('body').innerHTML = o.render(); window.scrollTo(0, 0); o.init(); }
+$('back').onclick = () => { $('page').hidden = true; $('home').hidden = false; };
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>

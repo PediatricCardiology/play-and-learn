@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Death at Neelkanth Haveli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Lora:ital,wght@0,400;0,600;1,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE: slow-burn monsoon whodunit, serious but readable
+   IDEA: a detective's case file opened inside an old sandstone haveli during a storm
+   PICTURE: the haveli at night in heavy rain, one study window lit; then the floor plan as the map
+   COLOUR/TYPE: monsoon slate, sandstone, peacock teal accent, cream paper; Yeseva One + Lora + Courier Prime notes
+   LAYOUT: illustrated title band, sticky clock bar, story page left, notebook right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ece4d4,#141917);--ink:light-dark(#26201a,#ece3d2);--mute:light-dark(#6b5f50,#a89d8b);--paper:light-dark(#fbf6ea,#1f2522);--line:light-dark(#d8c9ad,#38403b);--teal:light-dark(#1e6f73,#6fc3c4);--sand:#c98d5b;--red:light-dark(#9b2d2d,#e48b84);--soft:light-dark(#f2e8d4,#29302c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Lora,Georgia,serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;background:#18211f;color:#f3ead8;overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(210px,32vw,330px)}
+.hero .t{position:absolute;left:max(5vw,16px);bottom:clamp(16px,3vw,34px);right:16px}
+.hero h1{font:400 clamp(30px,5.4vw,52px)/1.05 "Yeseva One",Georgia,serif;margin:0;text-wrap:balance;max-width:16ch;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hero p{margin:6px 0 0;font-style:italic;color:#e6dcc6;max-width:46ch;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.rain{animation:rain .7s linear infinite}
+@keyframes rain{to{transform:translate(-30px,90px)}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><pattern id="r" width="60" height="90" patternUnits="userSpaceOnUse"><path d="M50 0 L40 30 M20 40 L10 70 M58 60 L50 84" stroke="#9fb3b0" stroke-width="1.4" opacity=".5"/></pattern></defs>
+  <rect width="1200" height="330" fill="#18211f"/>
+  <path d="M0 170 Q200 120 380 160 T760 140 T1200 150 V330 H0Z" fill="#1f2b28"/>
+  <g transform="translate(560 70)">
+    <rect x="0" y="80" width="560" height="190" fill="#7a5236"/>
+    <rect x="0" y="80" width="560" height="12" fill="#946644"/>
+    <rect x="200" y="20" width="160" height="70" fill="#6e4a30"/>
+    <path d="M190 22 Q280 -30 370 22Z" fill="#5f3f29"/>
+    <g fill="#5f3f29"><path d="M30 80 Q60 50 90 80Z"/><path d="M470 80 Q500 50 530 80Z"/></g>
+    <g fill="#2a1d14">
+      <path d="M40 130 h40 v-18 q-20 -22 -40 0z"/><path d="M120 130 h40 v-18 q-20 -22 -40 0z"/><path d="M400 130 h40 v-18 q-20 -22 -40 0z"/><path d="M480 130 h40 v-18 q-20 -22 -40 0z"/>
+      <path d="M40 210 h40 v-18 q-20 -22 -40 0z"/><path d="M120 210 h40 v-18 q-20 -22 -40 0z"/><path d="M400 210 h40 v-18 q-20 -22 -40 0z"/><path d="M480 210 h40 v-18 q-20 -22 -40 0z"/>
+      <path d="M240 270 v-60 q40 -46 80 0 v60z"/>
+    </g>
+    <path d="M260 130 h40 v-18 q-20 -22 -40 0z" fill="#f2c46d"/>
+    <rect x="252" y="128" width="56" height="6" fill="#5f3f29"/>
+    <path d="M200 60 h160" stroke="#946644" stroke-width="4"/>
+  </g>
+  <path d="M0 270 Q300 250 600 268 T1200 262 V330 H0Z" fill="#141c1a"/>
+  <g class="rain"><rect x="-60" y="-90" width="1320" height="510" fill="url(#r)"/></g>
+</svg>
+<div class="t"><h1>Death at Neelkanth Haveli</h1><p>A locked study, a storm that has cut off the road, and seven people who each hide something. The police arrive at dawn.</p></div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);display:flex;gap:10px 18px;align-items:center;justify-content:space-between;padding:8px max(4vw,14px);flex-wrap:wrap}
+.clock{font:600 16px/1.2 Lora,serif;white-space:nowrap;display:flex;gap:10px;align-items:center}
+.clock b{font:400 22px "Yeseva One",serif}
+.meter{width:clamp(90px,18vw,200px);height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.meter.low i{background:var(--red)}
+.bar a{color:var(--teal);font-weight:600;white-space:nowrap;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+</style>
+<div class="bar">
+  <div class="clock"><b id="clk">11:40 p.m.</b><span class="meter" id="meter"><i id="mfill" style="width:100%"></i></span><span id="left" style="color:var(--mute);font-weight:400;font-size:15px"></span></div>
+  <a href="#notebook" id="nbLink">Notebook · 0 clues</a>
+</div>
+
+<style>
+.main{max-width:1200px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:clamp(20px,3.4vw,40px);box-shadow:0 2px 0 var(--line),0 14px 30px rgba(30,20,10,.12)}
+.where{font:14px "Courier Prime",monospace;color:var(--teal);margin:0 0 6px}
+.page h2{font:400 clamp(26px,4vw,34px)/1.1 "Yeseva One",Georgia,serif;margin:0 0 16px;text-wrap:balance}
+.txt p{margin:0 0 14px;max-width:64ch}
+.txt q{font-style:italic}
+.fade{animation:fade .4s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.newclue{margin:16px 0 4px;padding:10px 14px;border-left:4px solid var(--teal);border-radius:0;background:var(--soft);font:15px/1.5 "Courier Prime",monospace}
+.newclue b{display:block;color:var(--teal);font-weight:400}
+.flash{margin:0 0 16px;padding:10px 14px;border:1px dashed var(--line);border-radius:6px;color:var(--mute);font-style:italic}
+.choices{display:grid;gap:10px;margin-top:22px}
+.ch{text-align:left;min-height:48px;padding:11px 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;display:flex;gap:10px;align-items:center;justify-content:space-between;transition:background .15s,border-color .15s}
+.ch:hover{border-color:var(--teal);background:var(--soft)}
+.ch .c{font:13px "Courier Prime",monospace;color:var(--mute);white-space:nowrap}
+.ch.main2{background:var(--teal);border-color:var(--teal);color:#fff}
+.ch.main2 .c{color:#e6f4f4}
+.ch.red{border-color:var(--red);color:var(--red)}
+.ch:focus-visible,.tile:focus-visible,.pc:focus-visible,.opt:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sub{font:400 18px/1.2 "Yeseva One",serif;margin:26px 0 10px}
+</style>
+
+<style>
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border:3px double var(--sand);border-radius:6px;background:var(--soft)}
+.tile{min-height:92px;border:1.5px dashed var(--line);border-radius:4px;background:var(--paper);padding:10px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:border-color .15s}
+.tile:hover{border-color:var(--teal);border-style:solid}
+.tile b{font:600 15px/1.25 Lora,serif}
+.tile small{font:13px "Courier Prime",monospace;color:var(--mute)}
+.tile.done{background:transparent}
+.tile.done small{color:var(--teal)}
+.court{min-height:92px;border-radius:4px;background:repeating-linear-gradient(110deg,transparent 0 9px,rgba(120,150,150,.25) 9px 10px),var(--soft);display:grid;place-items:center;text-align:center;font:13px "Courier Prime",monospace;color:var(--mute);padding:8px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.pc{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;align-items:center;text-align:left;min-height:64px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:transparent}
+.pc:hover{border-color:var(--teal);background:var(--soft)}
+.pc svg{width:42px;height:42px}
+.pc b{display:block;font-size:15px;line-height:1.25}
+.pc small{display:block;font:13px/1.3 "Courier Prime",monospace;color:var(--mute)}
+@media(max-width:520px){.plan{grid-template-columns:repeat(2,minmax(0,1fr))}.court{display:none}}
+</style>
+
+<style>
+.side{display:grid;gap:18px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px}
+.note h3{font:400 20px/1.2 "Yeseva One",serif;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.note h3 small{font:13px "Courier Prime",monospace;color:var(--mute);white-space:nowrap}
+.note h4{font:600 13px/1.2 Lora,serif;color:var(--mute);margin:14px 0 6px}
+.note ul{list-style:none;margin:0;padding:0;font:14px/1.45 "Courier Prime",monospace;display:grid;gap:7px}
+.note li{padding-left:16px;position:relative}
+.note li::before{content:"•";position:absolute;left:2px;color:var(--teal)}
+.note .empty{color:var(--mute);font:italic 14px/1.5 Lora,serif;padding:0}
+.note .empty::before{content:none}
+.sus{display:grid;gap:12px}
+.sp{border-top:1px solid var(--line);padding-top:10px}
+.sp:first-child{border-top:0;padding-top:0}
+.sp b{font-size:15px}
+.sp i{display:block;font-size:13px;color:var(--mute)}
+.sp ul{margin-top:6px;gap:4px;font-size:13px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+</style>
+
+<style>
+.q{margin:0 0 22px}
+.q h3{font:600 17px/1.35 Lora,serif;margin:0 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:46px;padding:9px 14px;border:1.5px solid var(--line);border-radius:8px;background:transparent}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--soft);font-weight:600}
+.opt::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--mute);flex:none}
+.opt[aria-pressed=true]::before{border-color:var(--teal);background:radial-gradient(var(--teal) 45%,transparent 50%)}
+.err{color:var(--red);font-size:15px;min-height:1.4em;margin:6px 0 0}
+.score{display:grid;gap:6px;margin:6px 0 18px;padding:14px 16px;border:2px solid var(--teal);border-radius:8px}
+.score strong{font:400 24px/1.2 "Yeseva One",serif;color:var(--teal)}
+.score div{font-size:15px}
+.score .ok{color:var(--teal)}.score .no{color:var(--red)}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:40px;display:flex;align-items:center}
+</style>
+
+<main class="main">
+<section class="page" aria-live="polite">
+  <p class="where" id="where"></p>
+  <h2 id="title"></h2>
+  <div id="body"></div>
+</section>
+<aside class="side">
+  <div class="note" id="notebook">
+    <h3>Notebook <small id="count"></small></h3>
+    <h4>Evidence</h4><ul id="ev"></ul>
+    <h4>What people told you</h4><ul id="st"></ul>
+  </div>
+  <div class="note">
+    <h3>Suspects</h3>
+    <div class="sus" id="sus"></div>
+  </div>
+  <button class="btn" id="restart">Start the case again</button>
+</aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const START=23*60+40, LIMIT=380;
+
+const CL={
+ cup:['e',"Silver cup in the study: leftover kadha smells strongly bitter."],
+ key:['e',"Study key was in Rao Saheb's own pocket. Windows barred, no other door."],
+ will:['e',"Draft new will (to sign tomorrow): half to charity, haveli to Meera, Kabir only a small allowance, Lata keeps her cottage."],
+ note:['e',"Rao Saheb's notebook, tonight: \"Jaipur payments: ₹38 lakh missing? Settle this before Desai comes at 9.\""],
+ pills:['e',"Heart tablets in his bedroom: 30 filled yesterday, only 10 left. He took 1 a day."],
+ honey:['e',"His honey jar on Lata's tray: white gritty grains at the bottom."],
+ ledger:['e',"Secretary's office: Jaipur payments ledger with pages cut out neatly by a blade."],
+ mud:['e',"Kabir's muddy shoes by the garden door; a costly whisky missing from the cellar."],
+ emptyCup:['e',"Hall cupboard: empty and thick with dust. Not opened for weeks."],
+ argument:['s',"Lata: at 9 p.m. Rao Saheb shouted at Kabir, \"Tomorrow you get nothing!\""],
+ kadha:['s',"Lata: kadha made at 9:45. Blackout 9:50 to 10:00; the tray sat alone in the pantry. He drank it at 10:00 and said it was bitter."],
+ torchesP:['s',"Lata: torches are kept in the pantry drawer, under the tray table. Nothing kept in the hall cupboard since summer."],
+ medsV:['s',"Lata: Vikram arranges all of Rao Saheb's tablets. She never touches them."],
+ debtK:['s',"Kabir: has business debts; his father refused to help."],
+ manSeen:['s',"Kabir: during the blackout, through the pantry window, saw a man in a dark jacket at the tray table."],
+ lockedAlive:['s',"Meera: at 10:30 she heard her father lock the door himself and say \"Good night, beta.\""],
+ snake:['s',"Meera: at dinner he said, \"There is a snake in this house. Tomorrow Desai will deal with it.\""],
+ docTime:['s',"Dr Sethi: overdose of his own heart tablets. They act slowly; death about 11:30, so swallowed between about 9:30 and 10:30."],
+ docTorch:['s',"Dr Sethi: during the blackout Vikram left the library \"to fetch a torch\" for 5 or 6 minutes."],
+ pillsHanded:['s',"Dr Sethi: gave the refilled bottle of 30 to Vikram yesterday to put in Rao Saheb's room."],
+ vikHall:['s',"Vikram: now admits he left the library, \"to get a torch from the hall cupboard\"."],
+ silent:['s',"Vikram: confronted about the torches, refuses to say anything more."],
+ torchSeen:['s',"Nisha: her phone photo at 9:55 shows torchlight in the pantry window; she saw someone in white in the garden."]
+};
+const ORDER=Object.keys(CL);
+const P={
+ kabir:{n:'Kabir Rathore',r:"Son, 35",w:'White kurta',c:'#c4a35a'},
+ meera:{n:'Meera Rathore',r:'Daughter, a lawyer',w:'Maroon shawl',c:'#8a2e3b'},
+ doctor:{n:'Dr Anand Sethi',r:'Family doctor, old friend',w:'Brown shawl',c:'#7a5a3a'},
+ vikram:{n:'Vikram Joshi',r:'Private secretary, 12 years',w:'Black Nehru jacket',c:'#2c2c34'},
+ lata:{n:'Lata-bai',r:'Housekeeper, 25 years',w:'Green saree',c:'#2f7a4f'},
+ nisha:{n:'Nisha Kapoor',r:'Artist, painting the haveli',w:'Yellow raincoat',c:'#d9a31e'}};
+const PLACES=[
+ ['study','The study','upstairs',30],['bedroom',"Rao Saheb's bedroom",'upstairs',20],['office',"Secretary's office",'ground floor',20],
+ ['library','Library','ground floor',20],null,['hall','Entrance hall','ground floor',10],
+ ['pantry','Pantry & kitchen','ground floor',20],['garden','Garden door & cellar','outside',20]];
+const face=c=>`<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="${c}"/><circle cx="21" cy="17" r="7.5" fill="#f1e4cc"/><path d="M8 38c3-8 8-12 13-12s10 4 13 12" fill="#f1e4cc"/></svg>`;
+const has=(S,...k)=>k.every(x=>S.clues.includes(x));
+
+const SC={
+start:{w:'Neelkanth Haveli · 11:40 p.m.',t:'A storm, and a death',p:[
+ "Rain has hammered the hills of Kesargarh since evening. A landslide has blocked the only road down the mountain. Nobody can leave Neelkanth Haveli tonight, and nobody can come in.",
+ "You are a detective, stuck here as a guest. At 11:30 a scream rang through the old house. The servants broke open the study door and found the owner, <b>Rao Saheb Devendra Rathore</b>, 74, dead in his armchair.",
+ "The study door had been locked from the inside. The key was in his own pocket.",
+ "The police radioed: they will reach the haveli at <b>6:00 a.m.</b> Until then, it is up to you. Every search and every conversation uses up time, so you cannot do everything. Choose carefully.",
+ "<b>How to play.</b> Search rooms and question people. Statements and evidence go into your notebook. Inside a conversation you can <b>show a clue</b> to that person. The right clue to the right person can break a lie. At dawn you must explain who did it, how, when, why, and how the locked door fits in."],
+ c:[{l:'Begin the investigation',to:'hub',main:1}]},
+
+study:{place:1,w:'Upstairs · the study',t:'The locked study',give:['cup','key','will','note'],p:[
+ "The study smells of old books and sandalwood. Rao Saheb sits in his leather armchair as if asleep. Someone has laid a shawl over him.",
+ "On the side table is an empty silver cup. A little brown kadha is left at the bottom. It smells bitter, far more bitter than ginger and tulsi should.",
+ "In his waistcoat pocket you find the study key. The windows have iron bars, like every window in the haveli. There is no other door.",
+ "On the desk lies a fresh document: a draft of a new will, to be signed tomorrow. Half of everything goes to a hospital charity. The haveli goes to his daughter Meera. His son Kabir gets only a small monthly allowance. Lata, the housekeeper, keeps her cottage.",
+ "Beside it is his small black notebook. The last line, written tonight in shaky ink: <q>Jaipur payments: ₹38 lakh missing? Settle this before Desai comes at 9.</q> Mr Desai is the family lawyer."],
+ again:["Rao Saheb lies still under the shawl. You have already searched this room carefully."]},
+bedroom:{place:1,w:'Upstairs · bedroom',t:"Rao Saheb's bedroom",give:['pills'],p:[
+ "The bedroom is next to the study. Everything is neat, almost too neat.",
+ "On the bedside table stands his heart medicine, a brown bottle of tablets. The label says 30 tablets, filled yesterday by Dr Sethi.",
+ "You count them twice. Only 10 are left. Rao Saheb took one tablet a day. Twenty tablets have vanished in a single day."],
+ again:["The bottle with its ten tablets still stands by the bed."]},
+office:{place:1,w:"Ground floor · secretary's office",t:'Rows of files',give:['ledger'],p:[
+ "Vikram Joshi's office is tidy. Files stand in perfect rows, each one labelled in neat handwriting.",
+ "One thick ledger is marked <q>Jaipur Mills: Payments</q>. Near the end, several pages have been cut out, very neatly, close to the spine, with a sharp blade.",
+ "Someone did not want those payments to be seen."],
+ again:["The ledger with its missing pages lies where you left it."]},
+library:{place:1,w:'Ground floor · library',t:'The library',p:[
+ "The library is warm. A chess game stands half-finished on a small table, with two cold cups of tea beside it.",
+ "A candle has burned down to a stub. Someone sat here in the dark.",
+ "You look carefully, but there is nothing here you can use. That was time you might need later."],
+ again:["The unfinished chess game. Nothing more to learn here."]},
+hall:{place:1,w:'Ground floor · entrance hall',t:'The tall cupboard',give:['emptyCup'],p:[
+ "The entrance hall has a tall carved cupboard. You open it. It is empty except for one old umbrella.",
+ "A thick layer of dust lies on every shelf. There are no finger marks at all. Nobody has opened this cupboard for weeks."],
+ again:["The dusty, empty cupboard."]},
+pantry:{place:1,w:'Ground floor · pantry',t:"Lata's tray",give:['honey'],p:[
+ "The pantry is behind the kitchen. Its small window looks out onto the garden.",
+ "Lata's silver tray still sits on the table: a kettle of kadha, a sugar bowl, and a small jar of honey with <q>Rao Saheb</q> painted on the lid.",
+ "You tip the honey jar towards the lamp. At the bottom are white, gritty grains that have not dissolved. Honey should not feel like sand.",
+ "In the drawer under the table lie three torches."],
+ again:["The tray and the gritty honey jar, untouched."]},
+garden:{place:1,w:'Outside · garden door',t:'Mud and an empty shelf',give:['mud'],p:[
+ "By the garden door stands a pair of expensive men's shoes, thick with fresh mud. Kabir's initials are stitched inside.",
+ "The wine cellar opens from the garden. On one shelf there is a clean, dust-free gap. The cellar register lists it: a 30-year-old whisky worth several lakhs."],
+ again:["The muddy shoes and the gap on the cellar shelf."]},
+
+lata:{who:'lata',w:'Kitchen',t:'Lata-bai',give:['argument','kadha'],say:["Was in the storeroom finding candles during the blackout.","Carried the kadha up at 10:00 and watched him drink it."],p:[
+ "Lata-bai sits on a stool in the kitchen in her green saree, her eyes red. She has served this family for 25 years.",
+ "<q>At nine o'clock Rao Saheb and Kabir-baba had a terrible fight in the dining room. I heard Rao Saheb shout: Tomorrow you get nothing!</q>",
+ "<q>At 9:45 I made his kadha, like every night. Ginger, tulsi, and his honey. I left it on the tray in the pantry. At 9:50 the lights went out because of the storm.</q>",
+ "<q>I went to the storeroom for candles. It took me ten minutes. When the lights came back at 10:00, I carried the tray up. He drank it while I watched. He said it was too bitter, but he finished it.</q>"],
+ again:["Lata-bai twists the end of her saree and waits for your question."],
+ q:[{id:'lq1',l:'Ask who knew about his honey',p:["<q>Everyone! He took honey instead of sugar and joked about it at every meal. Even the guests knew.</q>"]},
+    {id:'lq2',l:'Ask where the torches are kept',give:['torchesP'],p:["<q>In the pantry drawer, right under the tray table. The hall cupboard? Nothing has been kept there since summer. Why do you ask?</q>"]}],
+ show:{pills:'lataPills',medsV:'lataPills',honey:'lataHoney'}},
+lataPills:{who:'lata',w:'Kitchen',t:'The tablets',give:['medsV'],p:["<q>His medicines? I never touch them, beta. Vikram-bhai arranges all his tablets. He is very strict about it.</q>"]},
+lataHoney:{who:'lata',w:'Kitchen',t:'The honey',say:["Shocked about the honey; swears she did not know."],p:["Her hand flies to her mouth.","<q>I spooned that honey in myself... Hai Ram. I swear on my children, I did not know.</q> Her shock looks real."]},
+
+kabir:{who:'kabir',w:'The drawing room',t:'Kabir',say:["Says he went to his room after the fight and slept until the scream."],p:[
+ "Kabir stands at the window in a white kurta, a glass in his hand. His eyes are red, but he looks more angry than sad.",
+ "<q>Yes, we fought. He wanted to control my life, as always. He said tomorrow I would get nothing.</q>",
+ "<q>After that I went to my room and slept. I heard nothing until the scream.</q>"],
+ again:["Kabir refills his glass and looks at you sideways."],
+ q:[{id:'kq1',l:'Ask what the fight was about',give:['debtK'],p:["<q>Money. My business failed. I asked him for help and he laughed at me.</q>"]}],
+ show:{mud:'kabirMud',will:'kabirWill'}},
+kabirMud:{who:'kabir',w:'The drawing room',t:'The muddy shoes',give:['manSeen'],say:["Admits he lied: took the whisky and was in the garden during the blackout."],p:[
+ "His face changes. He sits down slowly.",
+ "<q>All right. I didn't sleep. I took a bottle of whisky from the cellar to sell in Mumbai. I needed the money.</q>",
+ "<q>I was in the garden when the lights went out. Through the pantry window I saw a torch moving. A man in a dark jacket was standing at the table where Lata keeps the tray. I couldn't see his face.</q>",
+ "<q>I didn't want anyone to see me with the bottle, so I hid behind the hedge.</q>"]},
+kabirWill:{who:'kabir',w:'The drawing room',t:'The new will',say:["Seemed truly surprised by the draft will."],p:["He reads the line about the allowance and laughs bitterly. <q>So he really meant it.</q>","He seems genuinely surprised. He had never seen this draft before."]},
+
+meera:{who:'meera',w:'The courtyard veranda',t:'Meera',give:['lockedAlive'],say:["On a phone call in the courtyard 9:44 to 10:05 (call log confirms).","Heard her father lock his door and speak at 10:30."],p:[
+ "Meera, Rao Saheb's daughter, is a lawyer from Mumbai. She sits very straight in a maroon shawl, holding her phone.",
+ "<q>I was in the courtyard on the phone with my husband from 9:44 until after the lights came back.</q> She shows you the call log: 9:44 p.m., 21 minutes.",
+ "<q>At 10:30 I went up to say good night. Papa didn't open the door, but I heard him turn the key and say: Good night, beta, we will talk tomorrow. He sounded tired, but he was alive.</q>"],
+ again:["Meera looks up from her phone, waiting."],
+ q:[{id:'mq1',l:'Ask how her father seemed at dinner',p:["<q>Distracted. Angry with Kabir, of course. And he kept looking at Vikram's papers.</q>"]}],
+ show:{note:'meeraNote',will:'meeraWill'}},
+meeraNote:{who:'meera',w:'The courtyard veranda',t:'The notebook',give:['snake'],p:["She reads the line about Jaipur and goes very quiet.","<q>At dinner Papa said something strange to me. He said: There is a snake in this house, Meera. Tomorrow Desai will deal with it. I thought he meant Kabir.</q>"]},
+meeraWill:{who:'meera',w:'The courtyard veranda',t:'The new will',say:["Says she did not know the haveli was being left to her."],p:["<q>The haveli to me? I didn't know. I don't even want it.</q> She looks shaken, not pleased."]},
+
+doctor:{who:'doctor',w:'The library doorway',t:'Dr Sethi',give:['docTime'],p:[
+ "Dr Anand Sethi, the family doctor and Rao Saheb's friend for 40 years, stands wrapped in a brown shawl.",
+ "<q>I examined him. The signs fit an overdose of his own heart tablets. Too many of them slow the heart until it stops.</q>",
+ "<q>Those tablets act slowly. He died around 11:30, so he probably swallowed them somewhere between 9:30 and 10:30.</q>"],
+ again:["Dr Sethi polishes his spectacles, waiting."],
+ q:[{id:'dq1',l:'Ask where he was during the blackout',give:['docTorch'],say:["Was playing chess with Vikram in the library."],p:["<q>Playing chess with Vikram in the library. When the lights went out, Vikram said he would fetch a torch. He was gone five or six minutes. I sat in the dark like an old fool.</q>"]},
+    {id:'dq2',l:'Ask what he gets in the will',say:["Gets only Rao Saheb's books; nothing changes for him."],p:["<q>His books. That's all. Nothing changes for me in the new will.</q>"]}],
+ show:{pills:'docPills'}},
+docPills:{who:'doctor',w:'The library doorway',t:'The missing tablets',give:['pillsHanded'],p:["<q>Twenty missing? Impossible.</q>","<q>I refilled that bottle yesterday, thirty tablets, and gave it to Vikram to put in Rao Saheb's room. Vikram always handles his medicines.</q>"]},
+
+vikram:{who:'vikram',w:"The secretary's desk",t:'Vikram',say:["Says he never left the library during the blackout.","Suggests Rao Saheb took too many tablets by mistake."],p:[
+ "Vikram Joshi, the private secretary, wears a neat black Nehru jacket. He has worked for Rao Saheb for twelve years.",
+ "<q>A terrible night. His heart was weak. Perhaps he took too many tablets by mistake. He had become forgetful.</q>",
+ "<q>During the blackout? Doctor-saheb and I sat in the library and waited. I never left the room.</q>"],
+ again:["Vikram straightens a pen on the desk and gives you a polite smile."],
+ q:[{id:'vq1',l:'Ask about the Jaipur payments',say:["Says the Jaipur payments are routine and in order."],p:["<q>Jaipur? Routine payments to the mills. Everything is in order. Mr Desai will confirm it.</q>","A thin line of sweat shines on his forehead."]}],
+ show:{docTorch:'vikTorch',ledger:'vikLedger',manSeen:'vikMan',pillsHanded:'vikPills',medsV:'vikPills',emptyCup:S=>has(S,'vikHall')?'vikBroken':null,torchesP:S=>has(S,'vikHall')?'vikBroken':null}},
+vikTorch:{who:'vikram',w:"The secretary's desk",t:'Five minutes in the dark',give:['vikHall'],p:["He blinks.","<q>Ah, yes. I forgot. I went to fetch a torch from the cupboard in the hall. I was back in a few minutes. It is not important.</q>"]},
+vikLedger:{who:'vikram',w:"The secretary's desk",t:'The missing pages',say:["Claims Rao Saheb cut out the ledger pages himself to send to the lawyer."],p:["<q>Rao Saheb cut those pages out himself, to send to Mr Desai.</q> He says it smoothly.","But you found no loose pages in the study."]},
+vikMan:{who:'vikram',w:"The secretary's desk",t:'A dark jacket',p:["<q>Many people wear dark clothes, detective.</q> His hand goes to the buttons of his black jacket."]},
+vikPills:{who:'vikram',w:"The secretary's desk",t:'The bottle',say:["Admits he put the new bottle in the bedroom; says he never counted the tablets."],p:["<q>Yes, I put the bottle in his room. I did not count the tablets. Why would I?</q>"]},
+vikBroken:{who:'vikram',w:"The secretary's desk",t:'The empty cupboard',give:['silent'],p:["You explain calmly: the hall cupboard has not been opened for weeks, and the torches are kept in the pantry drawer, right under Rao Saheb's tray.","Vikram says nothing for a long time. A clock ticks somewhere.","<q>I will not say another word until my lawyer is here.</q>"]},
+
+nisha:{who:'nisha',w:'The veranda',t:'Nisha',give:['torchSeen'],say:["Was sketching on the veranda all evening."],p:[
+ "Nisha Kapoor, an artist painting the haveli for a book, sits on the veranda in a yellow raincoat with a lantern beside her.",
+ "<q>When the lights went out I took a photo of the dark haveli. It looked magical. My phone says 9:55.</q>",
+ "She shows you. The whole house is black except one small window, the pantry. Inside it glows the round light of a torch.",
+ "<q>I also saw someone in white run across the garden. Kabir, I think.</q>"],
+ again:["Nisha is adding rain to her sketch."],
+ q:[{id:'nq1',l:'Ask what she thinks of the family',p:["<q>Kabir is loud, Meera is careful, and Vikram watches everything. Rao Saheb was kind to me. He asked me to paint his study tomorrow.</q>"]}],
+ show:{}},
+
+dawn:{w:'Neelkanth Haveli · 6:00 a.m.',t:'Headlights in the rain',p:[
+ "Headlights sweep across the courtyard. A police jeep crawls up the muddy drive. The inspector steps out and shakes the rain from his cap.",
+ "<q>Detective. I'm told you have been busy. Tell me what happened here.</q>",
+ "Your time to investigate is over."],
+ c:[{l:'Give your explanation',to:'accuse',main:1}]}
+};
+
+const QS=[
+ {k:'who',q:'Who poisoned Rao Saheb?',o:[['kabir','Kabir, his son'],['meera','Meera, his daughter'],['doctor','Dr Sethi, the doctor'],['vikram','Vikram, the secretary'],['lata','Lata-bai, the housekeeper'],['nisha','Nisha, the artist']],a:'vikram'},
+ {k:'how',q:'How was the poison given?',o:[['whisky','In a glass of whisky'],['honey','Crushed tablets mixed into the honey for his kadha'],['inject','An injection while he slept'],['swap','Tablets swapped in his medicine bottle']],a:'honey'},
+ {k:'when',q:'When was the poison put in?',o:[['nine','During the 9 p.m. argument'],['black','During the blackout, 9:50 to 10:00'],['ten30','After he locked his door at 10:30'],['eleven','Around 11:30, just before he died']],a:'black'},
+ {k:'lock',q:'How does the locked study fit in?',o:[['passage','The killer used a secret passage'],['copy','The killer had a copied key'],['self','Nobody entered. He locked the door himself, already poisoned'],['window','The killer escaped through a window']],a:'self'},
+ {k:'why',q:'Why was he killed?',o:[['inherit','To inherit under the old will'],['job','Fear of losing a job under the new will'],['jaipur','He had discovered the missing Jaipur money'],['revenge','Revenge for an old insult']],a:'jaipur'}];
+
+const SOLUTION=[
+ "<b>Who:</b> Vikram Joshi. For months he had been stealing from the Jaipur mill payments, ₹38 lakh in all. Rao Saheb found out and planned to settle it with the lawyer, Mr Desai, at 9 a.m. That is the <q>snake in the house</q>.",
+ "<b>How:</b> Vikram received the refilled bottle of 30 heart tablets from Dr Sethi and kept back 20. He crushed them and stirred the powder into the honey jar. Only Rao Saheb took honey, so nobody else would be harmed. Some grains did not dissolve.",
+ "<b>When:</b> During the blackout (9:50 to 10:00), while Lata was in the storeroom. Vikram told Dr Sethi he was fetching a torch. Torches are kept in the pantry drawer, right under the tray, which gave him an excuse to be there. Kabir saw a man in a dark jacket at the tray, and Nisha's photo shows a torch in the pantry window at 9:55.",
+ "<b>The lie:</b> Vikram first said he never left the library. When caught, he said he went to the hall cupboard. But that cupboard is empty and has not been opened for weeks.",
+ "<b>The locked door:</b> Nobody entered the study. The tablets act slowly. Rao Saheb drank the kadha at 10:00, locked his own door at 10:30 (Meera heard him), and died around 11:30.",
+ "<b>Red herrings:</b> Kabir lied too, but only to hide a stolen whisky bottle. Lata made the kadha but did not know about the honey. Meera was on a phone call. Dr Sethi was in the library the whole time."];
+
+let S;
+const fresh=()=>({at:'start',min:0,clues:[],met:[],seen:[],asked:[],says:{},ans:{},flash:'',showing:false,done:false});
+try{S=JSON.parse(localStorage.getItem('haveliCase'))}catch(e){}
+if(!S||!SC[S.at]&&S.at!=='hub'&&S.at!=='accuse'&&S.at!=='end'||!Array.isArray(S.clues))S=fresh();
+const save=()=>{try{localStorage.setItem('haveliCase',JSON.stringify(S))}catch(e){}};
+
+const fmt=m=>{let t=(START+m)%1440,h=Math.floor(t/60),mm=t%60,ap=h>=12?'p.m.':'a.m.';h=h%12||12;return `${h}:${String(mm).padStart(2,'0')} ${ap}`};
+function addClues(list){const nw=(list||[]).filter(k=>!S.clues.includes(k));S.clues.push(...nw);return nw}
+function addSay(who,lines){if(!who||!lines)return;S.says[who]=S.says[who]||[];lines.forEach(l=>{if(!S.says[who].includes(l))S.says[who].push(l)})}
+
+function sideRender(){
+ const left=Math.max(0,LIMIT-S.min);
+ $('clk').textContent=fmt(Math.min(S.min,LIMIT));
+ $('left').textContent=left>0?`${Math.floor(left/60)} h ${left%60} min until the police`:'Police have arrived';
+ $('mfill').style.width=(left/LIMIT*100)+'%';$('meter').classList.toggle('low',left<60);
+ $('nbLink').textContent=`Notebook · ${S.clues.length} clues`;
+ $('count').textContent=`${S.clues.length} of ${ORDER.length}`;
+ const ev=ORDER.filter(k=>S.clues.includes(k)&&CL[k][0]==='e'),st=ORDER.filter(k=>S.clues.includes(k)&&CL[k][0]==='s');
+ $('ev').innerHTML=ev.length?ev.map(k=>`<li>${CL[k][1]}</li>`).join(''):'<li class="empty">Nothing yet. Search the rooms.</li>';
+ $('st').innerHTML=st.length?st.map(k=>`<li>${CL[k][1]}</li>`).join(''):'<li class="empty">Nothing yet. Question the people.</li>';
+ $('sus').innerHTML=Object.entries(P).map(([k,p])=>{const s=S.says[k]||[];return `<div class="sp"><b>${p.n}</b><i>${p.r} · wearing ${p.w.toLowerCase()}</i>${s.length?`<ul>${s.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</div>`}).join('');
+}
+
+function cost(n){return `<span class="c">${n} min</span>`}
+function hubHTML(){
+ let h=`<p class="txt">Where will you go next? Rooms you have searched are marked. Questioning someone for the first time takes 20 minutes.</p>`;
+ h+=`<h3 class="sub">Search the haveli</h3><div class="plan">`+PLACES.map(pl=>{if(!pl)return `<div class="court">open courtyard · rain</div>`;
+   const [id,n,fl,c]=pl,d=S.seen.includes(id);return `<button class="tile${d?' done':''}" data-to="${id}"><b>${n}</b><small>${d?'✓ searched':fl+' · '+c+' min'}</small></button>`}).join('')+`</div>`;
+ h+=`<h3 class="sub">Question someone</h3><div class="people">`+Object.entries(P).map(([k,p])=>{const m=S.met.includes(k);
+   return `<button class="pc" data-to="${k}">${face(p.c)}<span><b>${p.n}</b><small>${p.w}${m?' · ✓ met':' · 20 min'}</small></span></button>`}).join('')+`</div>`;
+ h+=`<div class="choices"><button class="ch red" data-to="accuse">I am ready. Make my accusation now<span class="c">ends the case</span></button></div>`;
+ return h;
+}
+
+function personExtras(sc,base){
+ const id=base;const ps=SC[id];let h='';
+ if(S.showing){
+   h+=`<h3 class="sub">Which clue will you show ${P[ps.who].n.split(' ')[0]}?</h3>`;
+   if(!S.clues.length)h+=`<p class="flash">You have no clues yet.</p>`;
+   h+=`<div class="choices">`+ORDER.filter(k=>S.clues.includes(k)).map(k=>`<button class="ch" data-show="${k}"><span>${CL[k][1]}</span>${cost(5)}</button>`).join('')+`<button class="ch" data-act="noshow">Never mind</button></div>`;
+   return h;}
+ const qs=(ps.q||[]).filter(q=>!S.asked.includes(q.id));
+ h+=`<div class="choices">`+qs.map(q=>`<button class="ch" data-ask="${q.id}"><span>${q.l}</span>${cost(10)}</button>`).join('')+
+   `<button class="ch main2" data-act="show"><span>Show a clue from your notebook</span>${cost(5)}</button>`+
+   `<button class="ch" data-to="hub">Back to the haveli</button></div>`;
+ return h;
+}
+
+function render(nw){
+ const at=S.at;let w='',t='',h='';
+ if(S.flash){h+=`<p class="flash">${S.flash}</p>`}
+ if(at==='hub'){w=`Neelkanth Haveli · ${fmt(S.min)}`;t='The haveli';h+=hubHTML()}
+ else if(at==='accuse'){w=`Neelkanth Haveli · ${fmt(Math.min(S.min,LIMIT))}`;t='Your explanation';h+=accuseHTML()}
+ else if(at==='end'){w='Neelkanth Haveli · morning';t=endTitle();h+=endHTML()}
+ else{
+  const sc=SC[at];w=sc.w;t=sc.t;
+  const base=sc.base||at;
+  let ps=sc.p;
+  if(sc.place&&S._again)ps=sc.again;
+  if(sc.who&&!sc.base&&P[at]&&S._again)ps=sc.again;
+  if(S._q)ps=S._q;
+  h+=ps.map(x=>`<p>${x}</p>`).join('');
+  (nw||[]).forEach(k=>{h+=`<div class="newclue"><b>New in your notebook</b>${CL[k][1]}</div>`});
+  if(sc.c)h+=`<div class="choices">`+sc.c.map(c=>`<button class="ch${c.main?' main2':''}" data-to="${c.to}">${c.l}</button>`).join('')+`</div>`;
+  else if(sc.who)h+=personExtras(sc,sc.who);
+  else h+=`<div class="choices"><button class="ch" data-to="hub">Back to the haveli</button></div>`;
+ }
+ $('where').textContent=w;$('title').textContent=t;
+ $('body').innerHTML=`<div class="txt fade">${h}</div>`;
+ sideRender();
+}
+
+function spend(n){S.min+=n;if(S.min>=LIMIT&&!S.done){S.min=LIMIT;return true}return false}
+function enter(id){
+ S.flash='';S.showing=false;S._q=null;S._again=false;
+ if(id==='hub'||id==='accuse'){S.at=id;save();render();top();return}
+ const sc=SC[id];
+ let c=0,again=false;
+ if(sc.place){if(S.seen.includes(id))again=true;else c=PLACES.find(p=>p&&p[0]===id)[3]}
+ else if(P[id]){if(S.met.includes(id))again=true;else c=20}
+ if(c&&spend(c)){S.at='dawn';save();render();top();return}
+ S.at=id;S._again=again;let nw=[];
+ if(!again){nw=addClues(sc.give);if(sc.place)S.seen.push(id);if(P[id])S.met.push(id);addSay(sc.who,sc.say)}
+ save();render(nw);top();
+}
+function ask(qid){
+ const ps=SC[S.at],q=ps.q.find(x=>x.id===qid);
+ if(spend(10)){S.at='dawn';save();render();top();return}
+ S.asked.push(qid);S.showing=false;S.flash='';const nw=addClues(q.give);addSay(ps.who,q.say);S._q=q.p;S._again=false;save();render(nw);
+}
+function showClue(k){
+ const who=SC[S.at].who,ps=SC[who];
+ if(spend(5)){S.at='dawn';save();render();top();return}
+ let tgt=ps.show[k];if(typeof tgt==='function')tgt=tgt(S);
+ S.showing=false;S._q=null;
+ if(tgt){S.at=tgt;S.flash='';S._again=false;const sc=SC[tgt];const nw=addClues(sc.give);addSay(sc.who,sc.say);save();render(nw);top();}
+ else{S.at=who;S._again=true;S.flash=`You show ${P[who].n.split(' ')[0]} the clue. They look at it, then at you. It does not seem to mean anything special to them.`;save();render()}
+}
+function top(){const pg=document.querySelector('.page');if(pg.getBoundingClientRect().top<0)pg.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function accuseHTML(){
+ let h=`<p>Everyone is gathered in the courtyard as the rain eases. ${S.min>=LIMIT?'The inspector':'The household'} waits for you to speak. Answer all five questions.</p>`;
+ h+=QS.map(q=>`<div class="q"><h3>${q.q}</h3><div class="opts">`+q.o.map(([v,l])=>`<button class="opt" data-q="${q.k}" data-v="${v}" aria-pressed="${S.ans[q.k]===v}">${l}</button>`).join('')+`</div></div>`).join('');
+ h+=`<p class="err" id="err"></p><div class="choices"><button class="ch main2" data-act="submit">Present my solution</button>`;
+ if(S.min<LIMIT)h+=`<button class="ch" data-to="hub">Wait, I need to investigate more</button>`;
+ return h+`</div>`;
+}
+const score=()=>QS.filter(q=>S.ans[q.k]===q.a).length;
+function endTitle(){const w=S.ans.who,s=score();if(w!=='vikram')return 'The wrong person';return s===5?'Case closed':s>=3?'The right man':'Not enough proof'}
+function endHTML(){
+ const w=S.ans.who,s=score();let p=[];
+ if(w==='vikram'){
+  if(s===5)p=["You lay it all out: the stolen Jaipur money, the twenty missing tablets, the crushed powder in the honey, the trip to the pantry in the dark, and the lie about the hall cupboard.","Vikram's polite face finally cracks. <q>Twelve years I served him,</q> he whispers. <q>He was going to put me in jail.</q>","The inspector puts the handcuffs on. Meera takes your hand. <q>Thank you. Papa would have liked you.</q>"];
+  else if(s>=3)p=["You name Vikram, and the inspector agrees he is the man. But parts of your explanation do not hold together.","He is arrested, but his lawyer will have an easy time pointing at the gaps. It will be a long trial."];
+  else p=["You name Vikram, but your explanation is full of holes.","<q>A hunch is not evidence, detective,</q> says the inspector. Vikram is questioned and allowed to leave. Weeks later he disappears, along with the Jaipur money."];
+ }else{
+  const t={kabir:"You accuse Kabir. He shouts that he only stole a whisky bottle. The inspector arrests him, but the case against him for murder falls apart within a week. The real killer smiles politely at the funeral.",
+   meera:"You accuse Meera. She calmly shows the inspector her call log. You look foolish, and the real killer stays free.",
+   doctor:"You accuse Dr Sethi. The old doctor is shattered. But he never left the library, and the case collapses. The real killer stays free.",
+   lata:"You accuse Lata-bai. She weeps. She made the kadha, but she never knew what was in the honey. You have blamed an innocent woman, and the real killer goes free.",
+   nisha:"You accuse Nisha. She stares at you, then shows the inspector her photo of the pantry window. It proves someone else was there. The real killer stays free."};
+  p=[t[w]];
+ }
+ let h=p.map(x=>`<p>${x}</p>`).join('');
+ h+=`<div class="score"><strong>${s} of 5 correct</strong>`+QS.map(q=>{const ok=S.ans[q.k]===q.a;const chosen=q.o.find(o=>o[0]===S.ans[q.k]);return `<div class="${ok?'ok':'no'}">${ok?'✓':'✗'} ${q.q} <i>You said: ${chosen?chosen[1]:'—'}</i></div>`}).join('')+
+   `<div style="color:var(--mute)">Clues found: ${S.clues.length} of ${ORDER.length} · time used: ${Math.floor(S.min/60)} h ${S.min%60} min</div></div>`;
+ h+=`<details><summary>Read the full solution</summary>${SOLUTION.map(x=>`<p>${x}</p>`).join('')}</details>`;
+ h+=`<div class="choices"><button class="ch main2" data-act="again">Play again from the start</button></div>`;
+ return h;
+}
+
+$('body').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.q){S.ans[b.dataset.q]=b.dataset.v;save();document.querySelectorAll(`.opt[data-q="${b.dataset.q}"]`).forEach(o=>o.setAttribute('aria-pressed',o===b));const er=$('err');if(er)er.textContent='';return}
+ if(b.dataset.ask)return ask(b.dataset.ask);
+ if(b.dataset.show)return showClue(b.dataset.show);
+ const a=b.dataset.act;
+ if(a==='show'){S.showing=true;S.flash='';render();return}
+ if(a==='noshow'){S.showing=false;render();return}
+ if(a==='submit'){const miss=QS.filter(q=>!S.ans[q.k]);if(miss.length){$('err').textContent=`Answer every question first (${miss.length} left).`;return}S.done=true;S.at='end';save();render();top();return}
+ if(a==='again'){S=fresh();save();render();top();return}
+ if(b.dataset.to)enter(b.dataset.to);
+});
+$('restart').addEventListener('click',()=>{S=fresh();save();render();top()});
+render();
+}
+</script>
+<a href="../index.html" id="homeBtn" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,20,30,.82);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">&#8962; Home</a>
+</body>
+</html>

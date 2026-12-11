@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play and Learn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful family arcade; welcoming to kids, fine for adults
+   IDEA: a toy-shop window with three shelves: science videos, games, stories
+   PICTURE: a night-sky hill scene with a little rocket, planet and castle, linking the three worlds
+   COLOUR/TYPE: deep indigo sky band, sunny yellow, coral, sea teal; Baloo 2 + Nunito
+   LAYOUT: illustrated title band, sticky section links, three shelves of cards, video player pop-up */
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#14121c);--ink:light-dark(#2a2238,#f2ecff);--mute:light-dark(#6e6680,#b3abc6);--card:light-dark(#ffffff,#1f1b2b);--line:light-dark(#efe3cf,#342e46);--sun:#ffc83d;--coral:#ff6b5b;--sea:#18a999;--sky:#2b2257}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(220px,34vw,360px)}
+.hero .t{position:absolute;left:max(5vw,16px);top:clamp(18px,4vw,48px);right:16px;max-width:560px}
+.hero h1{font:800 clamp(38px,7vw,68px)/1 "Baloo 2",system-ui,sans-serif;margin:0;color:var(--sun);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hero p{margin:8px 0 0;font-size:clamp(16px,2.2vw,19px);color:#e9e4ff;max-width:40ch}
+.twinkle{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.rocket{animation:fly 4s ease-in-out infinite}
+@keyframes fly{50%{transform:translateY(-10px)}}
+@media(max-width:600px){.hero svg{height:180px}.hero .t{position:static;padding:16px 16px 22px}}
+</style>
+<header class="hero">
+<svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <rect width="1200" height="360" fill="#2b2257"/>
+ <g fill="#fff"><circle class="twinkle" cx="640" cy="50" r="2"/><circle cx="720" cy="120" r="1.5"/><circle class="twinkle" cx="820" cy="40" r="2.2" style="animation-delay:.8s"/><circle cx="900" cy="150" r="1.4"/><circle class="twinkle" cx="1000" cy="70" r="1.8" style="animation-delay:1.3s"/><circle cx="1120" cy="130" r="1.5"/><circle cx="560" cy="140" r="1.3"/><circle class="twinkle" cx="1160" cy="40" r="2" style="animation-delay:.4s"/></g>
+ <circle cx="1040" cy="120" r="46" fill="#ff9a5b"/><ellipse cx="1040" cy="120" rx="78" ry="16" fill="none" stroke="#ffc83d" stroke-width="6" transform="rotate(-18 1040 120)"/>
+ <g class="rocket" transform="translate(830 40)"><path d="M0 60 Q20 0 40 60 Z" fill="#ffffff"/><rect x="8" y="58" width="24" height="34" rx="6" fill="#ffffff"/><circle cx="20" cy="70" r="6" fill="#18a999"/><path d="M8 80 l-12 16 h12z M32 80 l12 16 h-12z" fill="#ff6b5b"/><path d="M12 92 q8 26 16 0z" fill="#ffc83d"/></g>
+ <path d="M0 280 Q200 230 420 262 T840 250 T1200 240 V360 H0Z" fill="#3c2f7a"/>
+ <path d="M0 312 Q260 282 520 304 T1040 296 T1200 300 V360 H0Z" fill="#18a999"/>
+ <g transform="translate(900 210)"><rect x="0" y="30" width="90" height="62" fill="#e6dcff"/><rect x="-6" y="14" width="26" height="78" fill="#d4c6ff"/><rect x="70" y="14" width="26" height="78" fill="#d4c6ff"/><g fill="#d4c6ff"><rect x="-6" y="6" width="8" height="10"/><rect x="10" y="6" width="8" height="10"/><rect x="70" y="6" width="8" height="10"/><rect x="86" y="6" width="8" height="10"/></g><path d="M34 92 v-26 a11 11 0 0 1 22 0 v26z" fill="#2b2257"/><path d="M83 14 v-26 l18 7 -18 7" fill="#ff6b5b"/></g>
+ <g transform="translate(640 268)"><circle r="16" fill="#7cc96b"/><circle cx="-5" cy="-4" r="4" fill="#fff"/><circle cx="6" cy="-4" r="4" fill="#fff"/><circle cx="-4" cy="-3" r="2" fill="#222"/><circle cx="7" cy="-3" r="2" fill="#222"/></g>
+</svg>
+<div class="t"><h1>Play and Learn</h1><p>Science cartoons, games and stories, all in one place. Tap anything to start.</p></div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;padding:8px max(4vw,12px);overflow-x:auto}
+.nav a{flex:none;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;background:var(--card);border:2px solid var(--line);white-space:nowrap;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover,.nav a:focus-visible{border-color:var(--sun);outline:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,12px) 60px}
+.shelf{padding-top:clamp(28px,5vw,48px)}
+.shelf h2{font:800 clamp(28px,4.5vw,40px)/1.1 "Baloo 2",sans-serif;margin:0}
+.shelf .lead{margin:4px 0 16px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{display:grid;grid-template-rows:auto 1fr;background:var(--card);border:2px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;text-align:left;padding:0;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--sun);outline:none}
+.card svg{display:block;width:100%;height:150px}
+.card .b{padding:12px 14px 14px;display:grid;gap:4px;align-content:start}
+.card b{font:800 20px/1.2 "Baloo 2",sans-serif}
+.card span{color:var(--mute);font-size:15px;line-height:1.4}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink)}
+.tag.age{background:#ffe7a8;color:#6b4c00}
+.tag.warn{background:#ffd3cd;color:#8a1f12}
+.note{margin:14px 0 0;font-size:15px;color:var(--mute)}
+.shelf h2{display:flex;align-items:center;gap:10px}
+.ic svg{width:clamp(38px,5vw,48px);height:clamp(38px,5vw,48px);display:block}
+.card{border-radius:24px;border-width:3px;box-shadow:0 6px 0 var(--line)}
+.card:hover,.card:focus-visible{transform:translateY(-4px) rotate(-.6deg)}
+#science .card{border-color:#ffe08a}#science .card:hover{border-color:#ffc83d}
+#games .card{border-color:#ffc2ba}#games .card:hover{border-color:#ff6b5b}
+#stories .card{border-color:#a8e6dd}#stories .card:hover{border-color:#18a999}
+.older{margin-top:20px}
+.older .card{border-color:#cbc2e6}.older .card:hover{border-color:#5b4b8a}
+.card b{font-size:21px}
+#science .card .b::before{content:"\25B6  Watch";font:800 13px Nunito,sans-serif;color:#b37f00}
+#science .card.soon .b::before{content:"Coming soon";color:var(--mute)}
+.card.soon{opacity:.6}
+.card img{display:block;width:100%;height:150px;object-fit:cover}
+.nav a.n1{background:#fff3c4;border-color:#ffe08a;color:#5c4300}.nav a.n2{background:#ffe1dc;border-color:#ffc2ba;color:#7a1f15}.nav a.n3{background:#d9f4ef;border-color:#a8e6dd;color:#0b5249}.nav a.n4{background:#ebe6f7;border-color:#cbc2e6;color:#3d2f6b}
+</style>
+<nav class="nav" aria-label="Sections"><a href="#science" class="n1">Science Lab</a><a href="#wonder" class="n5">Wonder of the Day</a><a href="#tryit" class="n6">Try it at home</a><a href="#brain" class="n7">Brain games</a><a href="#epics" class="n9">Epic stories</a><a href="#learn" class="n10">Learn and explore</a><a href="#maps" class="n11">Map videos</a><a href="#games" class="n2">Games</a><a href="#stories" class="n3">Stories</a><a href="#stickers" class="n8">My stickers <b id="stCount" class="stc">0</b></a><a href="#older" class="n4">Grown-ups' corner</a></nav>
+
+<main class="wrap">
+<section class="shelf" id="science">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ffc83d"/><path d="M16 9 h8 M18 9 v9 l-7 12 a2 2 0 0 0 2 3 h14 a2 2 0 0 0 2 -3 l-7 -12 v-9" stroke="#2a2238" stroke-width="2.5" fill="#fff" stroke-linejoin="round"/><path d="M13.5 27 h13 l1.8 3 a1.2 1.2 0 0 1 -1 1.8 h-14.6 a1.2 1.2 0 0 1 -1 -1.8z" fill="#18a999"/></svg></span>Aadi's Science Lab</h2>
+ <p class="lead">Short cartoons that answer big questions. Watch one, then try the experiment at home!</p>
+ <div class="grid" id="vids"></div>
+ <p class="note" id="vnote"></p>
+</section>
+
+<section class="shelf" id="wonder">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#8f6bff"/><circle cx="20" cy="18" r="8" fill="#fff"/><path d="M17 15 q3 -4 6 0 q0 3 -3 4 v2" stroke="#8f6bff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="24.5" r="1.4" fill="#8f6bff"/><path d="M16 30 h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>Wonder of the Day</h2>
+ <p class="lead">A new curious question every day. Can you guess the answer before you open it?</p>
+ <div class="wcard">
+  <p class="wdate" id="wDate"></p>
+  <p class="wq" id="wQ"></p>
+  <button class="big" id="wOpen">Show me the answer!</button>
+  <p class="wa" id="wA" hidden></p>
+  <button class="link" id="wMore">Another wonder</button>
+ </div>
+</section>
+
+<section class="shelf" id="tryit">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#18a999"/><path d="M12 28 h16 l-3 -12 h-10z" fill="#fff"/><path d="M15 16 v-5 h10 v5" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="17" cy="23" r="1.6" fill="#18a999"/><circle cx="22" cy="21" r="1.2" fill="#18a999"/></svg></span>Try it at home</h2>
+ <p class="lead">Real experiments with things from your kitchen. Tap "I did it!" to win a sticker.</p>
+ <div class="grid tgrid" id="tryGrid"></div>
+</section>
+
+<section class="shelf" id="brain">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ff9a3d"/><rect x="10" y="10" width="9" height="9" rx="2" fill="#fff"/><rect x="21" y="10" width="9" height="9" rx="2" fill="#fff" opacity=".6"/><rect x="10" y="21" width="9" height="9" rx="2" fill="#fff" opacity=".6"/><rect x="21" y="21" width="9" height="9" rx="2" fill="#fff"/></svg></span>Brain games</h2>
+ <p class="lead">Quick puzzles made from Aadi's videos.</p>
+ <div class="btabs"><button class="big" id="bMem" aria-pressed="true">Memory match</button><button class="big alt" id="bJig" aria-pressed="false">Picture puzzle</button></div>
+ <div class="bbox"><p class="bmsg" id="bMsg"></p><div id="bArea"></div><button class="link" id="bNew">New game</button></div>
+</section>
+
+<section class="shelf" id="epics">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#e8590c"/><path d="M13 9 Q30 20 13 31" stroke="#fff" stroke-width="3" fill="none"/><path d="M13 9 V31 M11 20 H30" stroke="#fff" stroke-width="2"/><path d="M30 20 l-5 -3 v6z" fill="#fff"/></svg></span>Epic stories</h2>
+ <p class="lead">The Ramayana, the Mahabharata, Greek myths and Norse myths, as animated storybooks that read themselves aloud.</p>
+ <div class="grid" id="epicGrid"></div>
+</section>
+
+<section class="shelf" id="learn">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#1c7ed6"/><circle cx="20" cy="20" r="8" fill="#ffd43b"/><circle cx="31" cy="20" r="3.5" fill="#fff"/><ellipse cx="20" cy="20" rx="11" ry="5" fill="none" stroke="#fff" stroke-width="1.6"/></svg></span>Learn and explore</h2>
+ <p class="lead">Play with the Sun and Moon, find out what you are made of, learn clock and maths tricks, and do real science with a phone.</p>
+ <div class="grid" id="learnGrid"></div>
+</section>
+
+<section class="shelf" id="maps">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#2f9e44"/><circle cx="20" cy="20" r="11" fill="#74c0fc"/><path d="M13 15 q4 -3 7 1 q-1 5 -5 4z M21 22 q5 -2 7 3 q-4 4 -7 1z" fill="#2f9e44"/></svg></span>Map and flag videos</h2>
+ <p class="lead">Quick quiz videos about countries, flags and maps. Pause before the answer and guess!</p>
+ <div class="grid" id="shortsGrid"></div>
+</section>
+
+<section class="shelf" id="games">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ff6b5b"/><rect x="9" y="14" width="22" height="13" rx="6" fill="#fff"/><path d="M14 18 v5 M11.5 20.5 h5" stroke="#2a2238" stroke-width="2.2"/><circle cx="25" cy="19" r="1.8" fill="#18a999"/><circle cx="28" cy="22" r="1.8" fill="#ff6b5b"/></svg></span>Games</h2>
+ <p class="lead">Defend the castle from slimes, catch a jewel thief on a night train, or test what you know with Myth or Fact.</p>
+ <div class="grid" id="gamesGrid"></div>
+</section>
+
+<section class="shelf" id="stories">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#18a999"/><path d="M10 12 q5 -2 10 1 q5 -3 10 -1 v16 q-5 -2 -10 1 q-5 -3 -10 -1z" fill="#fff"/><path d="M20 13 v16" stroke="#18a999" stroke-width="2"/></svg></span>Stories</h2>
+ <p class="lead">You decide what happens next! Every story has lots of different endings.</p>
+ <div class="grid" id="storyGrid"></div>
+</section>
+
+<section class="shelf" id="stickers">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#ff5fa2"/><path d="M20 9 l3.2 6.6 7.3 1 -5.3 5.1 1.3 7.2 -6.5 -3.4 -6.5 3.4 1.3 -7.2 -5.3 -5.1 7.3 -1z" fill="#fff"/></svg></span>My sticker book</h2>
+ <p class="lead" id="stLead"></p>
+ <div class="sbook" id="sBook"></div>
+ <p class="note">Stickers are saved on this phone or computer only. <button class="link small" id="stReset">Start a new sticker book</button></p>
+</section>
+
+<section class="shelf older" id="older">
+ <h2><span class="ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="10" fill="#5b4b8a"/><path d="M14 26 q6 -14 12 0" stroke="#fff" stroke-width="3" fill="none"/><circle cx="20" cy="15" r="3" fill="#fff"/></svg></span>Grown-ups' corner</h2>
+ <p class="lead">Scary and serious stories for older kids and adults. Grown-ups, please check before little ones play.</p>
+ <div class="grid" id="olderGrid"></div>
+</section>
+</main>
+
+<style>
+.player{position:fixed;inset:0;z-index:20;background:rgba(10,8,20,.86);display:grid;place-items:center;padding:16px}
+.pbox{width:min(100%,960px);display:grid;gap:10px}
+.pbox video{width:100%;max-height:78vh;border-radius:14px;background:#000}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff}
+.ptop b{font:800 20px "Baloo 2",sans-serif}
+.close{min-height:44px;min-width:44px;border-radius:999px;border:0;background:#fff;color:#222;font-weight:800;cursor:pointer;padding:0 16px}
+.miss{background:#fff;color:#2a2238;border-radius:14px;padding:22px;font-size:16px}
+.miss code{background:#f1ecff;padding:2px 6px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+</style>
+<style>
+.nav a.n9{background:#ffe8cc;border-color:#ffc078;color:#8a3b12}.nav a.n10{background:#d0ebff;border-color:#a5d8ff;color:#1864ab}.nav a.n11{background:#d3f9d8;border-color:#b2f2bb;color:#2b8a3e}
+#epics .card{border-color:#ffc078}#learn .card{border-color:#a5d8ff}#maps .card{border-color:#b2f2bb}#maps .card img{object-position:50% 30%}
+.nav a.n5{background:#efe8ff;border-color:#d6c7ff;color:#43268f}.nav a.n6{background:#d9f4ef;border-color:#a8e6dd;color:#0b5249}.nav a.n7{background:#ffe9d4;border-color:#ffcf9f;color:#7a3a00}.nav a.n8{background:#ffe0ee;border-color:#ffb3d3;color:#8a1c4f;gap:6px}
+.stc{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:999px;background:#ff5fa2;color:#fff;font-size:13px;padding:0 6px}
+.big{min-height:50px;padding:10px 20px;border-radius:999px;border:0;background:#8f6bff;color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer;box-shadow:0 4px 0 #5f43c4}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #5f43c4}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.big[aria-pressed=true]{background:#ff9a3d;color:#fff;box-shadow:0 4px 0 #c86a12;border:0}
+.big:focus-visible,.link:focus-visible,.tile:focus-visible,.mc:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.link{background:none;border:0;color:#6a4ce0;font-weight:800;cursor:pointer;text-decoration:underline;min-height:44px;padding:4px 6px}
+.link.small{min-height:auto;font-size:15px}
+.wcard{background:linear-gradient(135deg,#efe8ff,#fff6d9);border:3px solid #d6c7ff;border-radius:28px;padding:clamp(20px,4vw,34px);display:grid;gap:12px;justify-items:start;max-width:760px}
+:root[data-theme=dark] .wcard{background:#241f38}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .wcard{background:#241f38}}
+.wdate{margin:0;font-weight:800;color:#6a4ce0;font-size:15px}
+.wq{margin:0;font:800 clamp(26px,4.4vw,38px)/1.15 "Baloo 2",sans-serif}
+.wa{margin:0;font-size:clamp(17px,2.2vw,20px);line-height:1.55;background:var(--card);border-radius:18px;padding:14px 18px;border:2px dashed #d6c7ff}
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.tcard{background:var(--card);border:3px solid #a8e6dd;border-radius:24px;padding:16px;display:grid;gap:8px;align-content:start;box-shadow:0 6px 0 var(--line)}
+.tcard h3{margin:0;font:800 22px/1.2 "Baloo 2",sans-serif}
+.tcard .need{font-size:15px;color:var(--mute)}
+.tcard ol{margin:0;padding-left:22px;font-size:16px;line-height:1.5}
+.tcard .why{font-size:15px;background:#eefaf7;border-radius:14px;padding:10px 12px;color:#0b5249}
+:root[data-theme=dark] .tcard .why{background:#163a35;color:#bff0e7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tcard .why{background:#163a35;color:#bff0e7}}
+.gu{justify-self:start;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:#ffd3cd;color:#8a1f12}
+.done{background:#18a999;box-shadow:0 4px 0 #0c7368}
+.done[disabled]{opacity:.75;cursor:default}
+.btabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bbox{background:var(--card);border:3px solid #ffcf9f;border-radius:28px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:760px}
+#bArea{width:100%;display:flex;justify-content:center}
+.bmsg{margin:0;font:800 20px "Baloo 2",sans-serif;text-align:center;min-height:1.4em}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:620px}
+.mc{aspect-ratio:1;border-radius:16px;border:0;padding:0;cursor:pointer;position:relative;background:#ff9a3d;box-shadow:0 4px 0 #c86a12;overflow:hidden;transition:transform .25s}
+.mc .back{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:800 32px "Baloo 2",sans-serif}
+.mc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
+.mc.up img,.mc.got img{opacity:1}
+.mc.got{box-shadow:0 0 0 4px #18a999;cursor:default}
+.jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;max-width:480px;aspect-ratio:16/9}
+.tile{border:0;padding:0;cursor:pointer;border-radius:8px;background-size:300% 300%;transition:outline .1s}
+.tile.sel{outline:4px solid #ff5fa2;outline-offset:-4px}
+.jprev{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.jprev img{width:96px;border-radius:8px}
+.sbook{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,95,162,.08) 23px 24px),var(--card);border:3px solid #ffb3d3;border-radius:28px;padding:16px}
+.stk{display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;font-weight:700;line-height:1.25}
+.stk .disc{width:84px;height:84px;border-radius:50%;overflow:hidden;border:5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.18);background:#eee;display:grid;place-items:center}
+.stk .disc svg,.stk .disc img{width:100%;height:100%;object-fit:cover}
+.stk.no .disc{filter:grayscale(1) brightness(1.1);opacity:.35;box-shadow:none;border-style:dashed;border-color:#ccc}
+.stk.no span{color:var(--mute)}
+.stk.new .disc{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.3) rotate(-20deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
+.guide-m{position:fixed;left:12px;bottom:12px;z-index:15;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.guide-m button{pointer-events:auto;border:0;background:none;padding:0;cursor:pointer}
+.guide-m svg{width:64px;height:64px;display:block;animation:bob 2.4s ease-in-out infinite}
+.guide-m.cheer svg{animation:jump .5s ease 3}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes jump{50%{transform:translateY(-22px) scale(1.06)}}
+.bubble{pointer-events:auto;max-width:min(260px,70vw);background:#fff;color:#2a2238;border:3px solid #7cc96b;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;font-weight:700;line-height:1.35;margin-bottom:34px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(max-width:560px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.guide-m svg{width:52px;height:52px}}
+</style>
+<div class="guide-m" id="guide"><button id="gBtn" aria-label="Your guide, Blobby"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="20" ry="4" fill="rgba(0,0,0,.18)"/><path d="M10 52 Q8 20 32 14 Q56 20 54 52 Q32 60 10 52z" fill="#7cc96b" stroke="#3c6b2f" stroke-width="2.5"/><ellipse cx="22" cy="26" rx="6" ry="4" fill="#fff" opacity=".45"/><circle cx="25" cy="34" r="6" fill="#fff"/><circle cx="40" cy="34" r="6" fill="#fff"/><circle cx="26" cy="35" r="3" fill="#222"/><circle cx="41" cy="35" r="3" fill="#222"/><path d="M26 44 q6 6 12 0" stroke="#2c4d22" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="19" cy="42" r="3" fill="#ff9fb4" opacity=".7"/><circle cx="46" cy="42" r="3" fill="#ff9fb4" opacity=".7"/></svg></button><div class="bubble" id="gSay" role="status"></div></div>
+<div class="player" id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
+ <div class="pbox"><div class="ptop"><b id="ptitle"></b><button class="close" id="pclose">Close</button></div><div id="pbody"></div></div>
+</div>
+
+<script>
+{
+/* ======== EDIT THIS LIST to add or rename videos ========
+   file: the video's file name inside the "videos" folder
+   (or put a YouTube link in "youtube" instead)            */
+const VIDEOS=[
+ {title:'How do fireworks explode with the music?',file:'aadi_fireworks_and_music.mp4',poster:'aadi_fireworks_and_music.jpg'},
+ {title:'How do octopuses change colour?',file:'aadi_how_octopuses_change_colour.mp4',poster:'aadi_how_octopuses_change_colour.jpg'},
+ {title:'What makes ocean waves?',file:'aadi_what_makes_ocean_waves.mp4',poster:'aadi_what_makes_ocean_waves.jpg'},
+ {title:'Why is it easier to float in the sea?',file:'aadi_why_we_float_in_the_sea.mp4',poster:'aadi_why_we_float_in_the_sea.jpg'},
+ {title:'How to make a paper boat',file:'aadi_how_to_make_a_paper_boat.mp4',poster:'aadi_how_to_make_a_paper_boat.jpg'},
+ {title:'Football: level up!',file:'aadi_football_level_up.mp4',poster:'aadi_football_level_up.jpg'},
+ /* map and flag quiz shorts */
+ {title:'Guess the flag',file:'short_guess_the_flag.mp4',poster:'short_guess_the_flag.jpg',short:true},
+ {title:'Twin flags: spot the difference',file:'short_twin_flags.mp4',poster:'short_twin_flags.jpg',short:true},
+ {title:'The true size of countries',file:'short_true_size.mp4',poster:'short_true_size.jpg',short:true},
+ {title:'Which is bigger?',file:'short_which_is_bigger.mp4',poster:'short_which_is_bigger.jpg',short:true},
+ {title:'Border challenge',file:'short_border_challenge.mp4',poster:'short_border_challenge.jpg',short:true},
+ {title:'Capitals that fool you',file:'short_capitals_that_fool_you.mp4',poster:'short_capitals_that_fool_you.jpg',short:true},
+ {title:'A thali of the world',file:'short_thali_world_map.mp4',poster:'short_thali_world_map.jpg',short:true},
+ /* coming soon: add the file to the videos folder, then delete  soon:true  */
+ {title:'Why is the sky blue?',file:'aadi_why_sky_is_blue.mp4',art:'sky',soon:true},
+ {title:'How do fish breathe?',file:'aadi_how_do_fish_breathe.mp4',art:'fish',soon:true},
+ {title:'Why do we have day and night?',file:'aadi_why_day_and_night.mp4',art:'day',soon:true},
+ {title:'Why does the Moon change shape?',file:'aadi_why_moon_changes_shape.mp4',art:'moon',soon:true},
+ {title:'Why is the sea salty?',file:'aadi_why_is_the_sea_salty.mp4',art:'sea',soon:true},
+ {title:'Halves and quarters with laddoos',file:'aadi_fractions.mp4',art:'laddoo',soon:true},
+ {title:'Decimals: cm to m, g to kg',file:'aadi_decimals.mp4',art:'ruler',soon:true}
+];
+const GAMES=[
+ {title:'Slime Siege',href:'games/slime-siege.html',text:'Build towers, grab coins and stop the slimes before they reach your castle. 3 maps, 20 waves.',tags:['Strategy','Age 8+'],art:'slime'},
+ {title:'Midnight on the Western Star',href:'games/western-star.html',text:'A ruby is stolen on a night train. A short, gentle mystery.',tags:['Mystery','Age 9+'],art:'train'},
+ {title:'Myth or Fact?',href:'games/myth-or-fact.html',text:'172 surprising sayings about animals, the body, space, history and more. Is each one true, or a myth?',tags:['Quiz','All ages'],art:'myth'},
+];
+const EPICS=[
+ {title:'Great Epics: animated storybooks',href:'epics/great-epics.html',text:'14 chapters and 164 scenes: the Ramayana, the Mahabharata, Greek myths and Norse myths, with drawn characters and voices.',tags:['Reads aloud','Age 6+'],art:'epic'},
+ {title:'Story Time: Indian tales',href:'learn/indian-tales.html',text:'Birbal, Tenali Raman, the monkey and the crocodile, Hanuman and more, with little puzzles to solve along the way.',tags:['Stories','Age 6+'],art:'tales'},
+];
+const LEARN=[
+ {title:'Sun, Earth and Moon explorer',href:'learn/sun-earth-moon.html',text:'Why do we have seasons, day and night, and Moon shapes? Spin the Earth and see for yourself.',tags:['Space','Age 7+'],art:'sky2'},
+ {title:'What is your body made of?',href:'learn/body-made-of.html',text:'Oxygen, carbon, iron, gold... and how much all of it would cost in rupees.',tags:['Body','Age 7+'],art:'body'},
+ {title:'Clock and calendar tricks',href:'learn/clock-calendar-tricks.html',text:'Find the day of the week for any date, and other number tricks to amaze your friends.',tags:['Tricks','Age 9+'],art:'clock'},
+ {title:'Maths magic tricks',href:'learn/maths-magic.html',text:'Six mind-reading number tricks, with simple explanations of why they work.',tags:['Maths','Age 8+'],art:'magic'},
+ {title:'Phone science lab',href:'learn/phone-science-lab.html',text:'Use the sensors inside a phone to measure gravity, sound, light and your own jump.',tags:['Experiments','Age 9+'],art:'lab'},
+];
+const OLDER=[
+ {title:'Death at Neelkanth Haveli',href:'games/neelkanth-haveli.html',text:'A locked study, a storm and seven suspects. Catch the liars before dawn.',tags:['Hard mystery','Age 12+'],art:'haveli'},
+ {title:'The Keeper of Gull Rock',href:'stories/gull-rock.html',text:'Keep the lighthouse burning until dawn. Never open the sea door.',tags:['Horror','Age 13+','Very scary'],art:'light'}
+];
+const STORIES=[
+ {title:'Last Shift on Europa',href:'stories/europa.html',text:'Wake alone under the ice of Jupiter\'s moon. Crack the codes. The computer is lying.',tags:['Sci-fi puzzles','Age 10+'],art:'europa'},
+ {title:'Titanic: The Last Night',href:'stories/titanic.html',text:'14 April 1912. The real timeline, with real history notes. Can you and your sister survive?',tags:['History','Age 10+'],art:'ship'},
+ {title:'Make your own story',href:'stories/story-kit.html',text:'Write your own choose-your-path adventure and share it as a file.',tags:['Create','All ages'],art:'pen'}
+];
+
+const ART={
+ pboat:'<rect width="300" height="150" fill="#bfe8ff"/><rect y="105" width="300" height="45" fill="#3fa6e0"/><path d="M95 100 L205 100 L185 122 L115 122 Z" fill="#fff" stroke="#9bb" stroke-width="2"/><path d="M150 40 L185 100 L115 100 Z" fill="#fff8e6" stroke="#9bb" stroke-width="2"/><path d="M60 128 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#fff" stroke-width="4" fill="none"/>',
+ egg:'<rect width="300" height="150" fill="#fff3d6"/><rect x="110" y="30" width="80" height="110" rx="10" fill="#cdeeff" stroke="#7bbbd8" stroke-width="4"/><rect x="114" y="55" width="72" height="81" rx="6" fill="#8fd3f4"/><ellipse cx="150" cy="70" rx="18" ry="23" fill="#fffaf0" stroke="#d9c7a0" stroke-width="3"/><circle cx="128" cy="120" r="3" fill="#fff"/><circle cx="170" cy="110" r="2.5" fill="#fff"/>',
+ rainbow:'<rect width="300" height="150" fill="#e8f6ff"/><g fill="none" stroke-width="10"><path d="M60 140 A90 90 0 0 1 240 140" stroke="#ff4d4d"/><path d="M70 140 A80 80 0 0 1 230 140" stroke="#ff9a3d"/><path d="M80 140 A70 70 0 0 1 220 140" stroke="#ffd23f"/><path d="M90 140 A60 60 0 0 1 210 140" stroke="#3ccf6e"/><path d="M100 140 A50 50 0 0 1 200 140" stroke="#3fa6e0"/><path d="M110 140 A40 40 0 0 1 190 140" stroke="#8a5cf6"/></g>',
+ phone:'<rect width="300" height="150" fill="#fff0f6"/><path d="M128 75 Q150 90 172 75" stroke="#a0522d" stroke-width="3" fill="none"/><path d="M95 50 L128 62 L128 88 L95 100 Z" fill="#ff5fa2"/><path d="M205 50 L172 62 L172 88 L205 100 Z" fill="#3fa6e0"/>',
+ star:'<rect width="300" height="150" fill="#fff6d6"/><path d="M150 22 L164 60 L204 60 L172 84 L184 122 L150 99 L116 122 L128 84 L96 60 L136 60 Z" fill="#ffd23f" stroke="#e0a800" stroke-width="4"/><text x="150" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#8a5a00">5</text>',
+ wonder:'<rect width="300" height="150" fill="#efe7ff"/><circle cx="150" cy="75" r="48" fill="#8a5cf6"/><text x="150" y="98" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="70" fill="#fff">?</text><circle cx="70" cy="35" r="6" fill="#ffd23f"/><circle cx="235" cy="115" r="7" fill="#ffd23f"/>',
+ cards:'<rect width="300" height="150" fill="#fff3e3"/><rect x="85" y="35" width="60" height="80" rx="10" fill="#ff9a3d" transform="rotate(-10 115 75)"/><rect x="155" y="35" width="60" height="80" rx="10" fill="#18a999" transform="rotate(10 185 75)"/><text x="115" y="88" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" transform="rotate(-10 115 75)">?</text><text x="185" y="88" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" transform="rotate(10 185 75)">?</text>',
+ puzzle:'<rect width="300" height="150" fill="#e6fbf3"/><rect x="95" y="25" width="50" height="50" fill="#ff5fa2"/><rect x="150" y="25" width="50" height="50" fill="#ffd23f"/><rect x="95" y="80" width="50" height="50" fill="#3fa6e0"/><rect x="158" y="88" width="50" height="50" fill="#3ccf6e" transform="rotate(12 183 113)"/>',
+ sky:'<rect width="300" height="150" fill="#6fc3ff"/><circle cx="240" cy="40" r="24" fill="#ffd34d"/><path d="M0 150 L0 110 Q150 80 300 110 L300 150Z" fill="#7cc96b"/><g fill="#fff"><ellipse cx="80" cy="50" rx="34" ry="14"/><ellipse cx="110" cy="44" rx="24" ry="14"/></g>',
+ fish:'<rect width="300" height="150" fill="#1a8fb5"/><g fill="#7fdcf0" opacity=".5"><circle cx="40" cy="40" r="5"/><circle cx="52" cy="22" r="3"/><circle cx="250" cy="30" r="4"/></g><ellipse cx="150" cy="80" rx="54" ry="30" fill="#ff8c42"/><path d="M200 80 l34 -24 v48z" fill="#ff6b35"/><circle cx="120" cy="72" r="7" fill="#fff"/><circle cx="118" cy="72" r="3.5" fill="#222"/><path d="M140 60 q8 20 0 40" stroke="#d8582a" stroke-width="4" fill="none"/>',
+ day:'<rect width="150" height="150" fill="#8fd3ff"/><rect x="150" width="150" height="150" fill="#1d2455"/><circle cx="150" cy="80" r="46" fill="#3a8ee6"/><path d="M150 34 a46 46 0 0 1 0 92z" fill="#152060" opacity=".55"/><path d="M128 60 q10 -6 18 4 q-4 14 -16 10z M150 90 q12 -4 16 8 q-8 10 -18 2z" fill="#6fc36b"/><circle cx="40" cy="40" r="18" fill="#ffd34d"/><g fill="#fff"><circle cx="250" cy="30" r="2"/><circle cx="270" cy="60" r="1.6"/><circle cx="230" cy="110" r="1.8"/></g>',
+ moon:'<rect width="300" height="150" fill="#1b1f4a"/><g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="270" cy="40" r="1.6"/><circle cx="240" cy="120" r="1.8"/></g><circle cx="70" cy="80" r="26" fill="#f3efd9"/><circle cx="150" cy="80" r="26" fill="#f3efd9"/><circle cx="160" cy="80" r="26" fill="#1b1f4a"/><circle cx="230" cy="80" r="26" fill="#f3efd9"/><path d="M230 54 a26 26 0 0 0 0 52z" fill="#1b1f4a"/>',
+ sea:'<rect width="300" height="150" fill="#9fe3ff"/><circle cx="250" cy="34" r="20" fill="#ffd34d"/><path d="M0 70 Q40 60 80 70 T160 70 T240 70 T300 70 V150 H0Z" fill="#1aa3c9"/><path d="M0 110 Q150 96 300 112 V150 H0Z" fill="#f6dca0"/><g fill="#fff" stroke="#c8d6e0" stroke-width="2"><rect x="60" y="100" width="18" height="18" rx="3"/><rect x="84" y="108" width="14" height="14" rx="3"/></g>',
+ float:'<rect width="300" height="150" fill="#2aa6c4"/><path d="M0 70 Q75 60 150 70 T300 70" stroke="#bff1ff" stroke-width="4" fill="none"/><ellipse cx="150" cy="72" rx="60" ry="10" fill="#ffcf9e"/><circle cx="96" cy="68" r="12" fill="#ffcf9e"/><path d="M88 60 q8 -10 18 -2" fill="#2a1d14"/><ellipse cx="160" cy="66" rx="22" ry="8" fill="#ffd34d"/>',
+ laddoo:'<rect width="300" height="150" fill="#ffe7b8"/><ellipse cx="90" cy="100" rx="60" ry="14" fill="#e0e0e0"/><ellipse cx="210" cy="100" rx="60" ry="14" fill="#e0e0e0"/><g fill="#f5a623" stroke="#d48806" stroke-width="2"><circle cx="70" cy="86" r="14"/><circle cx="100" cy="86" r="14"/><circle cx="85" cy="66" r="14"/><circle cx="190" cy="86" r="14"/><circle cx="220" cy="86" r="14"/><circle cx="205" cy="66" r="14"/></g>',
+ ruler:'<rect width="300" height="150" fill="#d7f0ff"/><rect x="30" y="56" width="240" height="40" rx="4" fill="#ffd34d" stroke="#c49a00" stroke-width="2"/><g stroke="#6b5200" stroke-width="2">'+Array.from({length:23},(_,i)=>`<path d="M${40+i*10} 56 v${i%5?10:18}"/>`).join('')+'</g><text x="150" y="128" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="28" fill="#2a2238">0.28 m</text>',
+ slime:'<rect width="300" height="150" fill="#6fae4f"/><path d="M0 100 H300" stroke="#dcbb82" stroke-width="36"/><rect x="236" y="40" width="44" height="64" fill="#8d8f99"/><path d="M250 104 v-20 a8 8 0 0 1 16 0 v20z" fill="#3a2a1a"/><g><path d="M70 104 a20 20 0 0 1 40 0 q0 12 -20 12 t-20 -12z" fill="#7cc96b" stroke="#3c6b2f" stroke-width="2"/><circle cx="84" cy="96" r="4" fill="#fff"/><circle cx="96" cy="96" r="4" fill="#fff"/></g><g><path d="M140 104 a16 16 0 0 1 32 0 q0 10 -16 10 t-16 -10z" fill="#f2c14e"/><circle cx="151" cy="98" r="3" fill="#fff"/><circle cx="161" cy="98" r="3" fill="#fff"/></g><rect x="170" y="40" width="34" height="34" rx="6" fill="#a7a597"/><circle cx="187" cy="57" r="10" fill="#3b3b3b"/>',
+ orbit:'<rect width="300" height="150" fill="#05070d"/><circle cx="150" cy="75" r="18" fill="#ffd25c"/><ellipse cx="150" cy="75" rx="90" ry="40" fill="none" stroke="#7cc7ff" stroke-dasharray="4 6" stroke-width="2"/><circle cx="240" cy="75" r="8" fill="#7cc7ff"/><ellipse cx="150" cy="75" rx="50" ry="24" fill="none" stroke="#ff9f6b" stroke-dasharray="3 5" stroke-width="2"/><circle cx="110" cy="62" r="6" fill="#ff9f6b"/>',
+ train:'<rect width="300" height="150" fill="#1d1a3a"/><circle cx="250" cy="34" r="16" fill="#f4ead2"/><path d="M0 120 H300" stroke="#3a3456" stroke-width="6"/><rect x="40" y="76" width="50" height="40" rx="6" fill="#2b2b33"/><rect x="96" y="80" width="80" height="36" rx="5" fill="#6e1f24"/><rect x="182" y="80" width="80" height="36" rx="5" fill="#6e1f24"/><g fill="#f2cf73"><rect x="104" y="88" width="14" height="10"/><rect x="126" y="88" width="14" height="10"/><rect x="190" y="88" width="14" height="10"/><rect x="234" y="88" width="14" height="10"/></g>',
+ haveli:'<rect width="300" height="150" fill="#18211f"/><rect x="60" y="56" width="180" height="80" fill="#7a5236"/><path d="M120 56 q30 -36 60 0z" fill="#5f3f29"/><g fill="#2a1d14"><path d="M78 92 h20 v-10 q-10 -12 -20 0z"/><path d="M202 92 h20 v-10 q-10 -12 -20 0z"/><path d="M140 136 v-30 q10 -14 20 0 v30z"/></g><path d="M140 92 h20 v-10 q-10 -12 -20 0z" fill="#f2c46d"/><g stroke="#9fb3b0" stroke-width="1.2" opacity=".5"><path d="M20 10 l-8 24M70 0 l-8 24M260 20 l-8 24M290 60 l-8 24M30 80 l-8 24"/></g>',
+ buzzer:'<rect width="300" height="150" fill="#f6efe2"/><ellipse cx="150" cy="112" rx="70" ry="16" fill="#6e120f"/><ellipse cx="150" cy="98" rx="70" ry="40" fill="#e0322b"/><ellipse cx="128" cy="82" rx="22" ry="9" fill="#fff" opacity=".45"/><text x="150" y="108" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="26" fill="#fff">BUZZ</text>',
+ europa:'<rect width="300" height="150" fill="#08131a"/><circle cx="230" cy="44" r="38" fill="#d8b48a"/><path d="M194 36 q36 -8 72 0M196 54 q34 -6 68 0" stroke="#b07a52" stroke-width="6" fill="none"/><path d="M0 110 Q150 96 300 108 V150 H0Z" fill="#dfe8ea"/><path d="M20 130 l60 -10 l40 8 l60 -14" stroke="#a8502a" stroke-width="2" fill="none"/><ellipse cx="120" cy="146" rx="60" ry="6" fill="#3fb6c9"/>',
+ ship:'<rect width="300" height="150" fill="#0d1620"/><g fill="#f3eee4"><circle cx="30" cy="20" r="1.5"/><circle cx="120" cy="30" r="1.2"/><circle cx="260" cy="16" r="1.5"/></g><rect y="112" width="300" height="38" fill="#0a1119"/><path d="M40 112 L56 88 L68 94 L78 84 L92 112Z" fill="#c9d4dc" opacity=".85"/><g transform="translate(120 70)"><rect x="18" y="0" width="8" height="24" fill="#c8963e"/><rect x="40" y="0" width="8" height="24" fill="#c8963e"/><rect x="62" y="0" width="8" height="24" fill="#c8963e"/><rect x="84" y="0" width="8" height="24" fill="#c8963e"/><rect x="4" y="22" width="120" height="8" fill="#e9e5da"/><path d="M-10 30 H140 L132 44 H-2Z" fill="#111"/></g>',
+ light:'<rect width="300" height="150" fill="#0b1012"/><polygon points="196,46 300,20 300,72" fill="#f1f3de" opacity=".18"/><path d="M150 140 L170 110 L230 108 L250 140Z" fill="#0f1617"/><rect x="186" y="44" width="20" height="66" fill="#e6e4da"/><rect x="186" y="62" width="20" height="6" fill="#8e2f2b"/><rect x="186" y="84" width="20" height="6" fill="#8e2f2b"/><rect x="188" y="34" width="16" height="12" fill="#f6f1c8"/><g fill="#cfd8d4" opacity=".55"><ellipse cx="110" cy="134" rx="4" ry="10"/><ellipse cx="96" cy="136" rx="4" ry="9"/></g>',
+ epic:'<rect width="300" height="150" fill="#ff922b"/><circle cx="220" cy="60" r="34" fill="#ffe066"/><path d="M0 120 Q150 96 300 120 V150 H0Z" fill="#8a3b12"/><path d="M80 30 Q150 75 80 120" stroke="#5c3a1e" stroke-width="7" fill="none"/><path d="M80 30 V120" stroke="#fff" stroke-width="2"/><path d="M70 75 H170" stroke="#5c3a1e" stroke-width="4"/><path d="M178 75 l-12 -6 v12z" fill="#ced4da"/><path d="M240 120 V70" stroke="#7a3e12" stroke-width="3"/><path d="M240 70 l22 7 -22 8z" fill="#ffd43b"/>',
+ myth:'<rect width="300" height="150" fill="#e7f5ff"/><rect x="40" y="40" width="100" height="70" rx="16" fill="#2f9e44"/><text x="90" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">FACT</text><rect x="160" y="40" width="100" height="70" rx="16" fill="#e03131"/><text x="210" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">MYTH</text>',
+ tales:'<rect width="300" height="150" fill="#fff4e6"/><rect x="138" y="60" width="24" height="80" fill="#8d5a2b"/><circle cx="150" cy="50" r="46" fill="#2f9e44"/><circle cx="110" cy="70" r="30" fill="#37b24d"/><circle cx="192" cy="70" r="30" fill="#37b24d"/><path d="M90 140 q-6 -30 6 -40 M210 140 q6 -30 -6 -40" stroke="#8d5a2b" stroke-width="4" fill="none"/><circle cx="70" cy="128" r="10" fill="#f3c89a"/><circle cx="230" cy="128" r="10" fill="#f3c89a"/>',
+ sky2:'<rect width="300" height="150" fill="#0b1033"/><circle cx="80" cy="75" r="34" fill="#ffd43b"/><ellipse cx="150" cy="75" rx="110" ry="40" fill="none" stroke="#748ffc" stroke-dasharray="4 6" stroke-width="2"/><circle cx="240" cy="70" r="16" fill="#4dabf7"/><path d="M240 54 a16 16 0 0 1 0 32z" fill="#1b2a6b" opacity=".6"/><circle cx="270" cy="50" r="6" fill="#f1f3f5"/>',
+ body:'<rect width="300" height="150" fill="#1d1638"/><circle cx="150" cy="38" r="16" fill="#4dabf7"/><path d="M128 58 h44 l6 50 h-12 l-4 36 h-24 l-4 -36 h-12z" fill="#4dabf7"/><g font-family="Baloo 2" font-weight="800" font-size="18" fill="#ffd43b"><text x="40" y="60">O</text><text x="60" y="110">C</text><text x="230" y="60">H</text><text x="250" y="112">Fe</text></g><text x="150" y="146" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#fff">\u20b9</text>',
+ clock:'<rect width="300" height="150" fill="#fff9db"/><circle cx="100" cy="75" r="50" fill="#fff" stroke="#495057" stroke-width="5"/><path d="M100 75 V40 M100 75 L126 88" stroke="#212529" stroke-width="5" stroke-linecap="round"/><rect x="170" y="35" width="90" height="80" rx="10" fill="#fff" stroke="#e03131" stroke-width="4"/><rect x="170" y="35" width="90" height="22" rx="8" fill="#e03131"/><text x="215" y="100" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="34" fill="#212529">25</text>',
+ magic:'<rect width="300" height="150" fill="#5f3dc4"/><path d="M110 110 h80 l-10 -60 h-60z" fill="#212529"/><rect x="100" y="106" width="100" height="10" rx="4" fill="#212529"/><rect x="120" y="92" width="60" height="8" fill="#e03131"/><g fill="#ffd43b"><circle cx="90" cy="40" r="4"/><circle cx="210" cy="36" r="5"/><circle cx="230" cy="80" r="3"/><circle cx="70" cy="90" r="3"/></g><text x="150" y="44" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="26" fill="#fff">1089</text>',
+ lab:'<rect width="300" height="150" fill="#e6fcf5"/><rect x="115" y="18" width="70" height="120" rx="12" fill="#343a40"/><rect x="121" y="30" width="58" height="96" rx="4" fill="#63e6be"/><path d="M126 90 q10 -30 20 0 t20 0" stroke="#087f5b" stroke-width="3" fill="none"/><circle cx="60" cy="40" r="10" fill="#ffd43b"/><path d="M230 40 v60 M220 100 h20" stroke="#495057" stroke-width="3"/><circle cx="230" cy="110" r="8" fill="#e03131"/>',
+ pen:'<rect width="300" height="150" fill="#f4efe6"/><rect x="80" y="20" width="140" height="110" rx="8" fill="#fffdf8" stroke="#e2d8c8" stroke-width="2"/><g stroke="#c9bba5" stroke-width="3"><path d="M96 46 h108M96 62 h92M96 78 h100"/></g><path d="M96 98 h40 M96 112 h28" stroke="#c2410c" stroke-width="4"/><path d="M150 106 l34 -10 M150 106 l34 14" stroke="#0f766e" stroke-width="3"/><path d="M226 30 l-60 60 -6 16 16 -6 60 -60z" fill="#ffc83d" stroke="#8a5d0c" stroke-width="2"/>'};
+const art=k=>`<svg viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[k]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tagHTML=t=>`<div class="tags">${t.map(x=>`<span class="tag${/Age|All ages/.test(x)?' age':/scary/i.test(x)?' warn':''}">${esc(x)}</span>`).join('')}</div>`;
+const vcard=(v,i)=>`<button class="card${v.soon?' soon':''}" data-v="${i}">${v.poster?`<img src="videos/${encodeURIComponent(v.poster)}" alt="" loading="lazy">`:art(v.art)}<div class="b"><b>${esc(v.title)}</b><span>${v.soon?'Not added yet':v.short?'Map quiz · all ages':'Starring Aadi · ages 6 to 10'}</span></div></button>`;
+document.getElementById('vids').innerHTML=VIDEOS.map((v,i)=>v.short?'':vcard(v,i)).join('');
+document.getElementById('shortsGrid').innerHTML=VIDEOS.map((v,i)=>v.short?vcard(v,i):'').join('');
+document.getElementById('epicGrid').innerHTML=EPICS.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+document.getElementById('learnGrid').innerHTML=LEARN.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+document.getElementById('gamesGrid').innerHTML=GAMES.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+document.getElementById('olderGrid').innerHTML=OLDER.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+document.getElementById('storyGrid').innerHTML=STORIES.map(g=>`<a class="card" href="${g.href}">${art(g.art)}<div class="b"><b>${esc(g.title)}</b><span>${esc(g.text)}</span>${tagHTML(g.tags)}</div></a>`).join('');
+
+const P=document.getElementById('player'),PB=document.getElementById('pbody');let lastBtn=null;
+function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:null}
+function openVid(i,btn){const v=VIDEOS[i];lastBtn=btn;document.getElementById('ptitle').textContent=v.title;
+ const id=ytId(v.youtube);
+ if(id)PB.innerHTML=`<div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px"></iframe></div>`;
+ else{PB.innerHTML=`<video controls autoplay playsinline ${v.poster?`poster="videos/${encodeURIComponent(v.poster)}"`:''} src="videos/${encodeURIComponent(v.file)}"></video>`;
+  PB.querySelector('video').addEventListener('error',()=>{PB.innerHTML=`<div class="miss"><b>This video has not been added yet.</b><br>Put the video file in the <code>videos</code> folder with the name <code>${esc(v.file)}</code>, or add its YouTube link in the list at the top of the page code.</div>`})}
+ P.hidden=false;document.getElementById('pclose').focus()}
+function closeVid(){PB.innerHTML='';P.hidden=true;if(lastBtn)lastBtn.focus()}
+['vids','shortsGrid'].forEach(g=>document.getElementById(g).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)openVid(+b.dataset.v,b)}));
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('pl_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pl_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- mascot ---------- */
+let sayT;function say(m,cheer){const g=$('guide'),b=$('gSay');b.hidden=false;b.textContent=m;if(cheer){g.classList.remove('cheer');void g.offsetWidth;g.classList.add('cheer')}clearTimeout(sayT);sayT=setTimeout(()=>{b.hidden=true},cheer?5000:7000)}
+const TIPS=["Hi, I'm Blobby! Tap a video to start.","Have you seen today's Wonder? Scroll down a little!","Try an experiment at home and win a sticker!","Can you beat the memory game in under 20 tries?","Collect all the stickers to fill your book!"];let tipI=0;
+$('gBtn').addEventListener('click',()=>{say(TIPS[tipI++%TIPS.length])});
+
+/* ---------- confetti ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='confetti';const cols=['#ffc83d','#ff6b5b','#18a999','#8f6bff','#ff5fa2','#7cc96b'];
+ c.innerHTML=Array.from({length:70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%6]};animation-delay:${Math.random()*.5}s;animation-duration:${1.2+Math.random()}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+
+/* ---------- stickers ---------- */
+const READY=VIDEOS.filter(v=>!v.soon&&!v.short);
+const TRY=[
+ {id:'boat',title:'Make a paper boat',grown:false,need:'One sheet of paper (A4 works well).',steps:['Fold the paper in half, top to bottom.','Fold the two top corners down to the middle to make a triangle.','Fold the bottom strips up, one on each side. Now it looks like a hat!','Open the hat from the bottom and press it flat into a diamond. Fold the bottom points up on both sides.','Open it and press it flat into a diamond again. Gently pull the two top points apart. Your boat pops open!'],why:'A boat floats because it pushes water aside. The water pushes back up on it. Watch the paper boat video to see every step.',art:'pboat',video:'aadi_how_to_make_a_paper_boat.mp4'},
+ {id:'egg',title:'The floating egg',grown:true,need:'A raw egg, a tall glass of water, salt, a spoon.',steps:['Gently put the egg in plain water. It sinks!','Take the egg out.','Stir in salt, a spoonful at a time. You need a lot: about 6 to 8 tablespoons.','Put the egg back in. It floats!'],why:'Salty water is heavier, so it pushes up harder. That is why people float more easily in the sea.',art:'egg',video:'aadi_why_we_float_in_the_sea.mp4'},
+ {id:'waves',title:'Make your own waves',grown:false,need:'A baking tray or big shallow dish, water, a straw.',steps:['Pour a little water into the tray.','Blow gently across the water through the straw.','Watch ripples form and travel across.','Now blow harder. The waves get bigger!'],why:'Wind pushes and rubs the top of the sea, just like your breath. Stronger wind makes bigger waves.',art:'sea',video:'aadi_what_makes_ocean_waves.mp4'},
+ {id:'moon',title:'Moon phases with a torch',grown:false,need:'A torch, a ball, a dark room.',steps:['Ask someone to hold the torch still. It is the Sun.','Hold the ball a little above your head. It is the Moon. You are the Earth.','Turn slowly in a circle, keeping your eyes on the ball.','Watch the lit part change: thin, half, full, then back again!'],why:'The Moon is always a round ball. As it travels around the Earth, we see different amounts of its sunny side.',art:'moon'},
+ {id:'rainbow',title:'Make a rainbow',grown:false,need:'A clear glass of water, a sunny window, a white sheet of paper.',steps:['Put the glass of water on a sunny windowsill.','Put the white paper on the floor where the light lands.','Move the paper until you see the colours.','Can you spot red, orange, yellow, green, blue and violet?'],why:'Sunlight is made of many colours mixed together. The water bends each colour a little differently, so they spread out.',art:'rainbow'},
+ {id:'phone',title:'String telephone',grown:true,need:'Two paper cups, a long piece of string, a pencil.',steps:['Ask a grown-up to poke a small hole in the bottom of each cup with the pencil.','Push the string ends through the holes and tie big knots inside.','Walk apart until the string is tight.','Talk into one cup while your friend listens with the other!'],why:'Your voice makes the string shake (vibrate). The shaking travels along the string to the other cup.',art:'phone'}];
+const STICKERS=[
+ ...READY.map(v=>({id:'v_'+v.file,name:v.title.replace(/\?$/,''),img:v.poster})),
+ {id:'wonder1',name:'First wonder',art:'wonder'},{id:'wonder5',name:'5 wonders',art:'star'},
+ ...TRY.map(t=>({id:'t_'+t.id,name:t.title,art:t.art})),
+ {id:'mem',name:'Memory master',art:'cards'},{id:'jig',name:'Puzzle pro',art:'puzzle'},
+ {id:'g_slime',name:'Castle defender',art:'slime'},{id:'g_train',name:'Train detective',art:'train'},{id:'g_europa',name:'Space explorer',art:'europa'},{id:'g_titanic',name:'History hero',art:'ship'},{id:'g_story',name:'Story writer',art:'pen'},{id:'g_epics',name:'Epic reader',art:'epic'},{id:'g_tales',name:'Tale listener',art:'tales'},{id:'g_myth',name:'Myth buster',art:'myth'},{id:'g_sky',name:'Sky explorer',art:'sky2'},{id:'g_body',name:'Body scientist',art:'body'},{id:'g_clock',name:'Calendar wizard',art:'clock'},{id:'g_magic',name:'Number magician',art:'magic'},{id:'g_lab',name:'Phone scientist',art:'lab'}];
+let got=store.get('stickers',[]),fresh=null;
+function renderStickers(){const n=got.filter(id=>STICKERS.some(s=>s.id===id)).length;$('stCount').textContent=n;
+ $('stLead').textContent=n===STICKERS.length?`Wow! You collected all ${n} stickers!`:`You have ${n} of ${STICKERS.length} stickers. Watch videos, play games, try experiments and read wonders to collect them all.`;
+ $('sBook').innerHTML=STICKERS.map(s=>`<div class="stk${got.includes(s.id)?'':' no'}${s.id===fresh?' new':''}"><div class="disc">${s.img?`<img src="videos/${encodeURIComponent(s.img)}" alt="" loading="lazy">`:art(s.art)}</div><span>${got.includes(s.id)?esc(s.name):'?'}</span></div>`).join('')}
+function earn(id){if(got.includes(id))return false;got.push(id);store.set('stickers',got);fresh=id;renderStickers();confetti();const s=STICKERS.find(x=>x.id===id);say(`Yay! New sticker: ${s?s.name:''}! Look in your sticker book.`,true);return true}
+$('stReset').addEventListener('click',()=>{if(window.confirm('Start a new, empty sticker book?')){got=[];store.set('stickers',got);fresh=null;renderStickers()}});
+renderStickers();
+/* sticker for watching (after 20 seconds of play) */
+new MutationObserver(()=>{const v=PB.querySelector('video');if(v&&!v._w){v._w=1;const vi=VIDEOS.find(x=>v.getAttribute('src')===`videos/${encodeURIComponent(x.file)}`);v.addEventListener('timeupdate',()=>{if(vi&&!vi.short&&v.currentTime>20)earn('v_'+vi.file)})}}).observe(PB,{childList:true});
+/* stickers for opening games and stories */
+const GMAP={'games/slime-siege.html':'g_slime','games/western-star.html':'g_train','stories/europa.html':'g_europa','stories/titanic.html':'g_titanic','stories/story-kit.html':'g_story','epics/great-epics.html':'g_epics','learn/indian-tales.html':'g_tales','games/myth-or-fact.html':'g_myth','learn/sun-earth-moon.html':'g_sky','learn/body-made-of.html':'g_body','learn/clock-calendar-tricks.html':'g_clock','learn/maths-magic.html':'g_magic','learn/phone-science-lab.html':'g_lab'};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a&&GMAP[a.getAttribute('href')]){if(!got.includes(GMAP[a.getAttribute('href')])){got.push(GMAP[a.getAttribute('href')]);store.set('stickers',got)}}});
+
+/* ---------- wonder of the day ---------- */
+const WONDERS=[
+ ['Why do onions make us cry?','When you cut an onion, it lets out a tiny gas into the air. The gas stings your eyes a little, so your eyes make tears to wash it away.'],
+ ['Why is the sea blue?','Water soaks up red light from sunlight and lets the blue light bounce back to your eyes. Deep water looks even bluer. The blue sky reflecting on top helps too.'],
+ ['How do bees make honey?','Bees sip sweet juice called nectar from flowers and carry it home. They pass it from bee to bee and fan it with their wings until most of the water dries out. What is left is thick, sweet honey.'],
+ ['Why do leaves change colour in autumn?','Leaves are green because of a green helper called chlorophyll. In autumn, trees stop making it. The green fades away, and the yellow and orange colours that were hiding underneath show through.'],
+ ['Why do we get hiccups?','A big muscle under your lungs, called the diaphragm, suddenly jumps. Air rushes in, and a flap in your throat snaps shut. That snap makes the "hic!" sound.'],
+ ['Why do stars twinkle?','Starlight travels through the air around the Earth. That air is always moving, so it bends the light this way and that. The star looks like it is wobbling and twinkling.'],
+ ['Why does ice float?','When water freezes, its tiny pieces lock together with little gaps in between. That makes ice lighter than the same amount of water, so it floats.'],
+ ['How do plants eat?','Plants make their own food! Their leaves use sunlight, water and a gas from the air to make sugar. This is called photosynthesis.'],
+ ['Why do zebras have stripes?','Scientists have studied this a lot. One of the best ideas is that stripes confuse biting flies, so fewer of them land on zebras.'],
+ ['Why are rainbows curved?','Sunlight bends inside round raindrops, and comes out at the same angle from each drop. All those drops together make a circle of colour. The ground usually hides the bottom half, so we see an arch.'],
+ ['Do fish sleep?','Yes, in their own way! Fish slow down and rest, often hovering in one place. They cannot close their eyes, because they have no eyelids.'],
+ ['Why do we have fingerprints?','The tiny ridges on your fingertips help you grip things. Everyone\'s pattern is different, even twins!'],
+ ['Why does thunder come after lightning?','Lightning and thunder happen at the same time. But light travels much, much faster than sound, so you see the flash first and hear the boom later.'],
+ ['Why can\'t penguins fly?','Long ago their wings turned into strong flippers. Penguins cannot fly in the air, but they "fly" brilliantly underwater!'],
+ ['How do chameleons change colour?','Chameleon skin has layers of tiny crystals. When the chameleon relaxes or tightens its skin, the crystals move closer together or further apart. That changes the colour of light bouncing off.'],
+ ['Why do we need sleep?','While you sleep, your body grows and repairs itself, and your brain sorts and saves everything you learned that day.'],
+ ['Why do soap bubbles have rainbow colours?','A bubble\'s skin is super thin. Light bounces off the inside and the outside of the skin, and the two reflections mix to make swirling colours.'],
+ ['How do aeroplanes stay up in the sky?','The wings are shaped so that, as the plane rushes forward, they push air downwards. The air pushes back up on the wings and holds the plane up.'],
+ ['Why are flamingos pink?','Flamingos are not born pink! They get their colour from the tiny shrimp and algae they eat, which have a pink colouring inside.'],
+ ['How do bats find their way in the dark?','Many bats make high squeaks and listen for the echoes bouncing back. The echoes tell them where things are. This is called echolocation.'],
+ ['Why does the sea have tides?','The Moon\'s gravity gently pulls on the Earth\'s oceans, making the water bulge. As the Earth spins, the sea rises and falls along the beach.'],
+ ['What is the biggest animal ever?','The blue whale! It is bigger than any dinosaur we know of, and its heart is about the size of a small car.'],
+ ['Why do we get goosebumps?','Tiny muscles in your skin pull your hairs up straight when you are cold or scared. For furry animals, fluffed-up fur keeps them warmer or makes them look bigger.'],
+ ['Why do cats purr?','Cats purr by moving muscles in their throat very fast. They often purr when they are happy, but sometimes also to calm themselves down.'],
+ ['Why does the Moon sometimes come out in the daytime?','The Moon goes around the Earth, and for part of each month it is in our sky during the day. It is bright enough, from reflected sunlight, to see even when the sky is blue.'],
+ ['How do magnets stick?','Magnets pull on things made of iron, like a fridge door. Inside a magnet, tiny parts all point the same way, and together they make an invisible pulling force.'],
+ ['Why do our ears pop on a plane?','Air pushes on both sides of your eardrum. When a plane goes up or down, the push outside changes. A tiny tube opens to balance it, and you hear a "pop".'],
+ ['How hot is lava?','Very, very hot: usually somewhere between about 700 and 1,200 degrees Celsius. That is hot enough to melt rock!'],
+ ['Why do peacocks have such big tails?','Only the male peacock has the big, colourful tail. He spreads it out to impress the females.'],
+ ['Why is snow white?','Snow is made of lots of tiny ice crystals. Light bounces around between them in every direction and comes back out with all its colours mixed, which looks white.']];
+const dayN=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+let wI=dayN%WONDERS.length,wSeen=store.get('wonders',[]);
+function showW(){const [q,a]=WONDERS[wI];$('wQ').textContent=q;$('wA').textContent=a;$('wA').hidden=true;$('wOpen').hidden=false;
+ $('wDate').textContent=wI===dayN%WONDERS.length?'Today\'s wonder':'Bonus wonder'}
+$('wOpen').addEventListener('click',()=>{$('wA').hidden=false;$('wOpen').hidden=true;if(!wSeen.includes(wI)){wSeen.push(wI);store.set('wonders',wSeen)}earn('wonder1');if(wSeen.length>=5)earn('wonder5')});
+$('wMore').addEventListener('click',()=>{wI=(wI+1+Math.floor(Math.random()*(WONDERS.length-1)))%WONDERS.length;showW()});
+showW();
+
+/* ---------- try it at home ---------- */
+$('tryGrid').innerHTML=TRY.map(t=>`<article class="tcard">${t.grown?'<span class="gu">Grown-up needed</span>':''}<h3>${esc(t.title)}</h3><p class="need"><b>You need:</b> ${esc(t.need)}</p><ol>${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p class="why"><b>What's happening?</b> ${esc(t.why)}</p><button class="big done" data-t="${t.id}" ${got.includes('t_'+t.id)?'disabled':''}>${got.includes('t_'+t.id)?'Done! Sticker won':'I did it!'}</button></article>`).join('');
+$('tryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;earn('t_'+b.dataset.t);b.disabled=true;b.textContent='Done! Sticker won'});
+
+/* ---------- brain games ---------- */
+const PICS=READY.map(v=>v.poster);let mode='mem',M=null,J=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newMem(){const pick=shuffle(PICS.slice()).slice(0,6);M={cards:shuffle([...pick,...pick]).map(p=>({p,got:false})),open:[],tries:0,lock:false};drawMem();$('bMsg').textContent='Find the matching pairs!'}
+function drawMem(){$('bArea').innerHTML=`<div class="mgrid">${M.cards.map((c,i)=>`<button class="mc${c.got?' got':''}${M.open.includes(i)?' up':''}" data-m="${i}" aria-label="Card ${i+1}"><span class="back">?</span><img src="videos/${encodeURIComponent(c.p)}" alt=""></button>`).join('')}</div>`}
+function flip(i){if(M.lock||M.cards[i].got||M.open.includes(i))return;M.open.push(i);drawMem();
+ if(M.open.length===2){M.tries++;const [a,b]=M.open;if(M.cards[a].p===M.cards[b].p){M.cards[a].got=M.cards[b].got=true;M.open=[];drawMem();
+   if(M.cards.every(c=>c.got)){$('bMsg').textContent=`You did it in ${M.tries} tries!`;earn('mem')}else{$('bMsg').textContent=`A match! Tries: ${M.tries}`}}
+  else{M.lock=true;$('bMsg').textContent=`Not a match. Tries: ${M.tries}`;setTimeout(()=>{M.open=[];M.lock=false;drawMem()},900)}}}
+function newJig(){const p=PICS[Math.floor(Math.random()*PICS.length)];let order;do{order=shuffle([0,1,2,3,4,5,6,7,8])}while(order.every((v,i)=>v===i));J={p,order,sel:-1,moves:0};drawJig();$('bMsg').textContent='Tap two pieces to swap them. Fix the picture!'}
+function drawJig(){$('bArea').innerHTML=`<div class="jgrid">${J.order.map((piece,i)=>`<button class="tile${J.sel===i?' sel':''}" data-j="${i}" aria-label="Piece ${i+1}" style="background-image:url('videos/${encodeURIComponent(J.p)}');background-position:${(piece%3)*50}% ${Math.floor(piece/3)*50}%"></button>`).join('')}</div><p class="jprev"><img src="videos/${encodeURIComponent(J.p)}" alt="">This is how it should look.</p>`}
+function tapJig(i){if(J.sel<0){J.sel=i;drawJig();return}if(J.sel===i){J.sel=-1;drawJig();return}
+ [J.order[J.sel],J.order[i]]=[J.order[i],J.order[J.sel]];J.sel=-1;J.moves++;drawJig();
+ if(J.order.every((v,k)=>v===k)){$('bMsg').textContent=`Picture fixed in ${J.moves} swaps!`;earn('jig')}else $('bMsg').textContent=`Swaps: ${J.moves}`}
+$('bArea').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m)return flip(+m.dataset.m);const j=e.target.closest('[data-j]');if(j)tapJig(+j.dataset.j)});
+function setMode(m){mode=m;$('bMem').setAttribute('aria-pressed',m==='mem');$('bJig').setAttribute('aria-pressed',m==='jig');$('bMem').classList.toggle('alt',m!=='mem');$('bJig').classList.toggle('alt',m!=='jig');m==='mem'?newMem():newJig()}
+$('bMem').addEventListener('click',()=>setMode('mem'));$('bJig').addEventListener('click',()=>setMode('jig'));$('bNew').addEventListener('click',()=>setMode(mode));
+setMode('mem');
+setTimeout(()=>say(got.length?`Welcome back! You have ${got.length} sticker${got.length===1?'':'s'}. Can you win more today?`:"Hi, I'm Blobby! Watch videos, play and try experiments to collect stickers!"),900);
+document.getElementById('pclose').addEventListener('click',closeVid);
+P.addEventListener('click',e=>{if(e.target===P)closeVid()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)closeVid()});
+}
+</script>
+</body>
+</html>

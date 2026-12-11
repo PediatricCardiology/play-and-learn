@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Story Time: Indian Tales</title>
+<style>
+:root{--ink:#2b1d0e;--mute:#7a6650;--paper:#fffaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:#f6ead3;color:var(--ink)}
+[hidden]{display:none!important}
+.wrap{max-width:620px;margin:0 auto;padding:14px 14px 50px}
+h1{font-size:38px;text-align:center;margin:12px 0 2px;line-height:1.05}
+h1 span{color:#d9480f}
+.sub{text-align:center;color:var(--mute);margin:0 0 16px;font-size:17px}
+.shelf{display:grid;gap:12px}
+.book{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;background:var(--paper);border-radius:20px;padding:10px;border:0;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 0 #e3cfa8;color:var(--ink)}
+.book .cv{height:96px;border-radius:14px;position:relative;overflow:hidden}
+.book b{font-size:19px;display:block}.book small{color:var(--mute);font-size:14px;line-height:1.35;display:block;margin-top:3px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;margin-top:6px}
+.scene{position:relative;height:300px;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.scene .e,.cv .e{position:absolute;transform:translate(-50%,-50%);line-height:1;user-select:none}
+.bob{animation:bob 2.4s ease-in-out infinite}.sway{animation:sway 3s ease-in-out infinite}.fly{animation:fly 3.5s ease-in-out infinite}.pop{animation:pop .6s cubic-bezier(.3,1.7,.6,1) both}.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes bob{50%{margin-top:-10px}}@keyframes sway{50%{rotate:6deg}}@keyframes fly{50%{margin-top:-18px;margin-left:12px}}@keyframes pop{from{scale:0}}@keyframes pulse{50%{scale:1.15}}
+.grey{filter:grayscale(1) brightness(1.05)}
+.art svg{width:100%;height:auto;display:block}
+.spin{animation:spin 30s linear infinite}@keyframes spin{to{rotate:360deg}}
+.cv .art{transform:translate(-50%,-50%) scale(.6)}
+.black{filter:brightness(0) saturate(0)}
+.blue{filter:hue-rotate(190deg) saturate(2.2)}
+.txt{background:var(--paper);border-radius:22px;padding:18px 18px 14px;margin-top:14px;font-size:20px;line-height:1.55;box-shadow:0 6px 0 #e3cfa8}
+.txt q{font-style:italic}
+.ch{display:grid;gap:10px;margin-top:14px}
+.btn{border:0;border-radius:16px;padding:15px 18px;font-family:inherit;font-weight:800;font-size:18px;cursor:pointer;text-align:left;color:#fff;background:#d9480f;box-shadow:0 5px 0 #973006}
+.btn.b{background:#1971c2;box-shadow:0 5px 0 #0b4a8a}.btn.g{background:#2b8a3e;box-shadow:0 5px 0 #1a5c28}.btn.o{background:#fff;color:var(--ink);box-shadow:0 5px 0 #d6c3a0}
+.btn:active{transform:translateY(3px)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{background:none;border:0;color:#d9480f;font:inherit;font-weight:800;font-size:17px;padding:6px 0;cursor:pointer}
+.read{background:#fff;border:2px solid #e3cfa8;border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.dots{text-align:center;color:var(--mute);font-size:14px;margin-top:8px}
+.moral{background:#fff3bf;border-radius:18px;padding:14px 16px;margin-top:14px;font-size:19px;line-height:1.5}
+.kind p{font-size:17px;line-height:1.5}
+.ok{background:#d3f9d8!important;color:#1a5c28!important}
+.btn:disabled{opacity:.55}
+.btn.ok:disabled{opacity:1}
+.puz{font-size:19px;background:#fff8e1}.no{background:#ffe3e3!important;color:#a61e1e!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="home">
+  <h1>Story <span>Time</span></h1>
+  <p class="sub">Famous Indian tales of kindness and clever minds. Can <b>you</b> solve the puzzles before the heroes do?</p>
+  <div class="shelf" id="shelf"></div>
+  <p class="sub" style="font-size:14px;margin-top:18px">Tip: tap 🔊 to have the story read aloud.</p>
+</section>
+<section id="read" hidden>
+  <div class="bar"><button class="back" id="back">← All stories</button><button class="read" id="say">🔊 Read to me</button></div>
+  <div class="scene" id="scene"></div>
+  <div class="txt" id="txt"></div>
+  <div class="ch" id="ch"></div>
+  <div class="dots" id="dots"></div>
+</section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const BG = {
+  forest: 'linear-gradient(#bfe8ff 0%,#e6f7ff 45%,#8fd18f 46%,#4f9a4f 100%)',
+  river: 'linear-gradient(#ffd8a8 0%,#fff1d6 40%,#74c0fc 41%,#1c7ed6 100%)',
+  night: 'linear-gradient(#1b1f4a 0%,#2c2f6e 55%,#2f5233 56%,#1d3320 100%)',
+  village: 'linear-gradient(#fff3bf 0%,#fff9db 50%,#e0b46a 51%,#b9893c 100%)',
+  palace: 'linear-gradient(#f3d9fa 0%,#fff0f6 52%,#e9c46a 53%,#c99a2e 100%)',
+  winter: 'linear-gradient(#d0ebff 0%,#e7f5ff 50%,#a5d8ff 51%,#4dabf7 100%)',
+  garden: 'linear-gradient(#ffe8cc 0%,#fff4e6 50%,#8ce99a 51%,#40c057 100%)',
+  sky: 'linear-gradient(#74c0fc 0%,#d0ebff 70%,#b2f2bb 71%,#69db7c 100%)',
+  dawn: 'linear-gradient(#ffc078 0%,#ffe8cc 45%,#8ce99a 46%,#40c057 100%)',
+  dull: 'linear-gradient(#cfd4d8 0%,#e3e6e8 45%,#a9b0a9 46%,#7d847d 100%)',
+  ashramx: 'linear-gradient(#ffd8a8 0%,#fff0db 46%,#a9e34b 47%,#5c940d 78%,#4dabf7 79%,#1c7ed6 100%)',
+  himalaya: 'linear-gradient(#a5d8ff 0%,#e7f5ff 40%,#b2f2bb 62%,#69db7c 100%)',
+  sunrise: 'radial-gradient(circle at 50% 42%,#fff3bf 0%,#ffd43b 22%,#ff922b 55%,#d9480f 100%)',
+};
+const LAYER = {
+  himalaya: '<div style="position:absolute;left:0;right:0;top:18%;height:46%">' + 'PEAKS' + '</div>',
+  sunrise: '<div style="position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#7a4a1a,#4a2a0a);border-radius:50% 50% 0 0/30% 30% 0 0"></div>',
+};
+const e = (c, x, y, s = 60, k = '') => [c, x, y, s, k];
+// Extra art: items whose emoji starts with '@' are drawn as SVG pictures.
+const ART = {
+  gada: `<svg viewBox="0 0 100 200"><defs><radialGradient id="gg_ID" cx="35%" cy="30%"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#f5b70a"/><stop offset="1" stop-color="#9a6400"/></radialGradient><linearGradient id="gh_ID" x1="0" x2="1"><stop offset="0" stop-color="#9a6400"/><stop offset=".5" stop-color="#ffd84d"/><stop offset="1" stop-color="#9a6400"/></linearGradient></defs>
+    <circle cx="50" cy="52" r="48" fill="#ffd84d" opacity=".25"/><rect x="43" y="88" width="14" height="96" rx="6" fill="url(#gh_ID)"/><rect x="36" y="178" width="28" height="12" rx="5" fill="#c98a00"/><rect x="38" y="92" width="24" height="9" rx="4" fill="#c98a00"/>
+    <circle cx="50" cy="52" r="38" fill="url(#gg_ID)"/><path d="M14 52h72M50 14v76" stroke="#b77900" stroke-width="3" opacity=".6"/><circle cx="50" cy="52" r="38" fill="none" stroke="#8a5a00" stroke-width="2"/><circle cx="50" cy="13" r="6" fill="#ffd84d" stroke="#8a5a00"/></svg>`,
+  leaf: `<svg viewBox="0 0 200 110"><path d="M6 55 C40 0 160 -4 196 55 C160 112 40 112 6 55Z" fill="#3fa34d" stroke="#1f6b2a" stroke-width="3"/><path d="M6 55 H196" stroke="#1f6b2a" stroke-width="3"/>
+    ${[30, 50, 70, 90, 110, 130, 150, 170].map(x => `<path d="M${x} 55 L${x + 14} 22 M${x} 55 L${x + 14} 88" stroke="#2f8a3c" stroke-width="1.5"/>`).join('')}
+    ${[38, 70, 102, 134].map(x => `<path d="M${x} 36 q6 -6 12 0 t12 0 t12 0 M${x - 4} 72 q6 -6 12 0 t12 0 t12 0" stroke="#173d1c" stroke-width="2.2" fill="none"/>`).join('')}</svg>`,
+  scroll: `<svg viewBox="0 0 200 120">${[0, 1, 2, 3].map(i => `<rect x="${10 + i * 3}" y="${20 + i * 18}" width="180" height="22" rx="8" fill="${['#d9a85b', '#e0b56e', '#d4a050', '#e6be7c'][i]}" stroke="#8a5a1e" stroke-width="2"/>
+    <path d="M${30 + i * 3} ${31 + i * 18} q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t12 0" stroke="#5c3a0c" stroke-width="1.6" fill="none"/>`).join('')}
+    <rect x="96" y="8" width="8" height="104" fill="#8a5a1e" rx="3"/></svg>`,
+  banana: `<svg viewBox="0 0 160 200"><rect x="72" y="80" width="16" height="120" fill="#8d6e3f"/>
+    <path d="M80 90 C40 60 10 70 0 30 C40 30 70 50 80 90Z" fill="#40c057" stroke="#2b8a3e" stroke-width="2"/><path d="M80 90 C120 60 150 70 160 30 C120 30 90 50 80 90Z" fill="#51cf66" stroke="#2b8a3e" stroke-width="2"/>
+    <path d="M80 85 C60 40 70 10 80 0 C90 10 100 40 80 85Z" fill="#69db7c" stroke="#2b8a3e" stroke-width="2"/><path d="M80 110 C40 110 20 130 6 110 C30 90 60 95 80 110Z" fill="#37b24d" stroke="#2b8a3e" stroke-width="2"/></svg>`,
+  hut: `<svg viewBox="0 0 160 130"><path d="M10 60 L80 8 L150 60Z" fill="#c9a24a" stroke="#7a5a12" stroke-width="3"/>${[30, 50, 70, 90, 110, 130].map(x => `<path d="M${x} ${60 - (x < 80 ? (x - 10) * 0.74 : (150 - x) * 0.74)} L${x} 60" stroke="#9c7a2a" stroke-width="2"/>`).join('')}
+    <rect x="26" y="60" width="108" height="64" fill="#e9c98a" stroke="#7a5a12" stroke-width="3"/><rect x="66" y="80" width="28" height="44" rx="12" fill="#6b4a12"/></svg>`,
+  kund: `<svg viewBox="0 0 120 90"><path d="M10 50 h100 l-12 36 h-76z" fill="#b8573a" stroke="#6b2a14" stroke-width="3"/><path d="M60 50 C40 30 50 16 60 4 C70 18 82 30 60 50Z" fill="#ff922b"/><path d="M60 50 C50 38 54 30 60 22 C66 30 70 38 60 50Z" fill="#ffd43b"/></svg>`,
+  rays: `<svg viewBox="-100 -100 200 200">${Array.from({length: 16}, (_, i) => `<path d="M0 0 L${Math.cos(i * Math.PI / 8 - 0.09) * 100} ${Math.sin(i * Math.PI / 8 - 0.09) * 100} L${Math.cos(i * Math.PI / 8 + 0.09) * 100} ${Math.sin(i * Math.PI / 8 + 0.09) * 100}Z" fill="#ffe066" opacity=".55"/>`).join('')}<circle r="30" fill="#fff3bf" opacity=".9"/></svg>`,
+  peaks: `<svg viewBox="0 0 400 140" preserveAspectRatio="none"><path d="M0 140 L60 40 L110 100 L170 20 L240 110 L300 50 L360 100 L400 60 L400 140Z" fill="#748ffc"/><path d="M60 40 L76 66 L44 66Z M170 20 L190 52 L150 52Z M300 50 L314 72 L286 72Z" fill="#fff"/></svg>`,
+  flag: `<svg viewBox="0 0 80 120"><rect x="6" y="4" width="6" height="116" fill="#8d6e3f"/><path d="M12 6 L76 26 L12 46Z" fill="#ff8c1a" stroke="#d9480f" stroke-width="2"/></svg>`,
+};
+
+const EXTRA = [
+{ id: 'koel', title: 'Why the Koel Sings So Sweetly', who: 'Indian folk myth', col: '#ae3ec9',
+  blurb: 'Long ago, the koel had every colour in the rainbow, but the worst voice in the forest...',
+  cover: ['forest', [e('\u{1F99C}', 50, 46, 56, 'bob'), e('\u{1F3B5}', 76, 24, 28, 'fly')]],
+  fact: 'The koel is a real bird found all over India. Its "kuhu-kuhu" call is a sign that summer has come. The male is glossy black with red eyes, and the female is brown with white spots. And here is a surprise: the koel lays its eggs in crows’ nests, so the crows raise the koel’s chicks!',
+  moral: 'What you give away with a kind heart can come back to you as an even greater gift.',
+  start: 'a', pages: {
+  a: {bg: 'dull', s: [e('\u{1F333}', 14, 36, 80, 'grey'), e('\u{1F333}', 86, 38, 80, 'grey'), e('\u{1F99C}', 50, 32, 84, 'bob'), e('\u{1F418}', 22, 76, 60, 'grey'), e('\u{1F405}', 76, 78, 56, 'grey'), e('\u{1F98B}', 60, 58, 34, 'grey fly')],
+      t: 'Long, long ago, when the world was new, the forest was a strange, dull place. The elephants were grey, the tigers were grey, the butterflies were grey, and so were all the birds. All except one. The <b>koel</b> had feathers of every colour: ruby red, emerald green, sapphire blue and shining gold.', n: 'b'},
+  b: {bg: 'dull', s: [e('\u{1F99C}', 46, 34, 74, 'bob'), e('\u{1F5EF}️', 70, 18, 46, 'pop'), e('\u{1F648}', 24, 74, 48, 'grey'), e('\u{1F649}', 76, 74, 48, 'grey')],
+      t: 'But the koel had one problem. When it opened its beak to sing, out came a horrible noise: <q>KRAAA! KRAAAAA!</q> It sounded like a rusty gate. The monkeys covered their ears, and the other birds flew away whenever it tried to sing.', n: 'c'},
+  c: {bg: 'dull', s: [e('\u{1F418}', 24, 66, 70, 'grey'), e('\u{1F99A}', 50, 68, 62, 'grey'), e('\u{1F405}', 76, 68, 62, 'grey'), e('\u{1F622}', 50, 26, 44, 'pop')],
+      t: 'One day the animals gathered under the big banyan tree. <q>Our forest is so dull,</q> sighed the elephant. <q>Every day looks the same,</q> said the tiger. The peacock looked at its plain grey tail and a tear rolled down its beak. <q>I wish I could be beautiful, just once.</q>', n: 'd'},
+  d: {bg: 'dull', s: [e('\u{1F99C}', 50, 40, 90, 'pulse'), e('\u{1F914}', 74, 20, 40, 'pop')],
+      t: 'The koel looked at its glowing feathers. Then it looked at its sad grey friends. It thought for a long time.',
+      p: {q: '\u{1F914} What would you do if you were the koel?',
+          o: [['Keep my colours. They are mine and they make me special.', false, 'That is what many of us might feel! But the koel kept thinking: what good is being special if all your friends are sad?'],
+              ['Share my colours, even if I end up plain myself', true, 'That is exactly what the koel decided. It cared more about its friends’ happiness than about its own beauty.'],
+              ['Tell the others to stop complaining', false, 'That wouldn’t make anyone happier! The koel had a much kinder idea.']],
+          next: 'e'}},
+  e: {bg: 'forest', s: [e('\u{1F426}', 50, 22, 54, 'black bob'), e('\u{1F99A}', 22, 70, 76, 'pop'), e('\u{1F405}', 78, 72, 66, 'pop'), e('\u{1F98B}', 40, 48, 36, 'fly'), e('\u{1F98B}', 64, 44, 32, 'fly'), e('\u{1F418}', 50, 80, 52, 'pop'), e('\u{1F308}', 50, 8, 40, 'pulse')],
+      t: 'Feather by feather, the koel gave its colours away. Blue and green and gold went to the peacock, whose tail burst into a hundred shining eyes. Orange with black stripes went to the tiger. Every colour of the rainbow went to the butterflies. Soon the forest blazed with colour, and the koel itself was plain, glossy <b>black</b>.', n: 'f'},
+  f: {bg: 'forest', s: [e('\u{1F426}', 50, 44, 80, 'black'), e('✨', 26, 22, 44, 'pulse'), e('✨', 74, 20, 40, 'pulse'), e('\u{1F31F}', 50, 10, 46, 'pop')],
+      t: 'The god of the forest had watched it all. A soft golden light filled the trees. <q>Little koel,</q> said a deep, gentle voice, <q>you gave away your beauty so that others could be happy. Such kindness must be rewarded.</q>',
+      p: {q: '\u{1F914} What gift do you think the forest god gave the koel? (Hint: look at the title of the story!)',
+          o: [['All its colours back, even brighter', false, 'That would be nice, but then the others would lose theirs! The god chose a gift that the koel could share with everyone...'],
+              ['The sweetest singing voice in the world', true, 'Yes! And notice: a beautiful song is a gift that everyone who hears it can enjoy. The koel’s gift could be shared too!'],
+              ['A golden crown', false, 'A crown would only be for the koel. The god chose something everyone in the forest could enjoy...']],
+          next: 'g'}},
+  g: {bg: 'forest', s: [e('\u{1F426}', 50, 36, 80, 'black bob'), e('\u{1F3B5}', 70, 18, 40, 'fly'), e('\u{1F3B6}', 30, 20, 40, 'fly'), e('\u{1F338}', 14, 76, 44), e('\u{1F338}', 86, 76, 44), e('\u{1F96D}', 74, 64, 36)],
+      t: 'The koel opened its beak, and out came a song so sweet that the whole forest fell silent to listen: <q>Kuhu! Kuhu!</q> And that, they say, is why even today the koel is plain black, yet when the mango trees blossom in summer, its song is the most beautiful sound in all of India.', end: true},
+}},
+{ id: 'hanuman', title: 'Hanuman’s Ramayana', who: 'Legend', col: '#e8590c',
+  blurb: 'The great sage Valmiki discovers that someone else has written the Ramayana too, and it is even more beautiful than his.',
+  cover: ['sunrise', [e('@rays', 50, 44, 110, 'spin'), e('@gada', 50, 50, 46, 'pulse')]],
+  fact: 'Valmiki is called the "Adi Kavi", meaning "the first poet". His Ramayana has about 24,000 verses! The story of Hanuman writing his own Ramayana is a legend that has been told in India for many generations.',
+  moral: 'Real devotion does not need praise. And a truly great person is humble enough to let others shine.',
+  start: 'a', pages: {
+  a: {bg: 'ashramx', s: [e('@hut', 24, 52, 120), e('@kund', 56, 72, 64, 'pulse'), e('\u{1F9D8}', 56, 52, 56), e('@scroll', 82, 62, 90, 'bob'), e('\u{1F333}', 90, 30, 60)],
+      t: 'Long ago, in a peaceful ashram beside the river Tamasa, lived the great sage <b>Valmiki</b>. For many years he worked on a poem about the life of Lord Rama: his exile, Sita’s rescue, and the battle against Ravana. When he finally finished the <b>Ramayana</b>, his heart was full of joy.', n: 'b'},
+  b: {bg: 'ashramx', s: [e('@scroll', 46, 56, 120, 'bob'), e('\u{1F9D8}', 76, 56, 60), e('\u{1F451}', 76, 32, 34, 'pop')],
+      t: 'Pupils came from far away to learn his verses. Kings praised it. Slowly, a small proud thought crept into Valmiki’s mind: <q>Surely no one in all the world could ever tell Rama’s story as well as I have.</q>', n: 'c'},
+  c: {bg: 'ashramx', s: [e('@hut', 20, 52, 100), e('\u{1F9D8}', 46, 60, 54), e('\u{1F3B6}', 76, 30, 44, 'fly'), e('✨', 82, 50, 34, 'pulse')],
+      t: 'One morning, the wandering sage <b>Narada</b> arrived, playing his veena and singing Narayana’s name. <q>Valmiki, have you heard?</q> he smiled. <q>Hanuman has also written the Ramayana! High in the Himalayas, he has carved it with his nails on the broad leaves of the plantain trees.</q>', n: 'd'},
+  d: {bg: 'ashramx', s: [e('\u{1F9D8}', 50, 56, 80), e('\u{1F4AD}', 72, 26, 50, 'bob'), e('@scroll', 76, 26, 44)],
+      t: 'Valmiki felt a strange, uncomfortable feeling in his chest.',
+      p: {q: '\u{1F914} What feeling do you think Valmiki had when he heard there was another Ramayana?',
+          o: [['Pure happiness that more people love Rama', false, 'That is what a perfect saint might feel! But Valmiki was only human, and a little proud...'],
+              ['Worry and a little jealousy: "What if his is better than mine?"', true, 'Yes. Even very wise people can feel jealous sometimes. What matters is what we do with that feeling.'],
+              ['Hunger', false, 'Ha! No, it was a feeling about his poem. Remember how proud he had become...']],
+          next: 'e'}},
+  e: {bg: 'himalaya', s: [e('@banana', 16, 58, 120, 'sway'), e('@banana', 84, 58, 120, 'sway'), e('@leaf', 50, 54, 130, 'bob'), e('\u{1F9D8}', 50, 84, 46), e('\u2601\ufe0f', 30, 12, 40, 'fly'), e('\u{1F985}', 70, 14, 34, 'fly'), e('\u{1F33C}', 30, 88, 28), e('\u{1F33C}', 70, 90, 28)],
+      t: 'So Valmiki set off on the long journey north. He crossed rivers and climbed icy mountain paths. At last he reached a quiet valley full of plantain trees. Their huge green leaves were covered in writing, line after line, verse after verse. It was <b>Hanuman’s Ramayana</b>.', n: 'f'},
+  f: {bg: 'himalaya', s: [e('@leaf', 30, 46, 110, 'sway'), e('@leaf', 70, 50, 110, 'sway'), e('\u{1F4A7}', 46, 76, 24, 'fly'), e('\u{1F4A7}', 54, 80, 22, 'fly'), e('\u{1F9D8}', 50, 82, 44)],
+      t: 'Valmiki began to read. Every word glowed with love for Rama. Every line was more beautiful than the last. Tears rolled down his cheeks. <q>This is far greater than mine,</q> he whispered. <q>When people read this, they will forget my Ramayana forever.</q>', n: 'g'},
+  g: {bg: 'sunrise', s: [e('@rays', 50, 40, 220, 'spin'), e('@gada', 50, 44, 84, 'pulse'), e('@flag', 86, 46, 50, 'sway'), e('\u{1F9D8}', 20, 80, 46), e('\u2601\ufe0f', 18, 18, 46, 'fly'), e('\u{1F54A}\ufe0f', 76, 16, 34, 'fly'), e('\u{1F33A}', 34, 84, 30), e('\u{1F33A}', 66, 86, 30)],
+      t: 'Just then a great figure appeared, glowing in the morning sun, his golden <b>gada</b> resting on his shoulder. It was <b>Hanuman</b>. <q>O great sage, why are you crying?</q> he asked kindly. Valmiki told him the truth.',
+      p: {q: '\u{1F914} What do you think Hanuman will do now?',
+          o: [['Ask Valmiki to praise his Ramayana in front of everyone', false, 'Hanuman never wanted praise for himself. He had something far more surprising in mind...'],
+              ['Give up his own Ramayana so that Valmiki’s will be remembered', true, 'Yes! Hanuman did something that showed how big his heart was. Turn the page to see exactly what...'],
+              ['Hide the leaves so only he can read them', false, 'Close! But Hanuman did something even more surprising than that...']],
+          next: 'h'}},
+  h: {bg: 'sunrise', s: [e('@rays', 50, 40, 220, 'spin'), e('@leaf', 26, 60, 90, 'pop'), e('@leaf', 74, 64, 90, 'pop'), e('@leaf', 50, 76, 80, 'pop'), e('@gada', 50, 36, 70, 'pulse'), e('\u2728', 24, 30, 36, 'pulse'), e('\u2728', 78, 28, 34, 'pulse')],
+      t: 'Hanuman gathered every leaf on which he had written his Ramayana. Then, to Valmiki’s astonishment, <b>he ate them</b>, every single one, until not one verse remained.', n: 'i'},
+  i: {bg: 'sunrise', s: [e('@rays', 50, 36, 220, 'spin'), e('@gada', 34, 44, 74, 'pulse'), e('\u{1F64F}', 68, 48, 64, 'pulse'), e('\u{1F3F9}', 50, 18, 40, 'bob'), e('\u{1FAB7}', 40, 84, 36), e('\u{1FAB7}', 60, 86, 36), e('\u{1F54A}\ufe0f', 84, 22, 32, 'fly')],
+      t: '<q>Why?</q> cried Valmiki. Hanuman smiled. <q>I wrote my Ramayana only for myself, to keep Lord Rama in my heart. Now he is inside me forever. But you wrote yours so the whole world could know Rama’s story. The world needs yours, not mine.</q>',
+      p: {q: '\u{1F914} Why didn’t Hanuman mind losing his beautiful Ramayana?',
+          o: [['Because he wrote it out of love for Rama, not to become famous', true, 'Exactly. Hanuman didn’t need anyone to read it. His reward was his devotion itself.'],
+              ['Because it wasn’t very good', false, 'It was even more beautiful than Valmiki’s! Think about WHY Hanuman wrote it...'],
+              ['Because he could easily write another one', false, 'Maybe he could, but that wasn’t the reason. Think about who he wrote it for...']],
+          next: 'j'}},
+  j: {bg: 'ashramx', s: [e('@hut', 22, 52, 100), e('@scroll', 70, 56, 110, 'bob'), e('\u{1F9D8}', 46, 64, 54), e('@flag', 88, 40, 44, 'sway')],
+      t: 'Valmiki bowed down at Hanuman’s feet. His pride melted away like snow in the sun. He went home a humbler and wiser man. And so, it is said, that is why the Ramayana we read today is Valmiki’s, while Hanuman’s Ramayana lives on only in Hanuman’s heart.', end: true},
+}},
+];
+
+// Page: {bg, s:[scene items], t:text, n:next} | {.., p:{q, o:[[label, ok, feedback]], next}} | {.., end:true}
+const STORIES0 = [
+/* ---------------------------------------------------------------- */
+{ id: 'sticks', title: 'Birbal and the Magic Sticks', who: 'Akbar & Birbal', col: '#c2255c',
+  blurb: 'A precious necklace vanishes from the palace. Can Birbal catch the thief without any clues?',
+  cover: ['palace', [e('\u{1F4FF}', 38, 50, 46, 'pulse'), e('\u{1FAB5}', 66, 54, 46)]],
+  fact: 'Akbar was a real Mughal emperor who ruled from 1556 to 1605. Birbal was one of the wise men at his court. The funny stories about them are folk tales, told and retold for hundreds of years.',
+  moral: 'A guilty mind gives itself away. Clever thinking can uncover the truth without a single fight.',
+  start: 'a', pages: {
+  a: {bg: 'palace', s: [e('\u{1F3F0}', 50, 34, 110), e('\u{1F319}', 84, 14, 40)],
+      t: 'One morning there was an uproar in Emperor Akbar’s palace. The Begum’s favourite pearl necklace, a gift from her father, had disappeared from her room during the night! Guards searched every corner, but the necklace was nowhere to be found.', n: 'b'},
+  b: {bg: 'palace', s: [e('\u{1F934}', 34, 54, 80), e('\u{1F620}', 34, 22, 40, 'pop'), e('\u{1F473}', 70, 56, 76)],
+      t: 'Akbar was furious. <q>Only the palace servants were inside last night,</q> he said. <q>One of them is a thief. Birbal, find out who it is by tomorrow, or I shall punish all of them!</q> Birbal bowed. <q>Don’t worry, Jahanpanah. The thief will catch himself.</q>', n: 'c'},
+  c: {bg: 'palace', s: [e('\u{1F465}', 30, 60, 70), e('\u{1F465}', 54, 62, 70), e('\u{1F465}', 76, 60, 70), e('\u{1F473}', 50, 24, 50)],
+      t: 'Birbal called all ten servants into the hall. Each one swore, <q>I didn’t take it, Huzoor! I am innocent!</q> Of course, the thief would say exactly the same thing. Birbal stroked his beard and thought.', n: 'd'},
+  d: {bg: 'palace', s: [e('\u{1FAB5}', 30, 54, 60, 'sway'), e('\u{1FAB5}', 50, 54, 60, 'sway'), e('\u{1FAB5}', 70, 54, 60, 'sway'), e('✨', 50, 22, 44, 'pulse')],
+      t: 'Then he brought out ten wooden sticks, all <b>exactly the same length</b>. He gave one to each servant. <q>These are magic sticks,</q> he said in a mysterious voice. <q>Keep yours with you tonight. By morning, the stick belonging to the thief will grow longer by two fingers!</q>', n: 'e'},
+  e: {bg: 'night', s: [e('\u{1F6CF}️', 30, 66, 70), e('\u{1FA9A}', 66, 50, 56, 'sway'), e('\u{1FAB5}', 60, 72, 50), e('\u{1F4AD}', 74, 24, 44, 'bob')],
+      t: 'That night, one servant could not sleep. He kept looking at his stick. <q>What if it really grows?</q> he worried. <q>Everyone will know it was me!</q>',
+      p: {q: '\u{1F9E0} Think like Birbal! What do you think the worried thief did in the night?',
+          o: [['He ran away from the palace', false, 'If he ran away, everyone would know straight away that he was the thief. He wanted to stay hidden!'],
+              ['He cut two fingers off the end of his stick', true, 'Yes! He thought: "If it grows two fingers, I’ll cut it shorter first, so it will look the same as everyone else’s."'],
+              ['He swapped his stick with another servant’s', false, 'That would be risky: the other servant might notice. Think about how he could keep his stick from looking longer...']],
+          next: 'f'}},
+  f: {bg: 'palace', s: [e('\u{1FAB5}', 26, 52, 60), e('\u{1FAB5}', 40, 52, 60), e('\u{1FAB5}', 54, 52, 46, 'pulse'), e('\u{1FAB5}', 68, 52, 60), e('\u{1F473}', 50, 22, 50)],
+      t: 'In the morning, Birbal lined up the ten sticks side by side. Nine were exactly the same length. But one was <b>two fingers shorter</b> than the rest!',
+      p: {q: '\u{1F9E0} How did Birbal know that the owner of the short stick was the thief?',
+          o: [['Because magic sticks really do shrink', false, 'There was no magic at all! The sticks were ordinary wood.'],
+              ['Only the thief had a reason to cut his stick', true, 'Exactly! An innocent person had nothing to fear, so they left their stick alone. Only the thief was scared that his stick would grow, so only he cut it.'],
+              ['The short stick was the oldest one', false, 'All the sticks were the same length to start with. Something happened to that one during the night...']],
+          next: 'g'}},
+  g: {bg: 'palace', s: [e('\u{1F934}', 30, 52, 76), e('\u{1F602}', 30, 20, 38, 'pop'), e('\u{1F4FF}', 62, 46, 50, 'pulse'), e('\u{1F473}', 80, 56, 66)],
+      t: 'The servant fell to his knees and confessed. The necklace was hidden under his mattress. Akbar laughed out loud. <q>Magic sticks indeed! Birbal, your only magic is your clever mind.</q> <q>Jahanpanah,</q> smiled Birbal, <q>the stick did not catch the thief. His own fear did.</q>', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'khichdi', title: 'Birbal’s Khichdi', who: 'Akbar & Birbal', col: '#e67700',
+  blurb: 'A poor man is cheated of his reward. Birbal cooks a very strange khichdi to set things right.',
+  cover: ['winter', [e('\u{1F372}', 50, 40, 52, 'bob'), e('\u{1F525}', 50, 76, 30, 'pulse')]],
+  fact: 'Khichdi, rice and lentils cooked together, is one of the oldest dishes in India. Travellers wrote about it hundreds of years ago.',
+  moral: 'Be fair to everyone, rich or poor. And it is brave to admit when you have made a mistake.',
+  start: 'a', pages: {
+  a: {bg: 'winter', s: [e('❄️', 20, 20, 40, 'fly'), e('❄️', 70, 14, 34, 'fly'), e('\u{1F3DE}️', 50, 64, 110), e('\u{1F934}', 50, 30, 60)],
+      t: 'It was a bitterly cold winter in Agra. One evening Akbar put his hand into the lake beside the palace and pulled it out at once. <q>Brrr! Could any man stand in this freezing water for a whole night?</q> he asked. <q>A poor man would do anything for money, Jahanpanah,</q> said Birbal.', n: 'b'},
+  b: {bg: 'winter', s: [e('\u{1F4DC}', 50, 40, 70, 'bob'), e('\u{1FA99}', 74, 30, 40, 'pulse'), e('\u{1FA99}', 28, 34, 34, 'pulse')],
+      t: 'So Akbar made an announcement: <q>Anyone who stands in the lake, up to the neck, from sunset to sunrise, will win a thousand gold coins!</q> Nobody came forward. Then a thin, poor washerman stepped up. His family was hungry, and he needed the money badly.', n: 'c'},
+  c: {bg: 'night', s: [e('\u{1F30A}', 50, 72, 120), e('\u{1F9CD}', 50, 56, 56), e('\u{1FA94}', 84, 26, 34, 'pulse')],
+      t: 'All night long he stood in the icy water, shivering and shaking. Far away, high up in the palace, a single small lamp was burning in a window. He kept his eyes fixed on it and thought of his children. By sunrise, he had done it!', n: 'd'},
+  d: {bg: 'palace', s: [e('\u{1F934}', 30, 54, 76), e('\u{1F9CD}', 70, 58, 66), e('\u{1F4AC}', 46, 22, 44, 'pop')],
+      t: 'He came to the court to collect his reward. <q>How did you survive the cold?</q> asked Akbar. <q>I looked at the lamp in the palace window all night, Huzoor,</q> he said. A jealous courtier jumped up: <q>Aha! Then he was warmed by the palace lamp! He cheated!</q> Akbar agreed, and the poor man was sent away with nothing.', n: 'e'},
+  e: {bg: 'palace', s: [e('\u{1F473}', 50, 50, 80), e('\u{1F614}', 50, 18, 40, 'pop')],
+      t: 'Birbal said nothing in court. But he was upset. A lamp so far away could not warm anyone! The next day, Birbal did not come to court. Akbar sent a messenger. The messenger came back and said, <q>Birbal says he will come as soon as his khichdi is cooked.</q>', n: 'f'},
+  f: {bg: 'garden', s: [e('\u{1F333}', 50, 36, 140), e('\u{1F372}', 50, 22, 40, 'sway'), e('\u{1F525}', 50, 86, 30, 'pulse'), e('\u{1F473}', 80, 70, 60)],
+      t: 'Hours passed. Still no Birbal. So Akbar went to Birbal’s house himself, and what did he see? A pot of khichdi hanging high up in the branches of a tree, and a tiny fire burning far below on the ground!',
+      p: {q: '\u{1F9E0} Why do you think Birbal was "cooking" khichdi in such a silly way?',
+          o: [['He did not know how to cook', false, 'Birbal was very clever. He was doing this on purpose to teach someone a lesson...'],
+              ['To show Akbar that a faraway fire cannot give heat, just like the faraway lamp', true, 'Exactly! If the fire can’t cook the khichdi from so far away, how could a tiny faraway lamp warm a man in freezing water?'],
+              ['To keep the khichdi safe from cats', false, 'Ha! That would keep cats away, but it would never cook. Birbal had a bigger point to make...']],
+          next: 'g'}},
+  g: {bg: 'garden', s: [e('\u{1F934}', 30, 56, 76), e('\u{1F473}', 70, 56, 70), e('\u{1F4A1}', 30, 22, 40, 'pop')],
+      t: '<q>Birbal, have you gone mad?</q> laughed Akbar. <q>How can khichdi cook when the fire is so far away?</q> Birbal bowed. <q>The same way the washerman was warmed by a lamp far away in your palace, Jahanpanah.</q>', n: 'h'},
+  h: {bg: 'palace', s: [e('\u{1F934}', 30, 52, 72), e('\u{1F9CD}', 70, 56, 64), e('\u{1FA99}', 56, 34, 36, 'pulse'), e('\u{1FA99}', 66, 26, 30, 'pulse'), e('\u{1F60A}', 70, 22, 40, 'pop')],
+      t: 'Akbar went quiet. He understood. That very day he called the washerman back to court, said sorry, and gave him the thousand gold coins, and a little extra. And the jealous courtier? He kept very quiet for a long, long time.', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'tests', title: 'Birbal’s Tricky Tests', who: 'Akbar & Birbal', col: '#5f3dc4',
+  blurb: 'Akbar sets three impossible puzzles for his court. Can you solve them before Birbal does?',
+  cover: ['palace', [e('❓', 36, 46, 46, 'pulse'), e('\u{1F426}', 64, 50, 42, 'black bob')]],
+  fact: 'Akbar’s court had nine famous wise men and artists, called the "Navaratnas", or nine jewels. Birbal is said to have been one of them.',
+  moral: 'When a problem looks impossible, look at it from a different side. There is often a clever way round it.',
+  start: 'a', pages: {
+  a: {bg: 'palace', s: [e('\u{1F934}', 50, 48, 90), e('\u{1F4CF}', 76, 70, 44)],
+      t: 'Emperor Akbar loved testing his courtiers with puzzles. One day he took a piece of chalk and drew a long line on the floor of the court. <q>Now,</q> he said, <q>who can make this line <b>shorter</b>, without rubbing out or touching any part of it?</q>', n: 'b'},
+  b: {bg: 'palace', s: [e('\u{1F615}', 30, 50, 60), e('\u{1F914}', 60, 50, 60), e('➖', 50, 80, 80)],
+      t: 'The courtiers scratched their heads. One said it was impossible. Another said it was a trick question. Then Birbal stepped forward, picked up the chalk, and drew something on the floor.',
+      p: {q: '\u{1F9E0} Your turn! How can you make a line shorter without touching it?',
+          o: [['Draw a much longer line next to it', true, 'Brilliant! Next to a much longer line, Akbar’s line now looks short. Being short or long depends on what you compare it with!'],
+              ['Cover half of it with a cloth', false, 'Clever idea, but the line is still the same length under the cloth. Birbal used the chalk...'],
+              ['Say it is short and hope nobody argues', false, 'Akbar would never accept that! Think about what "shorter" really means: shorter than what?']],
+          next: 'c'}},
+  c: {bg: 'palace', s: [e('\u{1F934}', 30, 48, 70), e('\u{1F602}', 30, 16, 36, 'pop'), e('\u{1F473}', 70, 50, 70)],
+      t: 'Birbal drew a much longer line beside Akbar’s. <q>There, Jahanpanah. Your line is now the shorter one!</q> Everyone laughed and clapped. But Akbar was not finished.', n: 'd'},
+  d: {bg: 'sky', s: [e('\u{1F426}', 20, 30, 44, 'black fly'), e('\u{1F426}', 46, 20, 40, 'black fly'), e('\u{1F426}', 72, 34, 46, 'black fly'), e('\u{1F3D8}️', 50, 78, 90)],
+      t: '<q>Next question,</q> said Akbar with a grin. <q>How many crows are there in my capital city? I want an exact number, and you have until tomorrow!</q> The courtiers groaned. Who could ever count every single crow?', n: 'e'},
+  e: {bg: 'palace', s: [e('\u{1F473}', 50, 50, 80), e('\u{1F4AC}', 72, 22, 44, 'pop')],
+      t: 'Next day Birbal said confidently, <q>There are exactly <b>ninety-five thousand, four hundred and sixty-three</b> crows, Jahanpanah.</q> <q>And what if I have them counted, and there are more?</q> asked Akbar.',
+      p: {q: '\u{1F9E0} What clever reply could Birbal give, so that nobody could ever prove him wrong?',
+          o: [['"Then my counting was a little bit wrong"', false, 'That would make him lose the challenge! Birbal had a reply that covered every possibility.'],
+              ['"Then some crows have come to visit their relatives here!"', true, 'Yes! And if there are fewer, then some crows have gone to visit relatives in other towns! Either way, nobody can prove him wrong.'],
+              ['"Crows fly too fast to be counted"', false, 'True, but then why give an exact number? Birbal had a much funnier answer...']],
+          next: 'f'}},
+  f: {bg: 'palace', s: [e('\u{1F934}', 34, 48, 72), e('\u{1F923}', 34, 16, 40, 'pop'), e('\u{1F426}', 70, 30, 44, 'black fly')],
+      t: '<q>If there are more, some crows from other towns are visiting their relatives here,</q> said Birbal. <q>And if there are fewer, some of our crows have gone to visit their relatives elsewhere!</q> Akbar laughed so hard that he nearly fell off his throne.', n: 'g'},
+  g: {bg: 'palace', s: [e('\u{1F934}', 50, 46, 84), e('\u{1F4AC}', 72, 20, 44, 'pop')],
+      t: 'Wiping his eyes, Akbar asked one last question. <q>Birbal, tell me: what is the one thing in the world that the sun and the moon can never see?</q>',
+      p: {q: '\u{1F9E0} What is the one thing the sun and the moon can never see?',
+          o: [['The bottom of the ocean', false, 'Good thinking, but that is not quite it. Sunlight can reach shallow water. Think about something they can NEVER see, even once...'],
+              ['Darkness', true, 'Yes! Wherever the sun or moon shines, darkness disappears. So they can never see it!'],
+              ['The inside of a cave', false, 'Close, but you could carry a light into a cave. Think about something that vanishes as soon as light arrives...']],
+          next: 'h'}},
+  h: {bg: 'palace', s: [e('\u{1F31E}', 30, 30, 60, 'pulse'), e('\u{1F31B}', 70, 30, 56), e('\u{1F473}', 50, 66, 70)],
+      t: '<q>Darkness, Jahanpanah,</q> said Birbal. <q>Wherever they shine, darkness runs away.</q> Akbar gave Birbal a fine pearl necklace. <q>You have answered three impossible questions in two days. I will need harder puzzles!</q>', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'thieves', title: 'Tenali Raman and the Thieves', who: 'Tenali Raman', col: '#2b8a3e',
+  blurb: 'Thieves are hiding in Tenali’s garden, and his plants are dying of thirst. One clever plan solves both problems!',
+  cover: ['night', [e('\u{1F977}', 34, 52, 44), e('\u{1FAA3}', 64, 56, 40, 'sway')]],
+  fact: 'Tenali Ramakrishna was a real poet at the court of King Krishnadevaraya, who ruled the Vijayanagara Empire in South India from 1509 to 1529. He was famous for his wit.',
+  moral: 'Stay calm when trouble comes. A clever mind can turn a problem into a solution.',
+  start: 'a', pages: {
+  a: {bg: 'village', s: [e('\u{1F3E1}', 30, 46, 90), e('\u{1F940}', 66, 70, 40), e('\u{1F940}', 80, 72, 36), e('☀️', 84, 16, 46, 'pulse')],
+      t: 'One summer there was no rain in the kingdom of Vijayanagara. Tenali Raman’s garden was dying. Drawing water from his deep well and carrying it bucket by bucket was very hard work, and there were hundreds of plants to water.', n: 'b'},
+  b: {bg: 'night', s: [e('\u{1F3E1}', 26, 46, 80), e('\u{1F333}', 74, 46, 90), e('\u{1F977}', 72, 60, 40), e('\u{1F440}', 80, 50, 26, 'pulse')],
+      t: 'Late one night, Tenali was walking in his garden when he noticed something moving behind the bushes. Thieves! They were hiding, waiting for the family to fall asleep so they could break in and steal everything.', n: 'c'},
+  c: {bg: 'night', s: [e('\u{1F9D4}', 40, 56, 70), e('\u{1F914}', 40, 22, 40, 'pop'), e('\u{1F977}', 80, 64, 36)],
+      t: 'Tenali did not shout or run. He kept calm and started thinking. He was just one man, and there were several thieves. But he had his brain, and a very dry garden...',
+      p: {q: '\u{1F9E0} Think like Tenali! What is the cleverest plan?',
+          o: [['Shout "Thieves!" and chase them away', false, 'They would run away, but come back another night. And his plants would still be dry. Tenali wanted to solve BOTH problems!'],
+              ['Trick the thieves into doing his hard work for him', true, 'Yes! Now, how could he trick them into watering his whole garden? Read on to find out...'],
+              ['Hide all night with his family', false, 'That would keep them safe tonight, but the thieves would still be out there. Tenali had a much cleverer idea.']],
+          next: 'd'}},
+  d: {bg: 'night', s: [e('\u{1F3E1}', 30, 46, 90), e('\u{1F9D4}', 54, 58, 54), e('\u{1F469}', 66, 58, 50), e('\u{1F5E3}️', 54, 28, 40, 'pop'), e('\u{1F977}', 86, 62, 34)],
+      t: 'He went inside and said loudly, so the thieves could hear: <q>Wife, there are so many robberies these days! Let’s put all our gold and jewels in the big wooden box, and drop it down the well. Nobody will ever find it there!</q>', n: 'e'},
+  e: {bg: 'night', s: [e('\u{1F4E6}', 40, 50, 56), e('\u{1FAA8}', 30, 72, 34), e('\u{1FAA8}', 50, 74, 30), e('\u{1F607}', 70, 30, 40, 'pop')],
+      t: 'Then Tenali and his wife quietly filled the box with heavy <b>stones</b>. They carried it out and dropped it into the well with a loud SPLASH! Then they went to bed, smiling.', n: 'f'},
+  f: {bg: 'night', s: [e('\u{1FAA3}', 40, 46, 50, 'bob'), e('\u{1F977}', 26, 62, 50), e('\u{1F977}', 62, 62, 50), e('\u{1F4A7}', 80, 76, 30, 'fly'), e('\u{1F4A7}', 88, 80, 26, 'fly')],
+      t: 'The thieves rushed to the well. It was too deep to reach the box, so they began pulling up water, bucket after bucket, and pouring it out. Where did the water flow? Straight into Tenali’s thirsty garden! All night they worked, puffing and panting.', n: 'g'},
+  g: {bg: 'dawn', s: [e('\u{1F4E6}', 40, 64, 50), e('\u{1FAA8}', 52, 60, 34), e('\u{1F631}', 30, 34, 40, 'pop'), e('\u{1F33B}', 80, 70, 40), e('\u{1F33F}', 66, 74, 34)],
+      t: 'Just as the sun came up, they finally reached the box and broke it open. Stones! Only stones! Then they heard a cheerful voice behind them.', n: 'h'},
+  h: {bg: 'dawn', s: [e('\u{1F9D4}', 40, 56, 70), e('\u{1F64F}', 40, 22, 40, 'pop'), e('\u{1F33B}', 74, 66, 46), e('\u{1F337}', 86, 70, 40), e('\u{1F3C3}', 12, 64, 40)],
+      t: '<q>Thank you, my friends!</q> said Tenali. <q>My garden has not been watered so well in months! Shall I call the guards to thank you too?</q> The thieves dropped their buckets and ran for their lives, and Tenali’s garden bloomed beautifully all summer.', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'reward', title: 'Tenali Raman and the Greedy Guard', who: 'Tenali Raman', col: '#1971c2',
+  blurb: 'A greedy guard demands half of Tenali’s reward. Tenali agrees. Very happily!',
+  cover: ['palace', [e('\u{1F482}', 36, 52, 46), e('\u{1FA99}', 64, 48, 36, 'pulse')]],
+  fact: 'King Krishnadevaraya’s court had eight great poets, called the "Ashtadiggajas". Tenali Ramakrishna was one of them.',
+  moral: 'Greed often gets the punishment it deserves. And a quick mind can defeat a bully.',
+  start: 'a', pages: {
+  a: {bg: 'village', s: [e('\u{1F9D4}', 40, 56, 70), e('\u{1F3F0}', 78, 40, 80)],
+      t: 'When Tenali Raman was a young man, he dreamed of joining the court of the great King Krishnadevaraya. He had heard that the king loved wit and gave rich rewards to clever people. So Tenali walked all the way to the capital, Hampi.', n: 'b'},
+  b: {bg: 'palace', s: [e('\u{1F482}', 60, 54, 76), e('\u{1F6AB}', 60, 20, 40, 'pop'), e('\u{1F9D4}', 26, 58, 60)],
+      t: 'But at the palace gate stood a greedy guard. <q>Nobody meets the king unless I say so,</q> he sneered. <q>I’ll let you in on one condition: you must give me <b>half</b> of whatever reward the king gives you.</q>',
+      p: {q: '\u{1F9E0} What should Tenali do?',
+          o: [['Refuse and go home', false, 'Then Tenali would never meet the king! He had a sneaky plan in mind...'],
+              ['Agree to give the guard half of the reward', true, 'Tenali agreed, and smiled. He already had an idea for teaching the guard a lesson. Let’s see!'],
+              ['Fight the guard', false, 'Fighting a palace guard would land Tenali in prison! A battle of brains is much better.']],
+          next: 'c'}},
+  c: {bg: 'palace', s: [e('\u{1F934}', 30, 50, 80), e('\u{1F923}', 30, 18, 40, 'pop'), e('\u{1F9D4}', 70, 56, 64)],
+      t: 'Inside the court, Tenali told such funny stories and clever riddles that the whole court roared with laughter. The king wiped away tears of laughter. <q>Wonderful! Ask for any reward you like, young man!</q>', n: 'd'},
+  d: {bg: 'palace', s: [e('\u{1F9D4}', 50, 54, 76), e('\u{1F4AC}', 70, 22, 44, 'pop')],
+      t: 'Tenali bowed low. Now was his chance to teach the greedy guard a lesson.',
+      p: {q: '\u{1F9E0} Remember, the guard gets HALF of the reward. What reward should Tenali ask for?',
+          o: [['A thousand gold coins', false, 'Then the guard would get five hundred of them for doing nothing! Tenali wanted the greedy guard to get what he really deserved...'],
+              ['A hundred strokes of the cane', true, 'Ha! A reward that nobody would want, so the guard’s "half" would be fifty strokes of the cane!'],
+              ['Nothing at all', false, 'Then the guard would get nothing, but he wouldn’t be punished for his greed either. Tenali had a funnier idea...']],
+          next: 'e'}},
+  e: {bg: 'palace', s: [e('\u{1F934}', 30, 50, 76), e('\u{1F62E}', 30, 18, 40, 'pop'), e('\u{1F9D4}', 70, 54, 66)],
+      t: '<q>Your Majesty,</q> said Tenali, <q>please reward me with a hundred strokes of the cane.</q> The court gasped. <q>What? Why would you want that?</q> asked the king. <q>Because,</q> said Tenali, <q>I promised half of my reward to the guard at your gate. Please give him his fifty first!</q>', n: 'f'},
+  f: {bg: 'palace', s: [e('\u{1F934}', 30, 50, 76), e('\u{1F482}', 70, 56, 64), e('\u{1F630}', 70, 24, 40, 'pop')],
+      t: 'The king understood at once. He called the guard in and asked him if it was true. The guard turned pale and could not deny it. The king ordered that he be given his fifty strokes and dismissed from his job, for cheating visitors to the palace.', n: 'g'},
+  g: {bg: 'palace', s: [e('\u{1F934}', 30, 50, 76), e('\u{1F9D4}', 70, 52, 66), e('\u{1FA99}', 52, 30, 36, 'pulse'), e('\u{1F451}', 70, 20, 36, 'pop')],
+      t: 'As for Tenali, the king gave him a bag of gold, all for himself, and a place at the royal court. That was how Tenali Raman became the king’s favourite advisor, and his wit became famous all over India.', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'monkey', title: 'The Monkey and the Crocodile', who: 'Panchatantra', col: '#0c8599',
+  blurb: 'A monkey and a crocodile become best friends, until a greedy wish puts the monkey in great danger.',
+  cover: ['river', [e('\u{1F412}', 38, 34, 46, 'bob'), e('\u{1F40A}', 60, 70, 52)]],
+  fact: 'The Panchatantra is a collection of animal stories from India, more than 1,500 years old. It was written to teach young princes how to think wisely, and it has been translated into over 50 languages.',
+  moral: 'Keep a calm head in danger. And be careful whom you trust: a true friend would never harm you.',
+  start: 'a', pages: {
+  a: {bg: 'river', s: [e('\u{1F333}', 22, 26, 120), e('\u{1F412}', 26, 22, 44, 'bob'), e('\u{1FAD0}', 40, 50, 28, 'fly'), e('\u{1F40A}', 70, 74, 64, 'sway')],
+      t: 'On the bank of a wide river stood a tall jamun tree, heavy with sweet purple fruit. In it lived a monkey named Raktamukha. One hot afternoon a tired crocodile rested beneath the tree. The kind monkey threw him some jamuns. <q>Delicious!</q> said the crocodile. From that day on, they were friends.', n: 'b'},
+  b: {bg: 'river', s: [e('\u{1F412}', 30, 24, 44, 'bob'), e('\u{1F40A}', 62, 70, 64), e('\u{1F4AC}', 46, 44, 40, 'pop')],
+      t: 'Every day the crocodile visited. They ate jamuns together and talked for hours about the river, the forest and the whole world. Each evening, the monkey gave his friend extra jamuns to take home for his wife.', n: 'c'},
+  c: {bg: 'river', s: [e('\u{1F40A}', 36, 70, 64), e('\u{1F40A}', 66, 72, 56), e('\u{1F608}', 66, 44, 36, 'pop')],
+      t: 'But the crocodile’s wife was greedy. <q>If these fruits are so sweet,</q> she said, <q>imagine how sweet the heart of the monkey must be, after eating them every day! Bring me his heart, or I will never speak to you again!</q>', n: 'd'},
+  d: {bg: 'river', s: [e('\u{1F40A}', 50, 70, 64), e('\u{1F61F}', 50, 40, 40, 'pop')],
+      t: 'The crocodile did not want to hurt his friend. But he was afraid of his wife. At last he made up his mind.',
+      p: {q: '\u{1F914} Was the crocodile being a good friend?',
+          o: [['Yes, he had to obey his wife', false, 'A true friend would never agree to hurt you, whoever asked. The crocodile should have said no, or warned the monkey.'],
+              ['No, a true friend would never agree to harm him', true, 'Right. The crocodile chose to betray his friend because he was scared and weak. Let’s see what happens...'],
+              ['It doesn’t matter', false, 'It matters a lot! Being loyal and honest with friends is one of the most important things there is.']],
+          next: 'e'}},
+  e: {bg: 'river', s: [e('\u{1F40A}', 50, 70, 100, 'sway'), e('\u{1F412}', 48, 54, 50, 'bob')],
+      t: '<q>My wife wants to thank you for all the jamuns,</q> said the crocodile. <q>She has invited you to dinner! Sit on my back and I will carry you across the river.</q> The monkey was delighted and jumped onto his back.', n: 'f'},
+  f: {bg: 'river', s: [e('\u{1F40A}', 50, 70, 100), e('\u{1F412}', 48, 54, 50, 'pulse'), e('\u{1F631}', 72, 28, 42, 'pop')],
+      t: 'In the middle of the deep river, the crocodile stopped. <q>I’m sorry, friend,</q> he said. <q>The truth is, my wife wants to eat your heart.</q> The monkey’s blood ran cold. He could not swim, and the bank was far away.',
+      p: {q: '\u{1F9E0} The monkey must stay calm and trick the crocodile. What should he say?',
+          o: [['"Please don’t eat me! I’ll give you all my jamuns!"', false, 'The crocodile’s wife wants his heart, not jamuns. Begging won’t help. He needs a trick that gets him back to land!'],
+              ['"Oh! But I left my heart up in the jamun tree! Let’s go back and get it."', true, 'Clever! That trick gets the crocodile to swim straight back to the monkey’s tree, where he can escape!'],
+              ['"I’ll jump off and swim home."', false, 'Monkeys aren’t good swimmers, and crocodiles are very fast in water. Far too dangerous!']],
+          next: 'g'}},
+  g: {bg: 'river', s: [e('\u{1F40A}', 50, 70, 100, 'sway'), e('\u{1F412}', 48, 54, 50), e('\u{1F4A1}', 70, 28, 40, 'pop')],
+      t: '<q>Why didn’t you tell me before, my friend?</q> said the monkey calmly. <q>We monkeys always keep our hearts safe, high up in our trees. Let’s go back quickly and fetch it for your wife!</q> The foolish crocodile believed him and turned back.', n: 'h'},
+  h: {bg: 'river', s: [e('\u{1F333}', 26, 26, 120), e('\u{1F412}', 30, 12, 44, 'bob'), e('\u{1F40A}', 70, 76, 60)],
+      t: 'The moment they reached the bank, the monkey leapt to the very top of the jamun tree. <q>You fool!</q> he called down. <q>Who can live with their heart outside their body? You betrayed my friendship. Go away and never come back!</q> The crocodile slunk away, ashamed.', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'mice', title: 'The Mice Who Freed the Elephants', who: 'Panchatantra', col: '#862e9c',
+  blurb: 'The biggest animals in the forest learn that even the smallest friends can save the day.',
+  cover: ['forest', [e('\u{1F418}', 40, 50, 50), e('\u{1F401}', 66, 70, 30, 'bob')]],
+  fact: 'Elephants really can recognise friends after many years apart. Their memories are excellent!',
+  moral: 'Never look down on anyone for being small. Be kind, and kindness may come back to you when you need it most.',
+  start: 'a', pages: {
+  a: {bg: 'village', s: [e('\u{1F3DA}️', 50, 44, 110), e('\u{1F401}', 26, 74, 30, 'bob'), e('\u{1F401}', 40, 78, 26), e('\u{1F401}', 70, 76, 28, 'bob')],
+      t: 'Long ago, in the ruins of an old abandoned town, lived a great colony of mice. Thousands of them made their homes in the cracks and holes of the old walls and floors. They were happy there, until the drought came.', n: 'b'},
+  b: {bg: 'forest', s: [e('\u{1F418}', 30, 58, 70), e('\u{1F418}', 56, 60, 60), e('\u{1F418}', 78, 62, 54), e('\u{1F4A5}', 40, 82, 34, 'pop')],
+      t: 'A herd of elephants, searching for water, discovered a lake on the far side of the ruins. Every day they marched straight through the old town to drink. THUD! THUD! THUD! Their giant feet crushed the mice’s homes, and many mice were hurt.',
+      p: {q: '\u{1F914} What should the tiny mice do about the giant elephants?',
+          o: [['Fight the elephants', false, 'Mice could never win a fight with elephants! There’s a smarter, more peaceful way.'],
+              ['Politely ask the elephant king to take a different path', true, 'Yes! Talking politely is often the best way to solve a problem, even with someone much bigger than you.'],
+              ['Give up and move away', false, 'This is their home! Before giving up, it’s worth trying to talk to the elephants...']],
+          next: 'c'}},
+  c: {bg: 'forest', s: [e('\u{1F418}', 34, 54, 100), e('\u{1F401}', 72, 76, 34, 'bob'), e('\u{1F4AC}', 62, 48, 36, 'pop')],
+      t: 'The bravest mouse, the mouse king, went to the elephant king. <q>Your Majesty,</q> he squeaked, <q>your herd walks over our homes every day. Please take another path to the lake. And if you ever need help, we mice will never forget your kindness.</q>', n: 'd'},
+  d: {bg: 'forest', s: [e('\u{1F418}', 40, 54, 100), e('\u{1F602}', 40, 16, 40, 'pop'), e('\u{1F401}', 76, 76, 30)],
+      t: 'The elephant king smiled. How could tiny mice ever help an elephant? But he was a good king. <q>You are right, little one,</q> he said. <q>From now on, we will go another way.</q> And they did. The mice were safe again.', n: 'e'},
+  e: {bg: 'forest', s: [e('\u{1F418}', 34, 60, 70), e('\u{1F418}', 66, 62, 64), e('\u{1F578}️', 34, 46, 90), e('\u{1F578}️', 66, 48, 84)],
+      t: 'Some months later, the king’s hunters came to the forest to catch elephants for the royal army. They laid huge, strong rope nets, and the whole herd was trapped! The elephants pulled and twisted, but the thick ropes only held tighter.', n: 'f'},
+  f: {bg: 'forest', s: [e('\u{1F418}', 50, 56, 90), e('\u{1F578}️', 50, 50, 120)],
+      t: 'One elephant had escaped the nets. The elephant king remembered the promise of the mice.',
+      p: {q: '\u{1F9E0} How could tiny mice possibly free giant elephants from ropes?',
+          o: [['They could chew through the ropes with their sharp teeth', true, 'Exactly! Mice have very sharp teeth that never stop growing. Thousands of mice could chew through any rope!'],
+              ['They could scare away the hunters', false, 'Mice aren’t very scary! But they have something else that is perfect for this job...'],
+              ['They couldn’t help at all', false, 'Think again! What are mice really, really good at doing?']],
+          next: 'g'}},
+  g: {bg: 'forest', s: [e('\u{1F401}', 26, 70, 30, 'bob'), e('\u{1F401}', 40, 74, 28, 'bob'), e('\u{1F401}', 58, 70, 30, 'bob'), e('\u{1F401}', 72, 74, 28, 'bob'), e('\u{1F578}️', 50, 44, 110, 'sway')],
+      t: 'The free elephant ran to the ruins for help. At once, the mouse king called every mouse in the colony. Thousands of mice rushed to the trap, swarmed over the nets, and gnawed, gnawed, gnawed with their sharp little teeth. Snap! Snap! The ropes broke one by one.', n: 'h'},
+  h: {bg: 'forest', s: [e('\u{1F418}', 30, 56, 80), e('\u{1F418}', 66, 58, 70), e('\u{1F401}', 50, 80, 34, 'bob'), e('\u{1F389}', 50, 20, 44, 'pop')],
+      t: 'Soon the whole herd was free! The elephant king lowered his great head to the tiny mouse king. <q>I laughed when you said you could help us,</q> he said. <q>Today, you saved all our lives. Thank you, my friend.</q> And from that day, the mice and the elephants were the best of friends.', end: true},
+}},
+/* ---------------------------------------------------------------- */
+{ id: 'quails', title: 'The Quarrelling Quails', who: 'Jataka tale', col: '#a61e4d',
+  blurb: 'A flock of quails learns a brilliant way to escape the hunter’s net. But will they stay friends?',
+  cover: ['forest', [e('\u{1F426}', 36, 52, 36, 'bob'), e('\u{1F426}', 58, 50, 36, 'bob'), e('\u{1F578}️', 50, 30, 46)]],
+  fact: 'The Jataka tales are more than 500 very old stories from India about the earlier lives of the Buddha, often told as animals. They teach kindness, wisdom and teamwork.',
+  moral: 'Together we are strong. When we quarrel, we fall apart.',
+  start: 'a', pages: {
+  a: {bg: 'forest', s: [e('\u{1F426}', 20, 70, 34, 'bob'), e('\u{1F426}', 36, 74, 30), e('\u{1F426}', 52, 70, 34, 'bob'), e('\u{1F426}', 68, 74, 30), e('\u{1F426}', 84, 70, 34, 'bob')],
+      t: 'In a forest lived a big flock of quails, small round birds that run about on the ground looking for seeds. Their leader was a wise old quail. Every day they fed together in a sunny clearing.', n: 'b'},
+  b: {bg: 'forest', s: [e('\u{1F9D1}‍\u{1F33E}', 80, 50, 70), e('\u{1F578}️', 46, 56, 120), e('\u{1F426}', 40, 74, 30), e('\u{1F426}', 56, 76, 30)],
+      t: 'But a bird-catcher had found their clearing. Each day he crept up, imitated a quail’s call to gather them together, and then threw a large net over them. Every day, he caught more and more of the flock.', n: 'c'},
+  c: {bg: 'forest', s: [e('\u{1F426}', 50, 50, 70, 'pulse'), e('\u{1F4AD}', 72, 24, 44, 'bob')],
+      t: 'The wise leader called a meeting. <q>Friends, I have a plan. When the net falls on us, we must all do the same thing at the same moment.</q>',
+      p: {q: '\u{1F9E0} What do you think the plan was? Remember: one quail is tiny, but there are many of them...',
+          o: [['Every quail runs a different way', false, 'If they run in all directions, the net holds them all down. They need to act as a team!'],
+              ['All push their heads up through the net and fly away together, carrying the net', true, 'Yes! One quail can’t lift a net, but a hundred quails together can lift it high into the sky!'],
+              ['Peck at the bird-catcher’s feet', false, 'Brave, but he is far too big. What could all of them do together, at the same time?']],
+          next: 'd'}},
+  d: {bg: 'sky', s: [e('\u{1F578}️', 50, 34, 120, 'fly'), e('\u{1F426}', 36, 46, 30, 'fly'), e('\u{1F426}', 50, 50, 30, 'fly'), e('\u{1F426}', 64, 46, 30, 'fly'), e('\u{1F333}', 80, 78, 80)],
+      t: 'Next day, when the net fell, the leader cried <q>NOW!</q> All the quails pushed their heads through the holes of the net and flapped together. Up, up went the net! They carried it to a thorn bush, dropped it there, slipped out underneath and flew home safe.', n: 'e'},
+  e: {bg: 'forest', s: [e('\u{1F9D1}‍\u{1F33E}', 50, 56, 80), e('\u{1F624}', 50, 22, 40, 'pop'), e('\u{1F578}️', 78, 66, 60)],
+      t: 'The bird-catcher spent the whole evening untangling his net from the thorns, grumbling. The next day the same thing happened, and the next, and the next. He went home empty-handed every single day.', n: 'f'},
+  f: {bg: 'forest', s: [e('\u{1F426}', 36, 60, 56), e('\u{1F426}', 64, 60, 56), e('\u{1F4A2}', 50, 30, 44, 'pop')],
+      t: 'Then one morning, while feeding, one quail accidentally stepped on another’s head. <q>Hey! Watch where you’re going!</q> <q>It was an accident! Don’t be so grumpy!</q> Soon they were shouting. <q>You think you’re so strong? I bet you don’t even lift your share of the net!</q> <q>Then lift it yourself next time!</q>',
+      p: {q: '\u{1F914} The wise leader heard the quarrel. What do you think he was worried about?',
+          o: [['That the two quails would get tired from shouting', false, 'Shouting is tiring, but there’s a much bigger danger. What was the secret of their escape?'],
+              ['That if they stopped working together, the net would catch them', true, 'Exactly. Their only escape was lifting together. If they quarrel instead of cooperating, they are in great danger.'],
+              ['Nothing, quarrels don’t matter', false, 'In this flock, quarrels mattered a lot. Their safety depended on teamwork...']],
+          next: 'g'}},
+  g: {bg: 'forest', s: [e('\u{1F426}', 50, 50, 70), e('\u{1F54A}️', 70, 24, 40, 'fly')],
+      t: 'The leader said sadly, <q>Where there is quarrelling, there is danger. I will not stay here. Whoever wants to be safe, come with me.</q> The wise quails flew off with him to a new forest. But the quarrelling ones stayed behind, still arguing.', n: 'h'},
+  h: {bg: 'forest', s: [e('\u{1F578}️', 50, 56, 110), e('\u{1F426}', 40, 66, 30), e('\u{1F426}', 60, 66, 30), e('\u{1F9D1}‍\u{1F33E}', 84, 50, 60)],
+      t: 'A few days later, the bird-catcher threw his net again. <q>You lift it!</q> <q>No, YOU lift it, Mr Strong!</q> While they argued, nobody lifted, and the bird-catcher caught every one of them. Meanwhile, far away, the leader’s flock lived safely and happily, together.', end: true},
+}},
+];
+
+const STORIES = EXTRA.concat(STORIES0);
+let ARTN = 0;
+function sceneHTML(bg, items){ return `<div style="position:absolute;inset:0;background:${BG[bg]}"></div>` + (LAYER[bg] || '').replace('PEAKS', ART.peaks) +
+  items.map(([c, x, y, s, k], i) => c[0] === '@'
+    ? `<span class="e art ${k}" style="left:${x}%;top:${y}%;width:${s}px;animation-delay:${(i * 0.17).toFixed(2)}s">${ART[c.slice(1)].replace(/_ID/g, '_' + (++ARTN))}</span>`
+    : `<span class="e ${k}" style="left:${x}%;top:${y}%;font-size:${s}px;animation-delay:${(i * 0.17).toFixed(2)}s">${c}</span>`).join(''); }
+const store = {get(k, d){ try { const v = localStorage.getItem('st_' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem('st_' + k, JSON.stringify(v)); } catch(e){} }};
+function shelf(){
+  const done = store.get('done', {});
+  $('shelf').innerHTML = STORIES.map(st => `<button class="book" data-id="${st.id}"><div class="cv">${sceneHTML(st.cover[0], st.cover[1])}</div>
+    <div><b>${st.title}</b><small>${st.blurb}</small><span class="tag" style="background:${st.col}">${st.who}</span>${done[st.id] != null ? ` <span class="tag" style="background:#2b8a3e">✔ Read · 🧠 ${done[st.id]}</span>` : ''}</div></button>`).join('');
+}
+shelf();
+$('shelf').onclick = ev => { const b = ev.target.closest('.book'); if (b) begin(b.dataset.id); };
+
+let S = null, page = null, points = 0, puzzles = 0;
+function begin(id){ S = STORIES.find(s => s.id === id); points = 0; puzzles = 0; $('home').hidden = true; $('read').hidden = false; go(S.start); }
+function go(pid){
+  stop(); page = S.pages[pid];
+  $('scene').innerHTML = sceneHTML(page.bg, page.s);
+  $('txt').innerHTML = page.t;
+  const ch = $('ch'); ch.innerHTML = '';
+  if (page.p) puzzle(page.p);
+  else if (page.n){ const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Next →'; b.onclick = () => go(page.n); ch.append(b); }
+  else if (page.end) ending();
+  const ids = Object.keys(S.pages); $('dots').textContent = page.end ? 'The End' : `Page ${ids.indexOf(pid) + 1} of ${ids.length}`;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function puzzle(P){
+  puzzles++; let tries = 0;
+  const box = document.createElement('div'); box.className = 'txt puz';
+  const order = P.o.map((_, i) => i).sort(() => Math.random() - 0.5);
+  box.innerHTML = `<b>${P.q}</b><div class="ch" id="po">${order.map(i => `<button class="btn o" data-i="${i}">${P.o[i][0]}</button>`).join('')}</div><p id="pf" style="margin:10px 0 0"></p>`;
+  $('ch').append(box);
+  box.querySelectorAll('#po button').forEach(b => b.onclick = () => {
+    const [l, ok, fb] = P.o[+b.dataset.i];
+    if (b.disabled) return; tries++;
+    if (ok){
+      if (tries === 1) points++;
+      box.querySelectorAll('#po button').forEach(x => x.disabled = true); b.classList.add('ok');
+      $('pf').innerHTML = `✔ <b>${tries === 1 ? 'Brilliant! +1 clever point \u{1F9E0}' : 'You got it!'}</b> ${fb}`;
+      const n = document.createElement('button'); n.className = 'btn'; n.textContent = 'Continue the story →'; n.onclick = () => go(P.next); $('ch').append(n);
+    } else { b.classList.add('no'); b.disabled = true; $('pf').innerHTML = `✘ <b>Not quite.</b> ${fb} <i>Try another answer!</i>`; }
+  });
+}
+function ending(){
+  const done = store.get('done', {}); done[S.id] = Math.max(points, done[S.id] || 0); store.set('done', done);
+  $('ch').insertAdjacentHTML('beforeend', `<div class="moral">\u{1F31F} <b>The lesson:</b> ${S.moral}</div>
+    <div class="txt kind" style="font-size:18px">\u{1F9E0} You solved <b>${points} of ${puzzles}</b> puzzle${puzzles === 1 ? '' : 's'} on the first try${points === puzzles ? '. Genius! \u{1F3C6}' : '!'}</div>
+    <div class="txt kind" style="font-size:17px;background:#e7f5ff"><b>\u{1F4D6} Did you know?</b> ${S.fact}</div>
+    <button class="btn g" id="again">\u{1F504} Read it again</button><button class="btn b" id="more">\u{1F4DA} Choose another story</button>`);
+  $('again').onclick = () => begin(S.id); $('more').onclick = home;
+}
+function home(){ stop(); shelf(); $('read').hidden = true; $('home').hidden = false; window.scrollTo(0, 0); }
+$('back').onclick = home;
+function stop(){ if (window.speechSynthesis) speechSynthesis.cancel(); }
+$('say').onclick = () => {
+  if (!window.speechSynthesis){ $('dots').textContent = 'Sorry, this phone cannot read aloud.'; return; }
+  stop(); const tmp = document.createElement('div'); tmp.innerHTML = page.t + (page.p ? ' ' + page.p.q.replace(/^\S+\s/, '') : '');
+  const u = new SpeechSynthesisUtterance(tmp.textContent); u.rate = 0.9;
+  const vs = speechSynthesis.getVoices(); const v = vs.find(v => /en[-_]IN/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+};
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>

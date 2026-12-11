@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Phone Science Lab</title>
+<style>
+:root{--bg:#0f1530;--panel:#1a2347;--ink:#eef1ff;--mute:#9aa5d6;--a:#4fd1c5;--b:#ffd23f;--c:#ff6b81;--d:#7fb8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:34px;margin:14px 0 4px}h1 span{color:var(--a)}
+.sub{color:var(--mute);margin:0 0 14px}
+.warn{background:#3a2a10;border:1px solid #8a6a20;color:#ffe2a0;border-radius:14px;padding:12px 14px;margin:10px 0;font-size:15px;line-height:1.4}
+.filters{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+.chip{border:2px solid #34407a;background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#111}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--panel);border-radius:18px;padding:14px;border:0;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.card .ic{font-size:34px}.card b{font-size:17px}.card small{color:var(--mute);font-size:13px;line-height:1.3}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#2b3670;color:#cfd6ff}
+.tag.k{background:#1f5f58;color:#c9fff8}.tag.ad{background:#5e2a3a;color:#ffd5de}
+.back{background:none;border:0;color:var(--a);font:inherit;font-weight:800;font-size:17px;padding:8px 0;cursor:pointer}
+.exp h2{font-size:28px;margin:6px 0 4px}
+.box{background:var(--panel);border-radius:18px;padding:14px 16px;margin:12px 0}
+.box h3{margin:0 0 8px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.box ol,.box ul{margin:0;padding-left:20px;line-height:1.5}
+.big{font-size:56px;font-weight:900;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums}
+.unit{font-size:22px;color:var(--mute);font-weight:700}
+.lbl{text-align:center;color:var(--mute);font-size:15px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{border:0;border-radius:14px;padding:14px 18px;font-family:inherit;font-weight:800;font-size:17px;background:var(--a);color:#062b27;cursor:pointer}
+.btn.alt{background:#34407a;color:var(--ink)}.btn.red{background:var(--c);color:#3a0711}
+canvas.g{width:100%;height:160px;background:#0b1026;border-radius:12px;display:block;margin-top:10px}
+.res{background:#123c39;border-radius:14px;padding:12px 14px;margin-top:10px;font-size:17px;line-height:1.5}
+.res b{color:var(--b)}
+input[type=number]{width:110px;padding:10px;border-radius:10px;border:0;font-size:18px;font-family:inherit}
+.level{position:relative;width:260px;height:260px;margin:6px auto;border-radius:50%;background:radial-gradient(circle,#1d3b2a,#0c1a12);border:4px solid #3c6e4f}
+.level .ring{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:2px dashed #8fd1a6}
+.bubble{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#b8ffcf 40%,#55d98a);box-shadow:0 0 18px #55d98a}
+.react{height:260px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;text-align:center;padding:10px;user-select:none;cursor:pointer}
+details{margin-top:6px}summary{cursor:pointer;font-weight:800;color:var(--b)}
+.foot{color:var(--mute);font-size:13px;margin-top:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="home">
+  <h1>Phone <span>Science Lab</span></h1>
+  <p class="sub">Real experiments using the sensors already inside your phone.</p>
+  <div class="warn" id="secure" hidden>Sensors and the microphone only work when this page is opened from a secure <b>https://</b> link (for example GitHub Pages). Open it that way on your phone.</div>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Everything runs on your phone. Nothing is recorded or sent anywhere. Use a phone cover and soft surfaces: never throw or drop your phone onto anything hard. Grown-ups should help children with the jumping, spinning and swinging experiments.</p>
+</section>
+<section id="exp" class="exp" hidden>
+  <button class="back" id="back">← All experiments</button>
+  <div id="body"></div>
+</section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const G = 9.81;
+if (!window.isSecureContext) $('secure').hidden = false;
+
+/* ---------------- sensors ---------------- */
+const motion = {on: false, fn: null, last: null};
+async function startMotion(fn){
+  motion.fn = fn;
+  if (motion.on) return true;
+  let denied = false;
+  try {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') denied = true;
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try { await DeviceOrientationEvent.requestPermission(); } catch(e){}
+    }
+  } catch(e){ denied = true; }
+  if (denied && /iPhone|iPad|iPod/.test(navigator.userAgent)) { say('Motion sensors were not allowed. Reload the page and tap Allow.'); return false; }
+  window.addEventListener('devicemotion', onMotion); motion.on = true;
+  setTimeout(() => { if (!motion.last) say('No motion data yet. This experiment needs a phone with motion sensors, opened from an https:// link.'); }, 2500);
+  return true;
+}
+function onMotion(e){
+  const g = e.accelerationIncludingGravity || {}, r = e.rotationRate || {};
+  if (g.x == null && g.z == null) return;   // some browsers send an empty first event
+  const d = {t: performance.now() / 1000, ax: g.x || 0, ay: g.y || 0, az: g.z || 0, ra: r.alpha || 0, rb: r.beta || 0, rg: r.gamma || 0};
+  d.a = Math.hypot(d.ax, d.ay, d.az); motion.last = d;
+  if (motion.fn) motion.fn(d);
+}
+let mic = null;
+async function startMic(){
+  if (mic) return mic;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(); an.fftSize = 4096; src.connect(an);
+    mic = {ctx, an, buf: new Float32Array(an.fftSize), stream};
+    return mic;
+  } catch(e){ say('The microphone was not allowed or is not available. It needs an https:// link and your permission.'); return null; }
+}
+function stopMic(){ if (mic){ mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); mic = null; } }
+function say(m){ const el = document.getElementById('msg'); if (el){ el.textContent = m; el.hidden = false; } }
+
+/* pitch by autocorrelation; returns Hz or 0 */
+function pitch(buf, sr){
+  let rms = 0; for (const v of buf) rms += v * v; rms = Math.sqrt(rms / buf.length);
+  if (rms < 0.01) return 0;
+  const n = buf.length, half = Math.floor(n / 2), c = new Float32Array(half);
+  for (let lag = 0; lag < half; lag++){ let s = 0; for (let i = 0; i < half; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
+  let d = 1; while (d < half - 1 && c[d] > c[d + 1]) d++;
+  let best = -1, bi = -1; for (let i = d; i < half; i++) if (c[i] > best){ best = c[i]; bi = i; }
+  if (bi < 2 || best / c[0] < 0.5) return 0;
+  const x1 = c[bi - 1], x2 = c[bi], x3 = c[bi + 1], a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+  const T = a ? bi - b / (2 * a) : bi;
+  const f = sr / T; return (f > 50 && f < 4000) ? f : 0;
+}
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function noteName(f){ const m = Math.round(12 * Math.log2(f / 440) + 69); return NOTES[m % 12] + (Math.floor(m / 12) - 1); }
+
+/* small scrolling graph */
+function Graph(canvas, lo, hi, cols){
+  const ctx = canvas.getContext('2d'); const data = []; const N = 300;
+  function size(){ canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; }
+  size();
+  return {
+    push(...v){ data.push(v); if (data.length > N) data.shift(); },
+    clear(){ data.length = 0; },
+    draw(lines = []){
+      const w = canvas.width, h = canvas.height; ctx.clearRect(0, 0, w, h);
+      const y = v => h - (v - lo) / (hi - lo) * h;
+      ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 1; ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = `${11 * devicePixelRatio}px sans-serif`;
+      lines.forEach(([v, lab]) => { ctx.beginPath(); ctx.moveTo(0, y(v)); ctx.lineTo(w, y(v)); ctx.stroke(); ctx.fillText(lab, 4, y(v) - 3); });
+      (cols || ['#4fd1c5']).forEach((col, k) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5 * devicePixelRatio; ctx.beginPath();
+        data.forEach((p, i) => { const xx = i / (N - 1) * w, yy = y(Math.max(lo, Math.min(hi, p[k]))); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); });
+        ctx.stroke();
+      });
+    }
+  };
+}
+
+/* ---------------- experiments ---------------- */
+const EXPS = [];
+function exp(o){ EXPS.push(o); }
+const tpl = (o, inner) => `
+  <h2>${o.icon} ${o.title}</h2>
+  <div class="tags">${o.who.map(w => `<span class="tag ${w === 'Kids' ? 'k' : w === 'Adults' ? 'ad' : ''}">${w}</span>`).join('')}<span class="tag">${o.sensor}</span></div>
+  <div class="box"><h3>You need</h3>${o.need}</div>
+  <div class="box"><h3>Steps</h3><ol>${o.steps.map(s => `<li>${s}</li>`).join('')}</ol></div>
+  <div class="warn" id="msg" hidden></div>
+  <div class="box">${inner}</div>
+  <div class="box"><h3>The science</h3>${o.science}</div>`;
+
+exp({id: 'gravity', icon: '\u{1F30D}', title: 'Feel gravity', who: ['Kids', 'Adults'], sensor: 'Motion', short: 'Your phone can feel Earth pulling on it. Measure how strong it is.',
+  need: 'Just your phone and a table.',
+  steps: ['Tap Start.', 'Lay the phone flat on a table and do not touch it.', 'Wait 5 seconds and read the number.', 'Now pick it up and shake it gently. Watch the line jump!'],
+  science: `<p>Your phone has a tiny <b>accelerometer</b>: a microscopic weight on springs. Gravity pulls that weight down, so even a still phone feels about <b>9.8 m/s²</b>. That is the strength of Earth’s gravity. It is slightly stronger at the poles (about 9.83) than at the equator (about 9.78), because the Earth bulges and spins.</p><p>Cheap phone sensors can be off by a few percent, so 9.6 to 10.0 is a good result.</p>`,
+  ui: `<div class="big"><span id="v">--</span> <span class="unit">m/s²</span></div><div class="lbl" id="v2">Average of the last few seconds</div><canvas class="g" id="g"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    const gr = Graph($('g'), 0, 20); let buf = [];
+    $('go').onclick = async () => { if (await startMotion(d => { buf.push(d.a); if (buf.length > 300) buf.shift(); gr.push(d.a); }))
+      loop(() => { if (!buf.length) return; const n = Math.min(buf.length, 150), s = buf.slice(-n); const avg = s.reduce((a, b) => a + b, 0) / n; const sd = Math.sqrt(s.reduce((a, b) => a + (b - avg) ** 2, 0) / n);
+        $('v').textContent = avg.toFixed(2); $('v2').textContent = sd < 0.05 ? 'Steady ✔ This is your gravity reading' : 'Keep the phone still for a steady reading'; gr.draw([[9.81, 'g = 9.81']]); }); };
+  }});
+
+exp({id: 'level', icon: '\u{1F4CF}', title: 'Spirit level and slope meter', who: ['Kids', 'Adults'], sensor: 'Motion', short: 'Is your table really flat? Measure any slope in degrees.',
+  need: 'Your phone. Things to test: a table, a shelf, a ramp, a book.',
+  steps: ['Tap Start.', 'Lay the phone on the surface, screen up.', 'If the bubble is in the circle, the surface is level.', 'Prop up one end of a book and read the angle of the slope.'],
+  science: `<p>When the phone tilts, gravity pulls on the sensor at an angle. The phone works out that angle with trigonometry, just like a builder’s spirit level uses a bubble in liquid.</p><p>A wheelchair ramp should be gentle, about 5 degrees or less. Try finding the steepest slope in your house!</p>`,
+  ui: `<div class="level"><div class="ring"></div><div class="bubble" id="bub"></div></div><div class="big"><span id="v">--</span><span class="unit">°</span></div><div class="lbl" id="v2">Tilt</div><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    let bx = 0, by = 0, have = false;
+    $('go').onclick = async () => {
+      if (!(await startMotion(() => {}))) return;
+      if (window._ori) window.removeEventListener('deviceorientation', window._ori);
+      window.addEventListener('deviceorientation', window._ori = e => { if (e.beta == null) return; have = true; bx = 0.8 * bx + 0.2 * e.gamma; by = 0.8 * by + 0.2 * e.beta; });
+      loop(() => { if (!have) return;
+        const tilt = Math.min(90, Math.hypot(bx, by)); const k = 110 / 20;
+        $('bub').style.transform = `translate(${Math.max(-110, Math.min(110, -bx * k))}px,${Math.max(-110, Math.min(110, -by * k))}px)`;
+        $('v').textContent = tilt.toFixed(1); $('v2').textContent = tilt < 0.5 ? 'Level ✔' : `Left-right ${bx.toFixed(1)}°, front-back ${by.toFixed(1)}°`; });
+    };
+  }});
+
+exp({id: 'lift', icon: '\u{1F6D7}', title: 'Lift detective', who: ['Kids', 'Adults'], sensor: 'Motion', short: 'See the moment a lift speeds up and slows down. You really do get heavier!',
+  need: 'Your phone and a ride in a lift (elevator).',
+  steps: ['Tap Start before you get in.', 'Hold the phone flat and still in your hand, or put it on the lift floor.', 'Ride up a few floors, then down again.', 'Look for the bumps in the graph when the lift starts and stops.'],
+  science: `<p>When the lift starts going up, the floor pushes you harder, so you feel <b>heavier</b> for a moment. When it slows down at the top, you feel <b>lighter</b>. In between, while it moves at a steady speed, you feel normal.</p><p>The graph shows how much extra push you feel. Going down, the pattern flips: lighter first, then heavier. A bathroom scale in a lift would show the same thing!</p>`,
+  ui: `<div class="big"><span id="v">--</span><span class="unit">%</span></div><div class="lbl" id="v2">How much heavier (+) or lighter (−) you feel</div><canvas class="g" id="g"></canvas><div class="res" id="r">Biggest push: <b id="mx">--</b>   Biggest drop: <b id="mn">--</b></div><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button><button class="btn alt" id="rs">Reset</button></div>`,
+  init(){
+    const gr = Graph($('g'), -1.2, 1.2); let base = null, sm = 0, mx = 0, mn = 0, n = 0, sum = 0;
+    $('rs').onclick = () => { base = null; n = 0; sum = 0; mx = mn = 0; gr.clear(); };
+    $('go').onclick = async () => { if (await startMotion(d => {
+        if (n < 60){ sum += d.a; n++; base = sum / n; return; }
+        sm = 0.9 * sm + 0.1 * (d.a - base); gr.push(sm); mx = Math.max(mx, sm); mn = Math.min(mn, sm); }))
+      loop(() => { if (base == null) return; const pc = sm / base * 100; $('v').textContent = (n < 60 ? '...' : (Math.abs(pc) < 0.05 ? '0.0' : (pc > 0 ? '+' : '') + pc.toFixed(1)));
+        $('mx').textContent = '+' + (mx / base * 100).toFixed(0) + '%'; $('mn').textContent = (mn / base * 100).toFixed(0) + '%'; gr.draw([[0, 'normal']]); }); };
+  }});
+
+exp({id: 'jump', icon: '\u{1F998}', title: 'How high can you jump?', who: ['Kids', 'Adults'], sensor: 'Motion', short: 'Measure your jump from the time you spend in the air.',
+  need: 'Your phone in a tight pocket or held firmly against your chest with both hands. A clear, soft space.',
+  steps: ['Tap Start.', 'Hold the phone firmly against your chest.', 'Jump straight up and land on your toes, knees soft.', 'Your height appears. Try three jumps and keep the best.'],
+  science: `<p>While you are in the air, you and the phone are falling freely, so the sensor reads almost <b>zero</b>. The phone measures how long that lasts, called the flight time.</p><p>You spend half the flight going up and half coming down. Using the laws of falling: <b>height = g × time² ÷ 8</b>. A flight time of 0.5 s means a jump of about 31 cm.</p><p>If you bend your knees more when landing than when taking off, the time gets longer and the height comes out a bit too high.</p>`,
+  ui: `<div class="big"><span id="v">--</span> <span class="unit">cm</span></div><div class="lbl" id="v2">Last jump</div><canvas class="g" id="g"></canvas><div class="res">Flight time: <b id="ft">--</b>   Best jump: <b id="best">--</b></div><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    const gr = Graph($('g'), 0, 30); let inAir = false, t0 = 0, best = 0;
+    $('go').onclick = async () => { if (await startMotion(d => {
+        gr.push(d.a);
+        if (!inAir && d.a < 3.5){ inAir = true; t0 = d.t; }
+        else if (inAir && d.a > 3.5){ inAir = false; const T = d.t - t0;
+          if (T > 0.12 && T < 1.2){ const h = G * T * T / 8 * 100; best = Math.max(best, h);
+            $('v').textContent = h.toFixed(0); $('ft').textContent = T.toFixed(3) + ' s'; $('best').textContent = best.toFixed(0) + ' cm'; } } }))
+      loop(() => gr.draw([[G, 'still'], [3.5, 'in the air']])); };
+  }});
+
+exp({id: 'pendulum', icon: '\u{1F570}️', title: 'Pendulum: weigh the Earth’s pull', who: ['Adults'], sensor: 'Motion', short: 'Swing your phone on a string and measure gravity with a 400-year-old method.',
+  need: 'Your phone in a pouch or bag you can hang (a drawstring bag works well), about 1 m of string or a long strap, a hook or door handle, and a measuring tape.',
+  steps: ['Hang the phone from a fixed point so it can swing freely.', 'Measure the length from the hanging point to the <b>middle of the phone</b> and type it below.', 'Tap Start, then pull the phone a little to one side (small swings, under 15°) and let go.', 'After about 10 swings, read the time for one swing and your value of g.'],
+  science: `<p>Galileo noticed that a pendulum’s swing time depends on its <b>length</b>, not on its weight or how wide it swings (for small swings). The formula is <b>T = 2π√(L/g)</b>, so <b>g = 4π²L ÷ T²</b>.</p><p>The phone’s gyroscope feels it rocking back and forth, so it can time each swing very precisely. A 1 m pendulum takes about 2.0 seconds per swing. Getting within 2 to 3% of 9.81 is excellent. Errors come mainly from measuring the length.</p>`,
+  ui: `<div class="row"><label>Length (cm) <input type="number" id="L" value="100" min="10" max="500"></label></div><div class="big" style="margin-top:8px"><span id="v">--</span> <span class="unit">m/s²</span></div><div class="lbl" id="v2">Your measured g</div><canvas class="g" id="g"></canvas><div class="res">Time for one swing: <b id="T">--</b>   Swings counted: <b id="c">0</b></div><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button><button class="btn alt" id="rs">Reset</button></div>`,
+  init(){
+    const gr = Graph($('g'), -150, 150); let cross = [], prev = 0, pt = 0, sm = 0, axis = null, acc = [0, 0, 0];
+    $('rs').onclick = () => { cross = []; axis = null; acc = [0, 0, 0]; $('c').textContent = 0; $('v').textContent = '--'; $('T').textContent = '--'; };
+    $('go').onclick = async () => { if (await startMotion(d => {
+        const r = [d.ra, d.rb, d.rg]; r.forEach((v, k) => acc[k] = 0.98 * acc[k] + 0.02 * Math.abs(v));
+        if (axis == null || acc[axis] < 0.7 * Math.max(...acc)) axis = acc.indexOf(Math.max(...acc));
+        sm = 0.7 * sm + 0.3 * r[axis]; gr.push(sm);
+        if (Math.max(...acc) > 5 && prev < 0 && sm >= 0){ const tc = pt + (d.t - pt) * (-prev) / (sm - prev); cross.push(tc); if (cross.length > 12) cross.shift(); }
+        prev = sm; pt = d.t; }))
+      loop(() => { gr.draw([[0, '']]); $('c').textContent = Math.max(0, cross.length - 1);
+        if (cross.length >= 4){ const ts = []; for (let i = 1; i < cross.length; i++) ts.push(cross[i] - cross[i - 1]);
+          ts.sort((a, b) => a - b); const T = ts[Math.floor(ts.length / 2)]; const L = parseFloat($('L').value) / 100;
+          $('T').textContent = T.toFixed(3) + ' s'; if (L > 0) $('v').textContent = (4 * Math.PI * Math.PI * L / (T * T)).toFixed(2); } }); };
+  }});
+
+exp({id: 'spin', icon: '\u{1F300}', title: 'Spin lab', who: ['Adults'], sensor: 'Motion', short: 'Measure spinning speed and the push that keeps things going in circles.',
+  need: 'A spinning office chair, a lazy Susan or a turntable. Tape or a phone cover that won’t slip. A measuring tape.',
+  steps: ['Tap Start.', 'Lay the phone flat on the spinning surface, some distance from the centre, screen up.', 'Spin gently and steadily (not too fast!).', 'Read the spin speed, the push toward the centre, and the distance the phone works out. Check that distance with your tape.'],
+  science: `<p>Anything moving in a circle needs a push toward the centre, called <b>centripetal acceleration</b>: <b>a = ω² × r</b>, where ω is how fast it turns (in radians per second) and r is the distance from the centre.</p><p>The gyroscope measures ω and the accelerometer measures a, so the phone can work out <b>r = a ÷ ω²</b>. The sensor chip is not exactly at the centre of the phone, so expect an error of a few centimetres.</p>`,
+  ui: `<div class="row" style="gap:18px"><div><div class="big" style="font-size:40px" id="w">--</div><div class="lbl">turns per second</div></div><div><div class="big" style="font-size:40px" id="a">--</div><div class="lbl">push, m/s²</div></div></div><div class="big" style="margin-top:10px"><span id="v">--</span> <span class="unit">cm</span></div><div class="lbl">Distance from the centre, worked out by the phone</div><canvas class="g" id="g"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    const gr = Graph($('g'), 0, 15, ['#4fd1c5', '#ffd23f']); let W = 0, A = 0;
+    $('go').onclick = async () => { if (await startMotion(d => {
+        const w = Math.abs(d.ra) * Math.PI / 180, a = Math.hypot(d.ax, d.ay);
+        W = 0.95 * W + 0.05 * w; A = 0.95 * A + 0.05 * a; gr.push(W, A); }))
+      loop(() => { gr.draw(); $('w').textContent = (W / (2 * Math.PI)).toFixed(2); $('a').textContent = A.toFixed(2);
+        $('v').textContent = W > 1.5 ? (A / (W * W) * 100).toFixed(1) : 'spin faster'; }); };
+  }});
+
+exp({id: 'pitch', icon: '\u{1F3B5}', title: 'Sound detective: pitch finder', who: ['Kids', 'Adults'], sensor: 'Microphone', short: 'Find the exact note of your voice, a whistle or a musical instrument.',
+  need: 'Your voice, a whistle, a musical instrument, or a glass to tap.',
+  steps: ['Tap Start and allow the microphone.', 'Hum one steady note near the phone.', 'Read the frequency in hertz (Hz) and the musical note.', 'Try high and low notes. Who in your family can sing the lowest?'],
+  science: `<p>Sound is air shaking back and forth. The number of shakes each second is the <b>frequency</b>, measured in <b>hertz (Hz)</b>. More shakes mean a higher note.</p><p>The note A above middle C is exactly 440 Hz. Going up one octave doubles the frequency. Men’s voices are usually about 85 to 180 Hz and women’s about 165 to 255 Hz. Children’s are higher still.</p>`,
+  ui: `<div class="big"><span id="v">--</span> <span class="unit">Hz</span></div><div class="lbl" id="v2">Note: --</div><canvas class="g" id="g"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    const gr = Graph($('g'), 50, 1200);
+    $('go').onclick = async () => { const m = await startMic(); if (!m) return;
+      loop(() => { m.an.getFloatTimeDomainData(m.buf); const f = pitch(m.buf, m.ctx.sampleRate); gr.push(f || 50); gr.draw([[440, 'A 440']]);
+        if (f){ $('v').textContent = f.toFixed(0); $('v2').textContent = 'Note: ' + noteName(f); } }); };
+  }});
+
+exp({id: 'tube', icon: '\u{1F9EA}', title: 'Measure the speed of sound', who: ['Adults', 'Kids'], sensor: 'Microphone', short: 'Blow across a tube and work out how fast sound travels.',
+  need: 'A straight-sided tall glass, jar or pipe (no narrow neck), water, a ruler.',
+  steps: ['Pour some water into the tube.', 'Measure from the water surface to the top rim and type it below. Also type the inside width of the tube.', 'Tap Start. Blow gently across the top edge to make a steady hoot.', 'Read the speed of sound. Then add water: the note gets higher. Why?'],
+  science: `<p>The air in the tube vibrates best when its length is a quarter of the sound’s wavelength. So <b>speed = 4 × length × frequency</b>. The vibration reaches a little past the open top, so we add a small correction of 0.3 × the tube’s width.</p><p>Sound travels at about <b>343 m/s</b> in air at 20 °C, and a little faster in warm air (about 349 m/s at 30 °C). Within 5 to 10% is a great result. Less air means a shorter tube, which means a higher note: that is how flutes and bottles make music.</p>`,
+  ui: `<div class="row"><label>Air length (cm) <input type="number" id="L" value="15" min="2" max="200"></label><label>Tube width (cm) <input type="number" id="D" value="6" min="0.5" max="30"></label></div><div class="big" style="margin-top:8px"><span id="v">--</span> <span class="unit">m/s</span></div><div class="lbl" id="v2">Speed of sound</div><div class="res">Note heard: <b id="f">--</b></div><canvas class="g" id="g"></canvas><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button></div>`,
+  init(){
+    const gr = Graph($('g'), 50, 2000); let hist = [];
+    $('go').onclick = async () => { const m = await startMic(); if (!m) return;
+      loop(() => { m.an.getFloatTimeDomainData(m.buf); const f = pitch(m.buf, m.ctx.sampleRate); gr.push(f || 50); gr.draw();
+        if (f){ hist.push(f); if (hist.length > 15) hist.shift(); const fs = [...hist].sort((a, b) => a - b)[Math.floor(hist.length / 2)];
+          const L = parseFloat($('L').value) / 100 + 0.3 * parseFloat($('D').value) / 100;
+          $('f').textContent = fs.toFixed(0) + ' Hz'; if (L > 0) $('v').textContent = (4 * L * fs).toFixed(0); } }); };
+  }});
+
+exp({id: 'loud', icon: '\u{1F92B}', title: 'Quiet challenge (loudness)', who: ['Kids', 'Adults'], sensor: 'Microphone', short: 'Who can stay quietest? Watch the loudness bar.',
+  need: 'Your phone and some noisy (or quiet) people.',
+  steps: ['Tap Start and allow the microphone.', 'Everyone stays silent. Can you keep the bar below the line for 10 seconds?', 'Then try clapping, talking and whispering. Compare them.'],
+  science: `<p>Loudness depends on how big the air shakes are. Our ears hear a huge range, so loudness is measured on a special scale called <b>decibels</b>, where every 10 steps means 10 times more sound energy.</p><p>Phone microphones are not calibrated, so this shows <b>relative</b> loudness, not exact decibels. Use it to compare sounds, not to measure noise levels for health or legal purposes.</p>`,
+  ui: `<div class="big"><span id="v">--</span></div><div class="lbl" id="v2">Relative loudness (0 to 100)</div><canvas class="g" id="g"></canvas><div class="res">Quiet time: <b id="q">0.0 s</b>   Loudest: <b id="mx">--</b></div><div class="row" style="margin-top:10px"><button class="btn" id="go">Start</button><button class="btn alt" id="rs">Reset</button></div>`,
+  init(){
+    const gr = Graph($('g'), 0, 100); let quiet = 0, last = 0, mx = 0, L = 0;
+    $('rs').onclick = () => { quiet = 0; mx = 0; };
+    $('go').onclick = async () => { const m = await startMic(); if (!m) return;
+      loop(() => { m.an.getFloatTimeDomainData(m.buf); let s = 0; for (const v of m.buf) s += v * v; const rms = Math.sqrt(s / m.buf.length);
+        const lv = Math.max(0, Math.min(100, (20 * Math.log10(rms + 1e-9) + 90) * 1.25)); L = 0.8 * L + 0.2 * lv; mx = Math.max(mx, L);
+        const now = performance.now() / 1000; if (last) quiet = L < 40 ? quiet + (now - last) : 0; last = now;
+        gr.push(L); gr.draw([[40, 'quiet line']]); $('v').textContent = L.toFixed(0); $('q').textContent = quiet.toFixed(1) + ' s' + (quiet >= 10 ? ' \u{1F3C6}' : ''); $('mx').textContent = mx.toFixed(0); }); };
+  }});
+
+exp({id: 'hear', icon: '\u{1F442}', title: 'How high can you hear?', who: ['Kids', 'Adults'], sensor: 'Speaker', short: 'Children can hear sounds most adults cannot. Test the whole family.',
+  need: 'Your phone (headphones are better). Start with the volume LOW.',
+  steps: ['Turn the volume down low first.', 'Tap a tone. Raise the volume slowly until the 8,000 Hz tone is comfortable, never loud.', 'Go up the list. Stop at the first tone you cannot hear.', 'Compare with your family. Who hears the highest?'],
+  science: `<p>Young people can often hear up to about <b>17,000 to 20,000 Hz</b>. As we grow older, the tiny hair cells in the inner ear that sense high notes wear out, so most adults lose the top notes first.</p><p>Phone speakers may not play the very highest tones well, so a tone you cannot hear may simply not be coming out. This is a fun demonstration, <b>not a hearing test</b>. If you are worried about your hearing, see a doctor.</p>`,
+  ui: `<div class="row" id="tones"></div><div class="lbl" id="v2" style="margin-top:10px">Tap a tone to play it for 2 seconds</div>`,
+  init(){
+    const fs = [1000, 4000, 8000, 10000, 12000, 14000, 15000, 16000, 17000, 18000, 19000];
+    $('tones').innerHTML = fs.map(f => `<button class="btn alt" data-f="${f}">${(f / 1000)} kHz</button>`).join('');
+    let ac = null;
+    $('tones').onclick = e => { const f = +e.target.dataset.f; if (!f) return;
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = 0;
+      g.gain.linearRampToValueAtTime(0.15, ac.currentTime + 0.05); g.gain.setValueAtTime(0.15, ac.currentTime + 1.9); g.gain.linearRampToValueAtTime(0, ac.currentTime + 2);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + 2.05);
+      $('v2').textContent = `Playing ${f.toLocaleString()} Hz...`; };
+  }});
+
+exp({id: 'react', icon: '⚡', title: 'Reaction time', who: ['Kids', 'Adults'], sensor: 'Touch', short: 'How fast are your reflexes? Tap the moment the screen turns green.',
+  need: 'Your phone and a quick finger.',
+  steps: ['Tap the big box to begin.', 'Wait for it to turn green. Don’t tap early!', 'Tap as soon as it turns green.', 'Do 5 tries to get your average.'],
+  science: `<p>When the screen changes, light reaches your eye, your brain recognises the colour, and it sends a signal down nerves to your finger muscles. All that takes time: usually <b>200 to 300 milliseconds</b> (a fifth to a third of a second) on a phone.</p><p>Touch screens add a small delay of their own, so phone results are a bit slower than lab tests. Being tired or distracted makes reactions slower too.</p>`,
+  ui: `<div class="react" id="pad" style="background:#34407a">Tap to start</div><div class="res">Tries: <b id="n">0</b>/5   Last: <b id="last">--</b>   Average: <b id="avg">--</b></div>`,
+  init(){
+    const pad = $('pad'); let state = 'idle', t0 = 0, timer = null, res = [];
+    const set = (bg, txt) => { pad.style.background = bg; pad.textContent = txt; };
+    pad.onpointerdown = () => {
+      if (state === 'idle' || state === 'done'){ if (state === 'done' && res.length >= 5) res = [];
+        state = 'wait'; set('#5e2a3a', 'Wait for green...'); timer = setTimeout(() => { state = 'go'; t0 = performance.now(); set('#1fbf7a', 'TAP!'); }, 1500 + Math.random() * 2500); }
+      else if (state === 'wait'){ clearTimeout(timer); state = 'idle'; set('#8a6a20', 'Too soon! Tap to try again'); }
+      else if (state === 'go'){ const ms = performance.now() - t0; res.push(ms); state = 'done';
+        $('n').textContent = res.length; $('last').textContent = ms.toFixed(0) + ' ms'; $('avg').textContent = (res.reduce((a, b) => a + b, 0) / res.length).toFixed(0) + ' ms';
+        set('#34407a', res.length >= 5 ? `Average ${(res.reduce((a, b) => a + b, 0) / res.length).toFixed(0)} ms. Tap to play again` : `${ms.toFixed(0)} ms. Tap for the next try`); }
+    };
+  }});
+
+/* ---------------- navigation ---------------- */
+let raf = null, filter = 'All';
+function loop(fn){ cancelAnimationFrame(raf); const f = () => { fn(); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+function drawHome(){
+  $('filters').innerHTML = ['All', 'Kids', 'Adults'].map(f => `<button class="chip" aria-pressed="${f === filter}" data-f="${f}">${f === 'All' ? 'All experiments' : 'Good for ' + f.toLowerCase()}</button>`).join('');
+  $('grid').innerHTML = EXPS.filter(o => filter === 'All' || o.who.includes(filter)).map(o => `<button class="card" data-id="${o.id}"><span class="ic">${o.icon}</span><b>${o.title}</b><small>${o.short}</small><span class="tags">${o.who.map(w => `<span class="tag ${w === 'Kids' ? 'k' : 'ad'}">${w}</span>`).join('')}</span></button>`).join('');
+}
+$('filters').onclick = e => { const f = e.target.dataset.f; if (f){ filter = f; drawHome(); } };
+$('grid').onclick = e => { const c = e.target.closest('.card'); if (c) open(c.dataset.id); };
+function open(id){
+  const o = EXPS.find(x => x.id === id); $('home').hidden = true; $('exp').hidden = false;
+  $('body').innerHTML = tpl(o, o.ui); window.scrollTo(0, 0); o.init(); history.replaceState(null, '', '#' + id);
+}
+$('back').onclick = () => { cancelAnimationFrame(raf); motion.fn = null; stopMic(); $('exp').hidden = true; $('home').hidden = false; history.replaceState(null, '', '#'); };
+drawHome();
+if (location.hash.length > 1 && EXPS.some(o => o.id === location.hash.slice(1))) open(location.hash.slice(1));
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>

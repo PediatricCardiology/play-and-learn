@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titanic: The Last Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime&display=swap" rel="stylesheet">
+<style>
+/* VOICE: respectful, factual, human; a real tragedy told through two fictional people
+   IDEA: a White Star Line passenger's ticket and the record of one night
+   PICTURE: the liner at night on a flat, starlit sea, an iceberg ahead
+   COLOUR/TYPE: hull black, funnel buff, deep night sea, cream paper, waterline red; DM Serif Display + Source Serif 4 + Courier Prime
+   LAYOUT: illustrated title band, story page, status and history notes to the side */
+:root{color-scheme:light dark;--bg:light-dark(#ece6da,#121314);--ink:light-dark(#1e1c1a,#ece6dc);--paper:light-dark(#fbf8f1,#1c1d1f);--line:light-dark(#d9cfbe,#36383b);--acc:light-dark(#8a5a1c,#d8a85a);--onacc:#fff;--soft:light-dark(#f3ede2,#26282b);--mute:light-dark(#6c655b,#a8a196);--bad:light-dark(#9b2d20,#e8907f);--herobg:#0d1620;--heroink:#f3eee4;--fh:"DM Serif Display",Georgia,serif;--fb:"Source Serif 4",Georgia,serif;--fn:"Courier Prime",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 var(--fb);overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;background:var(--herobg);color:var(--heroink);overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(210px,32vw,330px)}
+.hero .t{position:absolute;left:max(5vw,16px);bottom:clamp(16px,3vw,34px);right:16px}
+.hero h1{font:400 clamp(30px,5.4vw,52px)/1.05 var(--fh);margin:0;text-wrap:balance;max-width:16ch;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.hero p{margin:6px 0 0;font-style:italic;max-width:48ch;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.7);opacity:.92}
+.star{animation:tw 3s ease-in-out infinite}@keyframes tw{50%{opacity:.3}}
+@media(max-width:600px){.hero svg{height:170px}.hero .t{position:static;padding:14px 16px 20px}}
+</style>
+<header class="hero"><svg viewBox="0 0 1200 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="1200" height="330" fill="#0d1620"/>
+<g fill="#f3eee4"><circle class="star" cx="100" cy="40" r="1.4"/><circle cx="240" cy="90" r="1"/><circle class="star" cx="380" cy="30" r="1.2"/><circle cx="520" cy="70" r="1"/><circle cx="660" cy="24" r="1.3"/><circle class="star" cx="800" cy="60" r="1"/><circle cx="940" cy="34" r="1.2"/><circle cx="1080" cy="80" r="1"/><circle cx="1160" cy="30" r="1.3"/><circle cx="300" cy="150" r="1"/><circle cx="1000" cy="140" r="1"/></g>
+<rect y="236" width="1200" height="94" fill="#0a1119"/>
+<path d="M960 236 L990 196 L1016 206 L1032 186 L1060 236Z" fill="#c9d4dc" opacity=".85"/>
+<g transform="translate(470 150)">
+<rect x="40" y="18" width="16" height="50" fill="#c8963e"/><rect x="40" y="18" width="16" height="10" fill="#111"/>
+<rect x="110" y="18" width="16" height="50" fill="#c8963e"/><rect x="110" y="18" width="16" height="10" fill="#111"/>
+<rect x="180" y="18" width="16" height="50" fill="#c8963e"/><rect x="180" y="18" width="16" height="10" fill="#111"/>
+<rect x="250" y="18" width="16" height="50" fill="#c8963e"/><rect x="250" y="18" width="16" height="10" fill="#111"/>
+<rect x="10" y="62" width="320" height="16" fill="#e9e5da"/>
+<path d="M-40 76 L380 76 L360 112 L-10 112Z" fill="#111"/>
+<rect x="-20" y="104" width="374" height="6" fill="#7a1f17"/>
+<g fill="#f2d38a"><rect x="20" y="84" width="4" height="3"/><rect x="40" y="84" width="4" height="3"/><rect x="60" y="84" width="4" height="3"/><rect x="80" y="84" width="4" height="3"/><rect x="100" y="84" width="4" height="3"/><rect x="120" y="84" width="4" height="3"/><rect x="140" y="84" width="4" height="3"/><rect x="160" y="84" width="4" height="3"/><rect x="180" y="84" width="4" height="3"/><rect x="200" y="84" width="4" height="3"/><rect x="220" y="84" width="4" height="3"/><rect x="240" y="84" width="4" height="3"/><rect x="260" y="84" width="4" height="3"/><rect x="280" y="84" width="4" height="3"/><rect x="300" y="84" width="4" height="3"/>
+<rect x="30" y="94" width="4" height="3"/><rect x="70" y="94" width="4" height="3"/><rect x="110" y="94" width="4" height="3"/><rect x="150" y="94" width="4" height="3"/><rect x="190" y="94" width="4" height="3"/><rect x="230" y="94" width="4" height="3"/><rect x="270" y="94" width="4" height="3"/><rect x="310" y="94" width="4" height="3"/></g>
+</g>
+<g fill="#f2d38a" opacity=".18"><rect x="450" y="264" width="380" height="2"/><rect x="470" y="272" width="340" height="2"/></g>
+</svg><div class="t"><h1>Titanic: The Last Night</h1><p>A history story on the real timeline of 14 and 15 April 1912. You are a third-class passenger with your little sister.</p></div></header>
+
+<style>
+.main{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.page{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:clamp(20px,3.4vw,40px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
+.where{font:14px var(--fn);color:var(--acc);margin:0 0 6px}
+.page h2{font:400 clamp(26px,4vw,34px)/1.1 var(--fh);margin:0 0 16px;text-wrap:balance}
+.txt p{margin:0 0 14px;max-width:64ch}
+.txt q{font-style:italic}
+.fade{animation:fade .45s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.notes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.notes span{font:13px var(--fn);padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.choices{display:grid;gap:10px;margin-top:22px}
+.ch{text-align:left;min-height:48px;padding:11px 16px;border-radius:8px;border:1.5px solid var(--line);background:transparent;cursor:pointer;transition:background .15s,border-color .15s}
+.ch:hover{border-color:var(--acc);background:var(--soft)}
+.ch:disabled{opacity:.5;cursor:default}.ch:disabled:hover{background:transparent;border-color:var(--line)}
+.ch.main{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.ch:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.code{margin:20px 0 0;padding:16px;border:1.5px dashed var(--acc);border-radius:8px;background:var(--soft)}
+.code label{display:block;font:15px var(--fn);margin-bottom:8px}
+.code div{display:flex;gap:8px;flex-wrap:wrap}
+.code input{flex:1 1 160px;min-height:48px;font:20px var(--fn);letter-spacing:.2em;text-transform:uppercase;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}
+.err{color:var(--bad);margin:8px 0 0;font-size:15px;min-height:1.3em}
+.end{margin:8px 0 14px;padding:16px;border:2px solid var(--acc);border-radius:8px;text-align:center;display:grid;gap:4px}
+.end small{font:13px var(--fn);color:var(--mute)}
+.end strong{font:400 26px/1.15 var(--fh);color:var(--acc)}
+.end span{color:var(--mute);font-size:15px}
+.endnote{font-size:15px;color:var(--mute);font-style:italic}
+.page{position:relative}
+.page.scare{animation:shake .55s cubic-bezier(.36,.07,.19,.97)}
+.page.scare::after{content:'';position:absolute;inset:0;border-radius:8px;background:var(--bad);opacity:0;pointer-events:none;animation:flash .7s ease-out}
+@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(4px,1px)}30%,50%,70%{transform:translate(-7px,-1px)}40%,60%{transform:translate(7px,1px)}}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+</style>
+
+<style>
+.side{display:grid;gap:16px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.box h3{font:400 19px/1.2 var(--fh);margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.box h3 small{font:13px var(--fn);color:var(--mute);white-space:nowrap}
+.box ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font:14px/1.45 var(--fn)}
+.box li{padding-left:16px;position:relative}
+.box li::before{content:"•";position:absolute;left:2px;color:var(--acc)}
+.box li.empty{color:var(--mute);padding:0}.box li.empty::before{content:none}
+.box li.no{color:var(--mute)}
+.stat{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px;margin-bottom:8px}
+.stat b{text-align:right;font-variant-numeric:tabular-nums}
+.m{height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.m i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.stat.low .m i{background:var(--bad)}.stat.low b{color:var(--bad)}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--line);background:transparent;font-size:15px;cursor:pointer}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+</style>
+<main class="main">
+<section class="page" aria-live="polite"><p class="where" id="where"></p><h2 id="title"></h2><div id="body"></div></section>
+<aside class="side">
+ <div class="box"><h3>Status</h3><div id="stats"></div></div>
+ <div class="box"><h3>Carrying</h3><ul id="inv"></ul></div>
+ <div class="box"><h3>History notes</h3><ul id="facts"></ul></div>
+ <div class="box"><h3>Endings found <small id="endc"></small></h3><ul id="ends"></ul></div>
+ <button class="btn" id="restart">Start again</button>
+</aside>
+</main>
+<script>
+window.STORY={
+id:'titanic',factLabel:'History notes',start:'start',
+endNote:'Daniel and Annie Byrne are made-up characters. The ship, the times, the officers and the events around them are real.',
+stats:[{k:'warm',name:'Warmth',start:3,max:5}],
+items:{lifebelt:'Cork lifebelt',coat:'Heavy wool coat',annie:'Holding Annie\'s hand'},
+facts:{
+ voyage:'Titanic left Southampton on 10 April 1912 on her first voyage, calling at Cherbourg in France and Queenstown (now Cobh) in Ireland, bound for New York.',
+ berg:'Lookouts spotted the iceberg and the ship struck it at 11:40 p.m. ship\'s time on Sunday 14 April 1912.',
+ ice:'After the collision, chunks of ice fell onto the forward well deck. Some passengers picked them up or kicked them about.',
+ night:'The night was clear, calm and moonless, with the sea almost flat and the air below freezing.',
+ scot:'Crew called the long working passage on E deck "Scotland Road". It ran much of the ship\'s length.',
+ boats:'Titanic carried 20 lifeboats, enough for 1,178 people. About 2,224 people were on board.',
+ third:'Third-class passengers had a long, confusing way to the boat deck. About 1 in 4 of them survived, compared with about 6 in 10 in first class.',
+ seven:'Lifeboat 7, on the starboard side, was the first lowered, at about 12:45 a.m. It left with far fewer people than the 65 it could hold.',
+ rockets:'Officers fired white distress rockets. A ship called the Californian was close enough to see them but did not come. Its wireless operator had gone to bed.',
+ wireless:'Wireless operators Jack Phillips and Harold Bride sent distress calls, using both the old "CQD" and the newer "SOS".',
+ band:'The ship\'s band kept playing on deck to keep people calm. None of the musicians survived.',
+ sides:'Officers read "women and children first" differently. On the port side, Second Officer Lightoller let only women and children in. On the starboard side, First Officer Murdoch let men board when no women were waiting.',
+ boatD:'Collapsible D was the last lifeboat successfully lowered, at about 2:05 a.m., from the port side.',
+ sank:'Titanic sank at 2:20 a.m. on 15 April 1912. The sea was about -2 °C, and most people in the water died of cold very quickly.',
+ boatB:'Collapsible B floated off the deck upside down. Some men survived the night standing or kneeling on its upturned hull, including the wireless operator Harold Bride.',
+ carpathia:'The liner Carpathia, about 58 nautical miles away, raced to help. It reached the lifeboats at about 4 a.m. and took the last survivors aboard by about 8:30 a.m.',
+ toll:'About 1,500 people died. About 710 survived.'},
+endings:{
+ together:{t:'Together',d:'You and Annie both reached a lifeboat.'},
+ annie:{t:'Annie',d:'You got Annie into a lifeboat. You were lost.'},
+ boatb:{t:'The upturned boat',d:'You survived the night on Collapsible B.'},
+ lost:{t:'The cold water',d:'Neither of you survived.'}},
+scenes:{
+start:{w:'RMS Titanic · third class · 11:40 p.m., Sunday 14 April 1912',t:'A shudder in the night',fx:{fact:['voyage','berg'],add:['annie']},p:[
+ "You are Daniel Byrne, 20, from County Cork in Ireland. Four days ago you and your little sister Annie, who is 12, boarded the RMS Titanic at Queenstown. You are going to a new life in New York.",
+ "Annie is asleep in the bunk above you. The cabin is small, but cleaner than anything at home.",
+ "Then you feel it: a long, low shudder runs through the ship, and a faint grinding sound, far away. A few minutes later, the deep, steady hum of the engines stops.",
+ "The silence is strange. The ship has never been quiet before."],
+ c:[{l:'Go up on deck and see what happened',to:'deck'},{l:'Stay in your bunk. It is probably nothing.',to:'wait'}]},
+deck:{w:'Aft well deck · about 11:55 p.m.',t:'Stars and ice',fx:{fact:['night'],st:{warm:-1}},p:[
+ "You climb up to the open deck at the stern. The cold hits you like a slap. There is no moon, but the sky is thick with stars, and the sea is as flat as glass.",
+ "A man from the front of the ship tells everyone that ice has fallen onto the forward deck. People there are kicking it about like footballs.",
+ "A steward waves you all back inside. <q>Nothing to worry about. Back to bed now.</q>",
+ "But you notice something. The deck under your feet slopes, very slightly, towards the bow."],
+ c:[{l:'Hurry back down, wake Annie and get your lifebelts',to:'cabin'},{l:'Walk forward to see the ice for yourself',to:'ice'}]},
+ice:{w:'Forward well deck · about 12:10 a.m.',t:'The ice',fx:{set:['late'],fact:['ice'],st:{warm:-1}},p:[
+ "It takes a long time to walk forward through the ship. On the forward deck, grey chunks of ice lie scattered everywhere. A young man hands you a piece, laughing. <q>A souvenir!</q>",
+ "Nearby, two crewmen hurry past. You hear one say, <q>The mail room is flooding.</q> They are not laughing.",
+ "Suddenly you want very badly to be with Annie."],
+ c:[{l:'Run back to your cabin',to:'cabin'}]},
+wait:{w:'Third class cabin · about 12:20 a.m.',t:'A knock at the door',fx:{set:['late']},p:[
+ "You doze. Then someone is banging on every door in the corridor. A steward's voice: <q>Everyone up! Put on your lifebelts and go up on deck!</q>",
+ "Out in the corridor, people are confused. Many do not speak English. Some are carrying all their luggage. Some are still in their nightclothes."],
+ c:[{l:'Wake Annie and get ready',to:'cabin'}]},
+cabin:{w:a=>a.flag('late')?'Third class cabin · about 12:30 a.m.':'Third class cabin · about 12:05 a.m.',t:'Lifebelts',fx:{add:['lifebelt','coat'],st:{warm:1}},p:[
+ "You shake Annie awake. <q>Is it New York?</q> she mumbles. <q>Not yet. Put your boots on. Quickly.</q>",
+ "You pull the white cork lifebelts down from the top of the wardrobe and tie Annie's tightly. You put on your heavy wool coat. It was your father's.",
+ "Annie holds your hand. Her fingers are cold."],
+ c:[{l:'Follow the crowd up the main third-class staircase',to:'gate'},{l:'Take "Scotland Road", the long crew passage, and look for a quicker way up',to:'scot'}]},
+gate:{w:a=>a.flag('late')?'Third class stairs · about 12:50 a.m.':'Third class stairs · about 12:30 a.m.',t:'The crowd',fx:{fact:['third']},p:[
+ "At the top of the stairs, the way is blocked by a crowd. A steward stands by a barrier and tells everyone to wait. <q>They'll call you up when they're ready.</q>",
+ "People shout in Irish, Swedish, Arabic, Italian. Children cry. Nobody knows what is happening up above.",
+ "Somewhere far above, you hear a sharp bang, and through a porthole you see a white light burst in the sky."],
+ c:[{l:'Wait here, as the steward says',to:'gatewait'},{l:'Find another way: go back out onto the stern deck and climb the ladders upward',to:'ladder'}]},
+gatewait:{w:'Third class stairs · about 1:25 a.m.',t:'Waiting',fx:{set:['late2'],st:{warm:-1}},p:[
+ "You wait. And wait. The floor tilts a little more. Annie leans against you, shivering.",
+ "At last, after what feels like an hour, the crowd starts to move. You are pushed up the stairs and out into the cold."],
+ c:[{l:'Climb up to the boat deck',to:'boatdeck'}]},
+ladder:{w:'Stern decks · about 12:55 a.m.',t:'Up the ladders',fx:{st:{warm:-1}},p:[
+ "Out on the stern deck, other steerage passengers are already climbing: up a steep ladder, over a rail, onto the deck above, which is meant for second-class passengers.",
+ "You lift Annie up the ladder ahead of you. Your hands are numb on the freezing iron. Nobody stops you."],
+ c:[{l:'Keep climbing to the boat deck',to:'boatdeck'}]},
+scot:{w:'"Scotland Road" · E deck · about 12:20 a.m.',t:'Scotland Road',fx:{fact:['scot']},p:[
+ "The crew call this long, plain corridor <q>Scotland Road</q>. It runs along much of the ship. Stokers and stewards hurry past in both directions.",
+ "Far ahead, towards the bow, you see something terrible: water, sloshing gently across the floor.",
+ "A kind steward sees Annie and points to a narrow crew staircase. <q>Up there, son. Keep going up until you see the boats.</q>"],
+ c:[{l:'Climb the crew stairs',to:'boatdeck'}]},
+boatdeck:{w:a=>a.flag('late2')?'Boat deck · about 1:40 a.m.':'Boat deck · about 1:00 a.m.',t:'The boat deck',fx:{fact:['boats','seven','rockets','band']},p:a=>a.flag('late2')?[
+ "The boat deck slopes steeply now. Most of the lifeboat davits hang empty. The band is still playing, cheerful tunes, as if nothing were wrong.",
+ "Another white rocket bursts overhead. On the horizon you can see the lights of another ship. It does not come closer.",
+ "There are 20 lifeboats on Titanic, and not nearly enough seats for everyone. Most of them are already gone."]:[
+ "The boat deck is chaos and calm at once. The band is playing cheerful tunes. Officers shout orders. Crewmen swing the wooden lifeboats out over the side.",
+ "A white rocket bursts high overhead. On the horizon you can see the lights of another ship. It does not come closer.",
+ "You hear a passenger say that the first boat went down half-empty. Many people still do not believe the great ship can sink."],
+ c:[{l:'Go to the port side (left)',to:'port',if:a=>!a.flag('late2')},{l:'Go to the starboard side (right)',to:'star',if:a=>!a.flag('late2')},{l:'Push forward to the last boats, near the bridge',to:'boatD'},{l:'Pass the wireless room on the way',to:'radio',if:a=>!a.flag('radio')}]},
+radio:{w:'Outside the wireless room',t:'Dots and dashes',fx:{set:['radio'],fact:['wireless'],st:{warm:-1}},p:[
+ "Through an open door you see two young men in the small wireless room. One taps furiously at a key, sending distress calls into the night. The other runs in with a message, then runs out again.",
+ "You stand and listen to the tapping for a moment too long. The cold is getting into your bones."],
+ c:[{l:'Hurry back to the boats',to:'boatdeck'}]},
+port:{w:'Boat deck, port side · about 1:10 a.m.',t:'Women and children only',fx:{fact:['sides']},p:[
+ "An officer stands by a lifeboat with his arm out. <q>Women and children only!</q> he shouts. Men step back. A few are pulled out of the boat.",
+ "There is room for Annie. There is no room for you.",
+ "Annie grips your coat with both hands. <q>I'm not going without you.</q>"],
+ c:[{l:'Lift Annie into the boat and promise you will follow',to:'annieGo',fx:{rm:['annie'],set:['annieSafe']}},{l:'Keep together and try the starboard side',to:'star'}]},
+star:{w:a=>a.flag('late')?'Boat deck, starboard side · about 1:30 a.m.':'Boat deck, starboard side · about 1:15 a.m.',t:'The starboard boats',fx:{fact:['sides']},p:a=>a.has('annie')&&!a.flag('late')?[
+ "On this side, the officer works differently. He fills each boat with women and children first. Then, when no more women are waiting nearby, he shouts: <q>Any more women? No? Then men. Quickly!</q>",
+ "A boat is being lowered, half full. A sailor holds out his hand to Annie, then looks at you and nods."]:[
+ "On this side, the officer lets men into the boats when no women are waiting. But you are too late. The last starboard boat near you is already full and dropping down the side of the ship.",
+ "You watch it reach the black water and row away."],
+ c:[{l:'Climb in with Annie',to:'together',if:a=>a.has('annie')&&!a.flag('late')},{l:'Push forward to the last boats, near the bridge',to:'boatD'}]},
+annieGo:{w:'Boat deck, port side · about 1:15 a.m.',t:'Goodbye',p:[
+ "You lift her over the rail into the boat. <q>Hold on to that lifebelt. I'll find you.</q> She is crying too hard to answer.",
+ "The boat jerks and drops, down and down, until it is a small pale shape on the dark water.",
+ "You are alone now. And the deck is tilting more steeply every minute."],
+ c:[{l:'Push forward to the last boats, near the bridge',to:'boatD'}]},
+boatD:{w:'Boat deck, forward · about 2:00 a.m.',t:'The last boat',fx:{fact:['boatD']},p:a=>[
+ "The bow is going under. Water is rising up the deck towards the bridge. Near the front, crew are lowering one last collapsible boat, a flat boat with canvas sides.",
+ "Officers and crewmen stand around it. Only women and children may pass.",
+ a.has('annie')?"There is just room for one more child.":"There is no place for a man in that boat."],
+ c:[{l:'Push Annie through to the boat',to:'final',if:a=>a.has('annie'),fx:{rm:['annie'],set:['annieSafe']}},{l:'Climb towards the stern, away from the water',to:'final'}]},
+final:{w:'Boat deck · about 2:15 a.m.',t:'The end of the ship',fx:{fact:['sank','boatB']},p:a=>[
+ ...(a.flag('annieSafe')?["Annie is in a boat. Whatever happens now, she has a chance."]:["Annie's hand is still in yours."]),
+ "The bow plunges. A wave of black water sweeps up the deck, lifting people off their feet. The ship's lights flicker, then go out.",
+ "You are in the water. The cold is beyond anything you have known. It squeezes the breath from your chest.",
+ "Behind you, the great ship rises, breaks, and slides under. It is 2:20 a.m.",
+ "Not far away, in the starlight, you see a lifeboat floating upside down. Men are climbing onto its hull."],
+ c:[{l:'Swim for the upturned boat',to:a=>a.st('warm')>=2&&a.has('lifebelt')?'boatb':(a.flag('annieSafe')?'annie':'lost')},{l:'Hold still and wait for a lifeboat to come back',to:a=>a.flag('annieSafe')?'annie':'lost'}]},
+together:{w:'Lifeboat · 15 April 1912',t:'Together',end:'together',fx:{fact:['carpathia','toll']},p:[
+ "You climb in after Annie. The boat lurches down the side of the ship and hits the water with a slap. Sailors row hard to get away.",
+ "From the boat you watch the lights of Titanic tilt, rise, and go out at 2:20 a.m. The sound of the people in the water is something you will never forget.",
+ "At about four in the morning, a ship appears: the Carpathia, which raced through the night to save you. By daylight you are aboard, wrapped in blankets, with Annie asleep on your shoulder.",
+ "Three days later, the Carpathia brings you into New York. You are among the lucky ones. About 1,500 people were not."]},
+annie:{w:'The North Atlantic · 15 April 1912',t:'Annie',end:'annie',fx:{fact:['carpathia','toll']},p:[
+ "The cold takes you quickly, and gently, in the end.",
+ "At about four in the morning the Carpathia arrives. A little girl in a cork lifebelt is lifted aboard, asking every sailor she meets for her brother.",
+ "Annie Byrne grows up in New York. Every year on the 15th of April, she lights a candle for Daniel, who kept his promise in the only way he could."]},
+boatb:{w:'Collapsible B · 15 April 1912',t:'The upturned boat',end:'boatb',fx:{fact:['carpathia','toll']},p:a=>[
+ "You reach the overturned boat and are pulled up onto its slippery hull. About thirty men stand and kneel on it, balancing all night in the freezing dark. An officer tells everyone when to lean left and when to lean right.",
+ "One of the men beside you says quietly that he was a wireless operator. He sent the distress calls until the very end.",
+ "At dawn the Carpathia is there. You are lifted aboard, unable to feel your feet.",
+ a.flag('annieSafe')?"Then you hear a voice you know, screaming your name across the deck. Annie. You both made it, against every chance.":"You search every face on that ship. Annie is not among them. You will search for her face for the rest of your life."]},
+lost:{w:'The North Atlantic · 15 April 1912',t:'The cold water',end:'lost',fx:{fact:['carpathia','toll']},p:[
+ "The cold is too much. You hold Annie close, and then you cannot feel your arms at all.",
+ "At about four in the morning the Carpathia arrives and picks up the survivors from the lifeboats. Daniel and Annie Byrne are not among them.",
+ "They were two of about 1,500 people who died that night. Most of them, like the Byrnes, were never famous. They were just going somewhere new."]}
+}};
+
+</script>
+<script>
+{
+const ST=window.STORY,$=id=>document.getElementById(id),KEY='if_'+ST.id;
+let S,ends=[];
+const fresh=()=>({at:ST.start,st:Object.fromEntries(ST.stats.map(s=>[s.k,s.start])),items:[],flags:[],facts:[],seen:[],msg:[],err:''});
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+let isNew=false;if(!S||!ST.scenes[S.at]||!S.st){S=fresh();isNew=true}
+try{ends=JSON.parse(localStorage.getItem(KEY+'_e'))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_e',JSON.stringify(ends))}catch(e){}};
+const has=i=>S.items.includes(i),flag=f=>S.flags.includes(f);
+const A={has,flag,st:k=>S.st[k]};
+const val=(v)=>typeof v==='function'?v(A):v;
+
+function fx(e,notes){if(!e)return;
+ if(e.st)for(const [k,v] of Object.entries(e.st)){const d=ST.stats.find(s=>s.k===k);const before=S.st[k];S.st[k]=Math.max(0,Math.min(d.max,S.st[k]+v));const diff=S.st[k]-before;if(diff)notes.push(`${d.name} ${diff>0?'+':'−'}${Math.abs(diff)}${d.unit||''}`)}
+ (e.add||[]).forEach(i=>{if(!has(i)){S.items.push(i);notes.push('Got: '+ST.items[i])}});
+ (e.rm||[]).forEach(i=>{if(has(i)){S.items=S.items.filter(x=>x!==i);notes.push('Used: '+ST.items[i])}});
+ (e.set||[]).forEach(f=>{if(!flag(f))S.flags.push(f)});
+ (e.fact||[]).forEach(f=>{if(!S.facts.includes(f)){S.facts.push(f);notes.push(`New in ${ST.factLabel}`)}});
+}
+function zero(id){if(ST.scenes[id].end)return id;for(const d of ST.stats)if(d.zero&&S.st[d.k]<=0&&!flag('z_'+d.k)){S.flags.push('z_'+d.k);return d.zero}return id}
+function enter(id,notes){S.at=id;const sc=ST.scenes[id];if(!S.seen.includes(id)){S.seen.push(id);fx(sc.fx,notes)}fx(sc.fxe,notes);if(sc.end&&!ends.includes(sc.end))ends.push(sc.end)}
+function go(id,cfx){const notes=[];fx(cfx,notes);id=zero(id);enter(id,notes);const z=zero(S.at);if(z!==S.at)enter(z,notes);S.msg=[...new Set(notes)];S.err='';save();render();top()}
+function top(){const pg=document.querySelector('.page');if(pg&&pg.getBoundingClientRect().top<0)pg.scrollIntoView({behavior:'smooth',block:'start'})}
+
+function side(){
+ $('stats').innerHTML=ST.stats.map(d=>{const v=S.st[d.k],p=v/d.max*100;return `<div class="stat${p<=30?' low':''}"><span>${d.name}</span><span class="m"><i style="width:${p}%"></i></span><b>${v}${d.unit||''}</b></div>`}).join('');
+ $('inv').innerHTML=S.items.length?S.items.map(i=>`<li>${ST.items[i]}</li>`).join(''):'<li class="empty">Nothing yet.</li>';
+ $('facts').innerHTML=S.facts.length?S.facts.map(f=>`<li>${ST.facts[f]}</li>`).join(''):'<li class="empty">Nothing yet.</li>';
+ const E=Object.entries(ST.endings);
+ $('ends').innerHTML=E.map(([k,e])=>`<li class="${ends.includes(k)?'got':'no'}">${ends.includes(k)?e.t:'? ? ?'}</li>`).join('');
+ $('endc').textContent=`${ends.length} of ${E.length}`;
+}
+let AC=null,soundOn=!!ST.sound;try{const v=localStorage.getItem(KEY+'_snd');if(v!==null)soundOn=v==='1'}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
+function noise(c,dur){const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+function env(c,g,t0,a,peak,dec){g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(peak,t0+a);g.gain.exponentialRampToValueAtTime(0.0001,t0+a+dec)}
+function sfx(n){if(!soundOn||!ST.sound)return;const c=ac();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime+.05,out=c.createGain();out.gain.value=.9;out.connect(c.destination);
+ if(n==='knock'){for(let i=0;i<3;i++){const t0=t+.2+i*.55,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(95,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.18);o.connect(g);g.connect(out);env(c,g,t0,.005,.6,.25);o.start(t0);o.stop(t0+.35);const z=noise(c,.15),f=c.createBiquadFilter(),g2=c.createGain();f.type='lowpass';f.frequency.value=500;z.connect(f);f.connect(g2);g2.connect(out);env(c,g2,t0,.003,.35,.12);z.start(t0)}}
+ else if(n==='sting'){[[110,116.5],[220,233]].forEach(([a,b])=>[a,b].forEach(fr=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=fr;f.type='lowpass';f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2400,t+.25);o.connect(f);f.connect(g);g.connect(out);env(c,g,t,.02,.09,1.6);o.start(t);o.stop(t+1.8)}))}
+ else if(n==='whisper'){const z=noise(c,2.4),f=c.createBiquadFilter(),g=c.createGain();f.type='bandpass';f.frequency.setValueAtTime(1800,t);f.frequency.linearRampToValueAtTime(900,t+2.2);f.Q.value=3;z.connect(f);f.connect(g);g.connect(out);env(c,g,t,.9,.25,1.4);z.start(t)}
+ else if(n==='horn'){[88,90.5].forEach(fr=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type='square';o.frequency.value=fr;f.type='lowpass';f.frequency.value=380;o.connect(f);f.connect(g);g.connect(out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.4);g.gain.setValueAtTime(.18,t+2.4);g.gain.exponentialRampToValueAtTime(0.0001,t+3.4);o.start(t);o.stop(t+3.5)})}
+ else if(n==='drip'){[0,.7,1.6].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(1400,t+d);o.frequency.exponentialRampToValueAtTime(380,t+d+.09);o.connect(g);g.connect(out);env(c,g,t+d,.003,.22,.12);o.start(t+d);o.stop(t+d+.2)})}
+}
+if(ST.sound){const b=document.createElement('button');b.className='btn';b.id='snd';const lab=()=>b.textContent=soundOn?'Sound: on (spooky noises)':'Sound: off';lab();b.addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem(KEY+'_snd',soundOn?'1':'0')}catch(e){}lab();if(soundOn)sfx('drip')});document.querySelector('.side').insertBefore(b,$('restart'))}
+function render(){
+ const sc=ST.scenes[S.at];
+ $('where').textContent=val(sc.w);$('title').textContent=val(sc.t);
+ let h='';
+ if(S.msg.length)h+=`<div class="notes">${S.msg.map(m=>`<span>${m}</span>`).join('')}</div>`;
+ h+=val(sc.p).map(x=>`<p>${x}</p>`).join('');
+ if(sc.end){const e=ST.endings[sc.end];
+  h+=`<div class="end"><small>Ending</small><strong>${e.t}</strong><span>${e.d}</span><span>You have found ${ends.length} of ${Object.keys(ST.endings).length} endings.</span></div>`;
+  if(ST.endNote)h+=`<p class="endnote">${ST.endNote}</p>`;
+  h+=`<div class="choices"><button class="ch main" data-act="again">Play again and try another path</button></div>`;
+ }else{
+  if(sc.input&&(!sc.inputIf||sc.inputIf(A))){h+=`<form class="code" id="cform"><label for="cin">${sc.input.prompt}</label><div><input id="cin" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="${sc.input.num?'numeric':'text'}"><button class="ch main" type="submit">Enter</button></div><p class="err" id="cerr">${S.err||''}</p></form>`}
+  h+=`<div class="choices">`+(sc.c||[]).map((c,i)=>{const ok=!c.if||c.if(A);if(!ok&&!c.hint)return '';return `<button class="ch" data-i="${i}"${ok?'':' disabled'}>${ok?c.l:c.hint}</button>`}).join('')+`</div>`;
+ }
+ $('body').innerHTML=`<div class="txt fade">${h}</div>`;
+ if(val(sc.scare)){const pg=document.querySelector('.page');pg.classList.remove('scare');void pg.offsetWidth;pg.classList.add('scare')}
+ if(sc.sfx)sfx(sc.sfx);
+ const f=$('cform');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('cin').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!v){$('cerr').textContent='Type an answer first.';return}
+  const t=sc.input.ans[v];if(t){go(t)}else{const notes=[];fx(sc.input.fx,notes);const z=zero(S.at);if(z!==S.at){enter(z,notes);S.msg=notes;S.err='';save();render();top();return}S.msg=notes;S.err=sc.input.err;save();render();const ci=$('cin');if(ci)ci.focus()}});
+ side();
+}
+$('body').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.closest('form'))return;
+ if(b.dataset.act==='again'){newGame();return}
+ const c=ST.scenes[S.at].c[+b.dataset.i];go(val(c.to),c.fx)});
+function newGame(){S=fresh();const n=[];enter(ST.start,n);S.msg=[...new Set(n)];save();render();top()}
+$('restart').addEventListener('click',newGame);
+if(isNew)newGame();else render();
+}
+
+</script>
+<a href="../index.html" id="homeBtn" style="position:fixed;right:12px;bottom:12px;z-index:9999;background:rgba(20,20,30,.82);color:#fff;font:600 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">&#8962; Home</a>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>What Is Your Body Made Of?</title>
+<style>
+:root{--bg:#10162f;--ink:#eef1ff;--mute:#a9b2dc;--card:#1a2350;--gold:#ffd23f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:radial-gradient(circle at 50% 0,#24306b,var(--bg) 55%);color:var(--ink);min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+h1{font-size:36px;line-height:1.1;margin:14px 0 6px;text-align:center}
+h1 span{color:#ff7eb6}
+.sub{text-align:center;color:var(--mute);margin:0 0 10px;font-size:17px;line-height:1.45}
+h2{font-size:26px;margin:34px 0 10px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin:12px 0}
+.card p{font-size:17px;line-height:1.55;margin:0 0 10px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+#fig{width:100%;height:380px;display:block}
+.tags{display:flex;flex-direction:column;gap:6px}
+.tg{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;opacity:0;transform:translateX(20px);transition:all .5s}
+.tg.on{opacity:1;transform:none}
+.tg i{width:16px;height:16px;border-radius:5px;flex:none}
+.tg small{color:var(--mute);font-weight:700;margin-left:auto}
+.wt{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;font-size:18px;font-weight:700;margin-top:6px}
+.wt input{width:200px}.wt b{font-size:30px;color:var(--gold);min-width:90px}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-family:inherit;font-weight:800;font-size:16px;background:#ff7eb6;color:#3a0a20;cursor:pointer}
+.btn.alt{background:#2b3577;color:var(--ink)}
+.els{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.el{background:var(--card);border-radius:18px;padding:12px;opacity:0;transform:translateY(30px) scale(.9);transition:all .6s cubic-bezier(.3,1.5,.6,1)}
+.el.on{opacity:1;transform:none}
+.el .top{display:flex;align-items:center;gap:10px}
+.sym{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:24px;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.el b{font-size:16px;display:block}.el .amt{font-size:22px;font-weight:900;color:var(--gold)}
+.el p{margin:8px 0 0;color:var(--mute);font-size:14px;line-height:1.4}
+canvas.anim{width:100%;display:block;border-radius:18px;background:#0b1026}
+.rupee{text-align:center;font-size:46px;font-weight:900;color:#69db7c;margin:6px 0}
+.cost{display:grid;gap:8px}
+.cr{position:relative;border-radius:12px;background:#0f1540;padding:10px 12px;font-size:16px;overflow:hidden}
+.cr .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(105,219,124,.22);width:0;transition:width 1.4s ease}
+.cr span{position:relative;display:flex;justify-content:space-between;gap:8px}.cr b{color:var(--gold)}
+.tank{position:relative;height:230px;width:150px;margin:6px auto;border:4px solid #74c0fc;border-top:0;border-radius:0 0 26px 26px;overflow:hidden}
+.water{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#4dabf7,#1c7ed6);transition:height 2.5s ease}
+.water:before{content:"";position:absolute;left:-50%;width:200%;top:-10px;height:20px;background:radial-gradient(circle at 10px -4px,transparent 12px,#4dabf7 13px) 0 0/30px 20px repeat-x;animation:wave 2s linear infinite}
+@keyframes wave{to{transform:translateX(30px)}}
+.q{font-size:18px;font-weight:800;margin:8px 0}
+.opts{display:grid;gap:8px}
+.opts button{border:2px solid #2b3577;background:#0f1540;color:var(--ink);border-radius:14px;padding:12px;font-family:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+.opts button.ok{background:#1f5f3a;border-color:#51cf66}.opts button.no{background:#5e1f2a;border-color:#ff6b6b}
+.src{color:var(--mute);font-size:13px;line-height:1.5;margin-top:26px}
+.toggle{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.toggle button{border:2px solid #2b3577;background:transparent;color:var(--ink);border-radius:999px;padding:9px 14px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>What is your body <span>made of?</span></h1>
+<p class="sub">Everything in you is built from tiny bits called <b>atoms</b>. There are different kinds, called <b>elements</b>. Watch your body fill up with them!</p>
+
+<div class="card">
+  <div class="hero"><canvas id="fig"></canvas><div class="tags" id="tags"></div></div>
+  <div class="wt">I weigh <input type="range" id="w" min="10" max="120" value="30"><b id="wv">30 kg</b></div>
+  <div style="text-align:center;margin-top:10px"><button class="btn" id="refill">🔄 Fill me up again</button></div>
+</div>
+
+<h2>Count the atoms! ⚛️</h2>
+<div class="card">
+  <p>By <b>weight</b>, oxygen is the winner. But atoms come in different weights. A hydrogen atom is the lightest of all: an oxygen atom weighs as much as 16 of them! So what if we <b>count</b> the atoms instead?</p>
+  <div class="toggle"><button id="byW" aria-pressed="true">By weight</button><button id="byA" aria-pressed="false">By number of atoms</button></div>
+  <canvas class="anim" id="rain" height="300"></canvas>
+  <p id="rainNote" style="text-align:center;margin-top:10px"></p>
+</div>
+
+<h2>Meet your elements</h2>
+<div class="els" id="els"></div>
+<p style="color:var(--mute);font-size:15px;margin-top:10px">Plus about 45 more elements in really tiny amounts, like copper, iodine and cobalt. You may only have a few millionths of a gram of some of them, but you still need them!</p>
+
+<h2>You are made of stardust ✨</h2>
+<div class="card">
+  <canvas class="anim" id="star" height="260"></canvas>
+  <p style="margin-top:12px">Almost all of your <b>hydrogen</b> was made in the Big Bang, when the universe began, nearly 14 billion years ago.</p>
+  <p>Nearly all your other atoms, like the carbon in your muscles, the oxygen in your blood and the calcium in your bones, were made <b>inside giant stars</b>. When those stars exploded, they scattered their atoms into space. Billions of years later, some of those atoms became our Sun, our Earth... and you!</p>
+</div>
+
+<h2>How much of you is water? 💧</h2>
+<div class="card">
+  <div class="tank"><div class="water" id="water"></div></div>
+  <p style="text-align:center" id="waterTxt"></p>
+  <p>Most of your oxygen and hydrogen are joined together as <b>water</b>. On average, about half of a grown-up’s weight is water. It is inside every cell, in your blood, and even in your bones.</p>
+</div>
+
+<h2>What would it cost to build you? 💰</h2>
+<div class="card" id="costCard">
+  <p>In 2013, the <b>Royal Society of Chemistry</b> in Britain worked out what it would cost to buy every element needed to build a grown-up the size of the actor Benedict Cumberbatch. They used only super-pure chemicals from laboratories, which is why it is so expensive.</p>
+  <div class="rupee" id="total">₹0</div>
+  <p style="text-align:center;color:var(--mute);margin-top:-4px">That’s about <b>1.4 crore rupees!</b></p>
+  <div class="cost" id="cost"></div>
+  <p style="margin-top:12px">The cheapest parts of you are the biggest ones! All your oxygen costs only about ₹1,300! But carbon, calcium and phosphorus are expensive when they are super-pure. Of course, a pile of chemicals is not a person. The really amazing part is how your body puts them all together!</p>
+</div>
+
+<h2>Quick quiz 🧠</h2>
+<div class="card" id="quiz"></div>
+
+<p class="src">Sources: element amounts from the "Composition of the human body" table on Wikipedia (for a 70 kg adult, scaled to your weight; real bodies vary). Building costs from the Royal Society of Chemistry’s 2013 calculation ($151,578 in total), as described by Bill Bryson in his book <i>The Body</i>, converted to rupees at about ₹93 per US dollar (the December 2026 rate). Real prices of chemicals change over time.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const E = [
+ ['O','Oxygen',0.65,'#4dabf7','Mostly inside water. You also breathe it in, to get energy from your food.'],
+ ['C','Carbon',0.18,'#868e96','The building block of every living thing: muscles, fat, skin and DNA.'],
+ ['H','Hydrogen',0.10,'#ff922b','The lightest element of all. Most of it is in water.'],
+ ['N','Nitrogen',0.026,'#9775fa','Part of the proteins in your muscles, and part of your DNA.'],
+ ['Ca','Calcium',0.014,'#fcc419','Makes your bones and teeth hard and strong.'],
+ ['P','Phosphorus',0.011,'#f06595','In your bones, teeth and DNA. Helps your cells store energy.'],
+ ['K','Potassium',0.002,'#51cf66','Helps your nerves send messages and keeps your heartbeat steady.'],
+ ['S','Sulfur',0.002,'#d9c300','Part of some proteins. Your hair and nails are full of it.'],
+ ['Na','Sodium',0.0014,'#ff6b6b','Half of table salt. Helps your nerves and keeps the right amount of water in you.'],
+ ['Cl','Chlorine',0.0014,'#3bc9db','The other half of salt. Also in the acid that helps your stomach digest food.'],
+ ['Mg','Magnesium',0.00027,'#cc5de8','Helps your muscles work and your cells use energy.'],
+ ['Fe','Iron',0.00006,'#e03131','Carries oxygen around in your blood. It helps make blood red!'],
+ ['F','Fluorine',0.000037,'#74c0fc','Helps make the outside of your teeth tough.'],
+ ['Zn','Zinc',0.000032,'#adb5bd','Helps cuts heal, and helps hundreds of chemical jobs in your cells.'],
+];
+const col = s => E.find(e => e[0] === s)[3], nm = s => E.find(e => e[0] === s)[1];
+function fmt(g){ return g >= 1000 ? (g / 1000).toFixed(g >= 10000 ? 0 : 1) + ' kg' : g >= 1 ? g.toFixed(g >= 10 ? 0 : 1) + ' g' : (g * 1000).toFixed(0) + ' mg'; }
+const kg = () => +$('w').value;
+
+/* ---------- 1. the body filling up ---------- */
+const LAYERS = [['O', 65], ['C', 18], ['H', 10], ['N', 3], ['Ca', 1.5], ['P', 1], ['rest', 1.5]];
+const fig = $('fig'); let fillStart = performance.now(), maskC = null;
+function makeMask(w, h){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.font = `${h * 0.92}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('\u{1F9CD}', w / 2, h / 2); return c;
+}
+function drawFig(now){
+  const dpr = devicePixelRatio, w = fig.clientWidth * dpr, h = fig.clientHeight * dpr;
+  if (fig.width !== w || fig.height !== h || !maskC){ fig.width = w; fig.height = h; maskC = makeMask(w, h); }
+  const x = fig.getContext('2d'); x.clearRect(0, 0, w, h);
+  
+  // find the figure's top and bottom
+  if (!drawFig.box){ const d = maskC.getContext('2d').getImageData(0, 0, w, h).data; let top = h, bot = 0;
+    for (let yy = 0; yy < h; yy += 2) for (let xx = 0; xx < w; xx += 4) if (d[(yy * w + xx) * 4 + 3] > 40){ top = Math.min(top, yy); bot = Math.max(bot, yy); }
+    drawFig.box = [top, bot]; }
+  const [top, bot] = drawFig.box, H = bot - top, t = (now - fillStart) / 1000;
+  const layer = document.createElement('canvas'); layer.width = w; layer.height = h; const L = layer.getContext('2d');
+  L.drawImage(maskC, 0, 0); L.globalCompositeOperation = 'source-in'; L.fillStyle = '#2a3470'; L.fillRect(0, 0, w, h); L.globalCompositeOperation = 'source-atop';
+  let acc = 0; const shown = [];
+  LAYERS.forEach(([s, pct], i) => {
+    const p = Math.max(0, Math.min(1, (t - i * 0.55) / 0.9)); if (p <= 0) return;
+    const y0 = bot - (acc / 100) * H, y1 = bot - ((acc + pct * p) / 100) * H;
+    L.fillStyle = s === 'rest' ? '#e9ecef' : col(s); L.beginPath(); L.moveTo(0, y0 + 2);
+    for (let xx = 0; xx <= w; xx += 6) L.lineTo(xx, y1 + Math.sin(xx / 22 + t * 3 + i) * 4 * dpr * (i === LAYERS.length - 1 || p < 1 ? 1 : 0.4));
+    L.lineTo(w, y0 + 2); L.closePath(); L.fill();
+    acc += pct * p; if (p > 0.6) shown.push(s);
+  });
+  // bubbles
+  for (let k = 0; k < 14; k++){ const bx = w * (0.38 + 0.24 * ((k * 37) % 100) / 100), by = bot - ((t * 60 * dpr + k * 53) % (H * Math.min(1, acc / 100))); L.fillStyle = 'rgba(255,255,255,.35)'; L.beginPath(); L.arc(bx, by, (2 + k % 3) * dpr, 0, 7); L.fill(); }
+  x.filter = 'blur(0.7px)'; x.drawImage(layer, 0, 0); x.filter = 'none';
+  document.querySelectorAll('.tg').forEach(el => el.classList.toggle('on', shown.includes(el.dataset.s)));
+  requestAnimationFrame(drawFig);
+}
+function tags(){
+  $('tags').innerHTML = LAYERS.slice().reverse().map(([s, pct]) => `<div class="tg" data-s="${s}"><i style="background:${s === 'rest' ? '#e9ecef' : col(s)}"></i>${s === 'rest' ? 'Everything else' : nm(s)}<small>${fmt(kg() * 1000 * pct / 100)}</small></div>`).join('');
+}
+$('refill').onclick = () => { fillStart = performance.now(); };
+requestAnimationFrame(drawFig);
+
+/* ---------- 2. atom rain ---------- */
+let rainMode = 'w', drops = [], rainT0 = performance.now();
+function setRain(m){ rainMode = m; $('byW').setAttribute('aria-pressed', m === 'w'); $('byA').setAttribute('aria-pressed', m === 'a');
+  const mix = m === 'w' ? {O: 65, C: 18, H: 10, N: 3, Ca: 2, P: 1, rest: 1} : {H: 62, O: 24, C: 12, N: 1, rest: 1};
+  drops = []; Object.entries(mix).forEach(([s, n]) => { for (let i = 0; i < n; i++) drops.push(s); });
+  drops.sort(() => Math.random() - 0.5); rainT0 = performance.now();
+  $('rainNote').innerHTML = m === 'w' ? 'By weight: <b style="color:#4dabf7">oxygen</b> is about two thirds of you.' : 'By number: about <b style="color:#ff922b">6 in every 10 atoms</b> in you are hydrogen!';
+}
+$('byW').onclick = () => setRain('w'); $('byA').onclick = () => setRain('a');
+function drawRain(now){
+  const c = $('rain'), dpr = devicePixelRatio, w = c.clientWidth * dpr, h = 300 * dpr; if (c.width !== w){ c.width = w; c.height = h; }
+  const x = c.getContext('2d'); x.clearRect(0, 0, w, h); const t = (now - rainT0) / 1000;
+  const cols = 10, cell = Math.min(w * 0.7 / cols, h * 0.78 / 10), gx = (w - cell * cols) / 2, gy = h - cell * 10 - 14 * dpr;
+  // jar
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 3 * dpr; x.strokeRect(gx - 6 * dpr, gy - 6 * dpr, cell * cols + 12 * dpr, cell * 10 + 12 * dpr);
+  // sort so each element sits together, bottom-up
+  const order = Object.keys(drops.reduce((a, s) => (a[s] = 1, a), {}));
+  const sorted = drops.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  sorted.forEach((s, i) => {
+    const r = Math.floor(i / cols), cI = i % cols, tx = gx + cI * cell + cell / 2, ty = gy + (9 - r) * cell + cell / 2;
+    const st = i * 0.035, p = Math.max(0, Math.min(1, (t - st) / 0.6)); if (p <= 0) return;
+    const y = -cell + (ty + cell) * (1 - Math.pow(1 - p, 3)) - Math.sin(p * Math.PI) * 6;
+    x.fillStyle = s === 'rest' ? '#e9ecef' : col(s); x.beginPath(); x.arc(tx, y, cell * 0.42, 0, 7); x.fill();
+    if (cell > 18 * dpr){ x.fillStyle = 'rgba(0,0,0,.55)'; x.font = `800 ${cell * 0.36}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s === 'rest' ? '…' : s, tx, y + 1); }
+  });
+  requestAnimationFrame(drawRain);
+}
+setRain('w'); requestAnimationFrame(drawRain);
+
+/* ---------- 3. element cards ---------- */
+function cards(){
+  $('els').innerHTML = E.map(([s, n, f, c, d]) => `<div class="el"><div class="top"><div class="sym" style="background:${c}">${s}</div><div><b>${n}</b><span class="amt" data-v="${f * kg() * 1000}">${fmt(f * kg() * 1000)}</span></div></div><p>${d}</p></div>`).join('');
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } }), {threshold: 0.2});
+  document.querySelectorAll('.el').forEach((el, i) => { el.style.transitionDelay = (i % 2) * 0.12 + 's'; io.observe(el); });
+}
+
+/* ---------- 4. stardust ---------- */
+const parts = Array.from({length: 160}, () => ({a: Math.random() * 7, v: 0.3 + Math.random(), c: ['#4dabf7', '#868e96', '#fcc419', '#f06595', '#9775fa', '#51cf66'][Math.floor(Math.random() * 6)]}));
+function drawStar(now){
+  const c = $('star'), dpr = devicePixelRatio, w = c.clientWidth * dpr, h = 260 * dpr; if (c.width !== w){ c.width = w; c.height = h; }
+  const x = c.getContext('2d'); x.fillStyle = '#0b1026'; x.fillRect(0, 0, w, h);
+  const t = (now / 1000) % 6, cx = w / 2, cy = h / 2;
+  if (t < 2){ const r = (30 + t * 8) * dpr; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r * 2); g.addColorStop(0, '#fff'); g.addColorStop(.3, '#ffd43b'); g.addColorStop(1, 'rgba(255,146,43,0)'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r * 2, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.font = `800 ${14 * dpr}px system-ui`; x.textAlign = 'center'; x.fillText('A giant star makes atoms...', cx, h - 18 * dpr); }
+  else { const u = t - 2;
+    if (u < 0.4){ x.fillStyle = `rgba(255,255,255,${1 - u / 0.4})`; x.fillRect(0, 0, w, h); }
+    parts.forEach(p => { const d = u * p.v * 70 * dpr; x.fillStyle = p.c; x.globalAlpha = Math.max(0, 1 - u / 4.2); x.beginPath(); x.arc(cx + Math.cos(p.a) * d, cy + Math.sin(p.a) * d, 3 * dpr, 0, 7); x.fill(); });
+    x.globalAlpha = 1; x.fillStyle = '#fff'; x.font = `800 ${14 * dpr}px system-ui`; x.textAlign = 'center'; x.fillText(u < 2 ? 'BOOM! It explodes and scatters them...' : '...and some of them end up in you! \u{1F9D2}', cx, h - 18 * dpr); }
+  requestAnimationFrame(drawStar);
+}
+requestAnimationFrame(drawStar);
+
+/* ---------- 5. water ---------- */
+function water(){ const k = kg(); $('waterTxt').innerHTML = `For someone who weighs <b>${k} kg</b>, that is about <b>${Math.round(k * 0.5)} to ${Math.round(k * 0.6)} litres</b> of water: as much as ${Math.round(k * 0.5)} to ${Math.round(k * 0.6)} one-litre bottles!`; }
+new IntersectionObserver((es, o) => es.forEach(en => { if (en.isIntersecting){ $('water').style.height = '55%'; o.disconnect(); } }), {threshold: 0.5}).observe($('water').parentNode);
+
+/* ---------- 6. cost in rupees ---------- */
+const RATE = 93;
+const COST = [['All your oxygen (the biggest part of you!)', 14], ['All your hydrogen', 26], ['All your nitrogen', 0.40], ['All your carbon', 69550], ['Your calcium, phosphorus and potassium', 73800], ['All your tin', 0.06]];
+function inr(v){ if (v >= 1e7) return '₹' + (v / 1e7).toFixed(2) + ' crore'; if (v >= 1e5) return '₹' + (v / 1e5).toFixed(1) + ' lakh'; return '₹' + Math.round(v).toLocaleString('en-IN'); }
+$('cost').innerHTML = COST.map(([l, d]) => `<div class="cr"><div class="fill" data-p="${Math.max(1, Math.sqrt(d / 73800) * 100)}"></div><span>${l}<b>${inr(d * RATE)}</b></span></div>`).join('');
+new IntersectionObserver((es, o) => es.forEach(en => { if (!en.isIntersecting) return; o.disconnect();
+  document.querySelectorAll('.cr .fill').forEach(f => f.style.width = f.dataset.p + '%');
+  const T = 151578 * RATE, t0 = performance.now();
+  const step = now => { const p = Math.min(1, (now - t0) / 2200), v = T * (1 - Math.pow(1 - p, 3)); $('total').textContent = '₹' + Math.round(v).toLocaleString('en-IN'); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); }), {threshold: 0.3}).observe($('costCard'));
+
+/* ---------- weight ---------- */
+function update(){ $('wv').textContent = kg() + ' kg'; tags(); cards(); water(); }
+$('w').oninput = () => { $('wv').textContent = kg() + ' kg'; tags(); water(); document.querySelectorAll('.amt').forEach((a, i) => a.textContent = fmt(E[i][2] * kg() * 1000)); };
+update();
+
+/* ---------- quiz ---------- */
+const QZ = [
+  ['Which element makes up the most of your weight?', ['Carbon', 'Oxygen', 'Iron'], 1, 'Oxygen! It is about two thirds of your weight, mostly inside water.'],
+  ['Which element do you have the most ATOMS of?', ['Hydrogen', 'Oxygen', 'Calcium'], 0, 'Hydrogen. Its atoms are tiny and light, so there are lots and lots of them.'],
+  ['What does calcium do?', ['Makes blood red', 'Makes bones and teeth strong', 'Helps you see'], 1, 'Calcium makes your bones and teeth hard.'],
+  ['Which element carries oxygen in your blood?', ['Iron', 'Zinc', 'Sulfur'], 0, 'Iron, inside a protein called haemoglobin.'],
+  ['Where were most of your atoms made?', ['In a factory', 'Inside stars', 'In the sea'], 1, 'Inside stars, billions of years ago. You are stardust!'],
+  ['Which is the cheapest part of you to buy?', ['Carbon', 'Oxygen', 'Calcium'], 1, 'Oxygen! All of yours costs only about ₹1,300, even though it is the biggest part of you.'],
+];
+let qi = 0, sc = 0;
+function quiz(){
+  if (qi >= QZ.length){ $('quiz').innerHTML = `<p class="q" style="text-align:center">You got ${sc} out of ${QZ.length}! ${sc === QZ.length ? '\u{1F3C6}' : '\u{1F44F}'}</p><div style="text-align:center"><button class="btn" id="qa">Try again</button></div>`; $('qa').onclick = () => { qi = 0; sc = 0; quiz(); }; return; }
+  const [q, o, a, e] = QZ[qi];
+  $('quiz').innerHTML = `<p style="color:var(--mute);margin:0">Question ${qi + 1} of ${QZ.length}</p><p class="q">${q}</p><div class="opts">${o.map((t, i) => `<button data-i="${i}">${t}</button>`).join('')}</div><p id="qe" style="margin-top:10px"></p>`;
+  $('quiz').querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+    if ($('qe').textContent) return; const i = +b.dataset.i;
+    b.classList.add(i === a ? 'ok' : 'no'); $('quiz').querySelectorAll('.opts button')[a].classList.add('ok'); if (i === a) sc++;
+    $('qe').innerHTML = (i === a ? '✔ ' : '✘ ') + e + ' <button class="btn" id="qn" style="margin-left:6px;padding:8px 14px">Next</button>';
+    $('qn').onclick = () => { qi++; quiz(); };
+  });
+}
+quiz();
+</script>
+<a href="../index.html" id="plHome" style="position:fixed;right:10px;bottom:10px;z-index:99;background:#ffc83d;color:#2a2238;font:800 14px system-ui,sans-serif;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.3)">&#8962; Play and Learn</a>
+</body>
+</html>
